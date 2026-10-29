@@ -1,129 +1,129 @@
 ﻿> 来源：主仓库 `API.md`（由 tools\sync-wiki.ps1 同步，改手册请改源文件）
 
-# 鎺ュ彛璇存槑
+# 接口说明
 
 <!-- TOC-BEGIN -->
-**鐩綍**
+**目录**
 
-- [0. 鍏煎鎬ф壙璇篯(#0-鍏煎鎬ф壙璇?
-- [1. 绾﹀畾](#1-绾﹀畾)
-- [2. 瀹夸富 鈫?鎻掍欢](#2-瀹夸富--鎻掍欢)
-- [3. 鎻掍欢 鈫?瀹夸富](#3-鎻掍欢--瀹夸富)
-- [4. 鏁版嵁缁撴瀯](#4-鏁版嵁缁撴瀯)
-- [5. HTTP 鎺ュ彛](#5-http-鎺ュ彛)
-- [6. 閿欒鐮乚(#6-閿欒鐮?
-- [7. 鏉冮檺妫€鏌ョ偣](#7-鏉冮檺妫€鏌ョ偣)
-- [闄勶細[cooldown] 閰嶇疆](#闄刢ooldown-閰嶇疆)
-- [闄勶細[timeouts] 閰嶇疆](#闄則imeouts-閰嶇疆)
-- [闄勶細[[capability]] 鐨?max_concurrent](#闄刢apability-鐨?max_concurrent)
-- [闄勶細load_order 鍔犺浇椤哄簭](#闄刲oad_order-鍔犺浇椤哄簭)
+- [0. 兼容性承诺](#0-兼容性承诺)
+- [1. 约定](#1-约定)
+- [2. 宿主 → 插件](#2-宿主--插件)
+- [3. 插件 → 宿主](#3-插件--宿主)
+- [4. 数据结构](#4-数据结构)
+- [5. HTTP 接口](#5-http-接口)
+- [6. 错误码](#6-错误码)
+- [7. 权限检查点](#7-权限检查点)
+- [附：[cooldown] 配置](#附cooldown-配置)
+- [附：[timeouts] 配置](#附timeouts-配置)
+- [附：[[capability]] 的 max_concurrent](#附capability-的-max_concurrent)
+- [附：load_order 加载顺序](#附load_order-加载顺序)
 
 <!-- TOC-END -->
 
 
-- 鐗堟湰锛?.0
-- 鏃ユ湡锛?026-10-24
-- 鍏宠仈锛歔PROTOCOL.md](./PROTOCOL.md)锛堜紶杈撶粏鑺傦級銆乕PLUGIN.md](./PLUGIN.md)锛堟彃浠惰鑼冿級
+- 版本：1.0
+- 日期：2026-10-24
+- 关联：[PROTOCOL.md](./PROTOCOL.md)（传输细节）、[PLUGIN.md](./PLUGIN.md)（插件规范）
 
-鏈枃鍒楀嚭**褰撳墠瀹炵幇**鐨勫叏閮ㄦ帴鍙ｃ€傛爣 鈴?鐨勬槸鍗忚閲岀暀浜嗕絾瀹夸富杩樻病鎺ャ€?
+本文列出**当前实现**的全部接口。标 ⏳ 的是协议里留了但宿主还没接。
 
 ---
 
-## 0. 鍏煎鎬ф壙璇?
+## 0. 兼容性承诺
 
-**杩欎竴鑺傛槸缁欐彃浠朵綔鑰呯殑鍚堝悓**锛氫粈涔堣兘渚濊禆锛屼粈涔堥殢鏃朵細鍙樸€?
+**这一节是给插件作者的合同**：什么能依赖，什么随时会变。
 
-### 鐗堟湰鍙锋€庝箞璇?
+### 版本号怎么说
 
-`manifest.toml` 鐨?`apiVersion = "1.x"`锛?
+`manifest.toml` 的 `apiVersion = "1.x"`：
 
-| 瀛楁 | 鍚箟 |
+| 字段 | 含义 |
 |---|---|
-| 涓荤増鏈紙`1`锛?| **涓嶅吋瀹?*鏃舵墠鍔犮€傛鏋跺姞杞芥椂浼氭嫆缁濅富鐗堟湰涓嶅尮閰嶇殑鎻掍欢 |
-| 娆＄増鏈紙`x`锛?| 妗嗘灦**鍙涓嶆敼**銆傛棫鎻掍欢鍦ㄦ柊妗嗘灦涓婂繀椤昏繕鑳借窇 |
+| 主版本（`1`） | **不兼容**时才加。框架加载时会拒绝主版本不匹配的插件 |
+| 次版本（`x`） | 框架**只增不改**。旧插件在新框架上必须还能跑 |
 
-**浣犲啓 `1.x` 鎴?`1.0` 閮借**鈥斺€旀鏋跺彧姣旇緝涓荤増鏈€?
+**你写 `1.x` 或 `1.0` 都行**——框架只比较主版本。
 
 ```toml
-apiVersion = "1.x"   # 鎺ㄨ崘锛氭帴鍙?1.0 ~ 1.99 鐨勬墍鏈夋鏋?
-apiVersion = "2.x"   # 涓荤増鏈?2 鐨勬鏋舵墠浼氬姞杞?
+apiVersion = "1.x"   # 推荐：接受 1.0 ~ 1.99 的所有框架
+apiVersion = "2.x"   # 主版本 2 的框架才会加载
 ```
 
-### 鍝簺鏄ǔ瀹?API锛堝彲浠ヤ緷璧栵級
+### 哪些是稳定 API（可以依赖）
 
-| 绫诲埆 | 绋冲畾鎬?| 璇存槑 |
+| 类别 | 稳定性 | 说明 |
 |---|---|---|
-| `plugin.initialize` / `handle_message` / `handle_event` / `call_tool` / `get_settings` / `set_settings` / `shutdown` | **绋冲畾** | 绛惧悕涓嶄細鍙橈紝鍙細鍔犲彲閫夊弬鏁?|
-| `host.reply` / `send_message` / `call_capability` / `call_tool` / `storage_*` / `shared_*` / `log` | **绋冲畾** | 鍚屼笂 |
-| manifest 鐨?`id` / `name` / `version` / `apiVersion` / `exec` / `[[commands]]` / `[[settings]]` / `[[tools]]` / `[[requires]]` / `[runtime]` / `[access]` | **绋冲畾** | 鍙細鍔犳柊瀛楁锛屼笉鏀硅涔?|
-| 娑堟伅娈垫牸寮忥紙`{type, data}`锛?| **绋冲畾** | OneBot 11 鐨勬爣鍑嗭紝涓嶄細鍔?|
-| `.anzu` 鍖呯粨鏋?| **绋冲畾** | `manifest.toml` + `app/` + `deps/` + `assets/` + `web/` |
-| HTTP API锛坄/api/*`锛?| **娆¤** | 鍐呴儴鎺ュ彛锛屽彲鑳介殢鐗堟湰鍙橈紱鎻掍欢涓嶈渚濊禆 |
+| `plugin.initialize` / `handle_message` / `handle_event` / `call_tool` / `get_settings` / `set_settings` / `shutdown` | **稳定** | 签名不会变，只会加可选参数 |
+| `host.reply` / `send_message` / `call_capability` / `call_tool` / `storage_*` / `shared_*` / `log` | **稳定** | 同上 |
+| manifest 的 `id` / `name` / `version` / `apiVersion` / `exec` / `[[commands]]` / `[[settings]]` / `[[tools]]` / `[[requires]]` / `[runtime]` / `[access]` | **稳定** | 只会加新字段，不改语义 |
+| 消息段格式（`{type, data}`） | **稳定** | OneBot 11 的标准，不会动 |
+| `.anzu` 包结构 | **稳定** | `manifest.toml` + `app/` + `deps/` + `assets/` + `web/` |
+| HTTP API（`/api/*`） | **次要** | 内部接口，可能随版本变；插件不该依赖 |
 
-### 鍝簺浼氬彉锛堝埆渚濊禆锛?
+### 哪些会变（别依赖）
 
-| 涓滆タ | 椋庨櫓 |
+| 东西 | 风险 |
 |---|---|
-| 鏃ュ織鏍煎紡 | 闅忔椂鏀硅繘锛屾彃浠跺埆瑙ｆ瀽鑷繁鐨?`host.log` 杈撳嚭 |
-| `POST /api/chat/inject` 鐨?`image` 鍙傛暟 | 浼?http(s) 鍥剧墖鍦板潃锛屽彲浠ュ彧鍙戝浘锛坱ext 鐣欑┖锛?|
-| `POST /api/runtime` (kind=node\|python, path) | 鎸囧畾瑙ｉ噴鍣ㄧ粷瀵硅矾寰勶紱鐣欑┖鎭㈠鑷姩鎺㈡祴锛涘啓 data/runtime.json |
-| `plugin.observe_message` | 澹版槑 `observe = true` 鍚庯紝姣忔潯娑堟伅閮戒細鎶勪竴浠斤紱杩斿洖鍊煎拷鐣?|
-| `GET /api/trusted-keys` | 杩斿洖 `{keys:[{key,fingerprint,source}], allow_unsigned}`锛沗source` = `official` / `config` / `added` |
-| `POST /api/trusted-keys` | 琛ㄥ崟 `key=`锛岀珛鍒荤敓鏁堬紙钀界洏 `data/trusted-keys.json`锛?|
-| `POST /api/trusted-keys/delete` | 琛ㄥ崟 `key=`锛屽彧鑳藉垹鐑姞鐨勶紙config 閲岀殑浼氭姤閿欐彁绀烘敼鏂囦欢锛?|
-| 鎻掍欢涓婁紶 | `POST /api/plugins/upload` **璧扮鍚嶆牎楠?*锛堝拰鎶曟斁鍖哄畨瑁呭悓涓€濂楅€昏緫锛?|
-| `host.log` 鐨勭骇鍒?| 鏀寔 `debug/info/warn/error`锛屾槧灏勫埌妗嗘灦鏃ュ織绾у埆锛沗fields` 涓虹┖涓嶈緭鍑?|
-| 鍐呴儴閿欒娑堟伅鏂囨湰 | 鍙繚璇侀敊璇爜绋冲畾锛宍message` 鍙兘鏀规帾杈?|
-| `install.json` 鐨勫瓧娈?| 妗嗘灦鍐呴儴鐢ㄧ殑锛屾彃浠惰瀹冮殢鏃跺彲鑳藉潖 |
-| WebUI 鐨?HTML 缁撴瀯 | 浼氳鏀圭増锛屽埆鍐欒剼鏈姄椤甸潰 |
-| 妗嗘灦鍐呴儴鐨?Go 鍖呰矾寰?| 鍙互涓嶆墦鎷涘懠灏遍噸鏋?|
+| 日志格式 | 随时改进，插件别解析自己的 `host.log` 输出 |
+| `POST /api/chat/inject` 的 `image` 参数 | 传 http(s) 图片地址，可以只发图（text 留空） |
+| `POST /api/runtime` (kind=node\|python, path) | 指定解释器绝对路径；留空恢复自动探测；写 data/runtime.json |
+| `plugin.observe_message` | 声明 `observe = true` 后，每条消息都会抄一份；返回值忽略 |
+| `GET /api/trusted-keys` | 返回 `{keys:[{key,fingerprint,source}], allow_unsigned}`；`source` = `official` / `config` / `added` |
+| `POST /api/trusted-keys` | 表单 `key=`，立刻生效（落盘 `data/trusted-keys.json`） |
+| `POST /api/trusted-keys/delete` | 表单 `key=`，只能删热加的（config 里的会报错提示改文件） |
+| 插件上传 | `POST /api/plugins/upload` **走签名校验**（和投放区安装同一套逻辑） |
+| `host.log` 的级别 | 支持 `debug/info/warn/error`，映射到框架日志级别；`fields` 为空不输出 |
+| 内部错误消息文本 | 只保证错误码稳定，`message` 可能改措辞 |
+| `install.json` 的字段 | 框架内部用的，插件读它随时可能坏 |
+| WebUI 的 HTML 结构 | 会被改版，别写脚本抓页面 |
+| 框架内部的 Go 包路径 | 可以不打招呼就重构 |
 
-### 妗嗘灦鎵胯鐨勪簨
+### 框架承诺的事
 
-**娆＄増鏈崌绾ф椂**锛?
+**次版本升级时**：
 
-1. 鉁?鏃ф彃浠?*涓嶇敤鏀?*灏辫兘鍔犺浇
-2. 鉁?宸叉湁鐨?`host.*` 鏂规硶**涓嶄細鍒?*
-3. 鉁?宸叉湁鐨?manifest 瀛楁**璇箟涓嶅彉**
-4. 鉁?娑堟伅娈垫牸寮?*涓嶆敼**
-5. 鈿狅笍 鍙兘**鏂板**瀛楁/鏂规硶锛堜綘瑕佹槸涓嶈锛屽拷鐣ュ氨琛岋級
+1. ✅ 旧插件**不用改**就能加载
+2. ✅ 已有的 `host.*` 方法**不会删**
+3. ✅ 已有的 manifest 字段**语义不变**
+4. ✅ 消息段格式**不改**
+5. ⚠️ 可能**新增**字段/方法（你要是不认，忽略就行）
 
-**鐪熺殑闇€瑕佺牬鍧忔椂**锛?
+**真的需要破坏时**：
 
-- 鍗囦富鐗堟湰锛坄1.x` 鈫?`2.x`锛?
-- 鍦?`REQUIREMENTS.md` 閲屽啓杩佺Щ璇存槑
-- 鏃ф彃浠跺湪 2.x 涓婁細**鏄庣‘鎶ラ敊**锛?杩欎釜鎻掍欢瑕佹眰 apiVersion 1.x锛屽綋鍓嶆鏋舵槸 2.x"锛夛紝鑰屼笉鏄潤榛樺潖鎺?
+- 升主版本（`1.x` → `2.x`）
+- 在 `REQUIREMENTS.md` 里写迁移说明
+- 旧插件在 2.x 上会**明确报错**（"这个插件要求 apiVersion 1.x，当前框架是 2.x"），而不是静默坏掉
 
-### 鎻掍欢璇ユ€庝箞鍋氬吋瀹?
-
-```toml
-apiVersion = "1.x"     # 鎺ュ彈鏁翠釜 1.x 绯诲垪
-```
-
-**鍒啓姝诲皬鐗堟湰**锛?
+### 插件该怎么做兼容
 
 ```toml
-apiVersion = "1.3"     # 鉂?妗嗘灦鍗囧埌 1.4 灏卞彲鑳戒笉璁?
+apiVersion = "1.x"     # 接受整个 1.x 系列
 ```
 
-**鐢ㄨ兘鍔涘墠鍏堟鏌?*锛堣兘鍔涘彲鑳借鍗歌浇锛夛細
+**别写死小版本**：
+
+```toml
+apiVersion = "1.3"     # ❌ 框架升到 1.4 就可能不认
+```
+
+**用能力前先检查**（能力可能被卸载）：
 
 ```js
 const r = await host.capability('llm.chat', { messages })
 if (!r?.ok) {
-  // 鑳藉姏涓嶅彲鐢ㄦ椂鐨勯檷绾ц矾寰?
-  await host.reply(chat, '褰撳墠娌￠厤 LLM锛屽厛鍥炰綘涓€鍙ワ細鏀跺埌')
+  // 能力不可用时的降级路径
+  await host.reply(chat, '当前没配 LLM，先回你一句：收到')
   return { handled: true }
 }
 ```
 
-**鑳藉姏璋冪敤榛樿涓嶈嚜鍔ㄩ檷绾?*锛氳兘鍔涘彲鑳芥湁鍓綔鐢紙鍙戞秷鎭€佹墸娆俱€佹帶璁惧锛夛紝
-澶辫触鐩存帴杩斿洖閿欒锛屼笉浼氭崲涓彁渚涜€呭啀鎵ц涓€閬嶃€?
-manifest 閲屽０鏄?`retry = "always"` 鐨勮兘鍔涳紝瓒呮椂/涓嶅彲鐢?鍐呴儴閿欒鏃?
-鎵嶄細鎸変紭鍏堢骇璇曚笅涓€涓彁渚涜€咃紱鍙傛暟閿欏拰鏉冮檺閿欐案杩滀笉閲嶈瘯锛堟崲璋侀兘涓€鏍凤級銆?
-鎻愪緵鑰呮病杩愯鐨勪細鍏堟媺璧凤紝澶辫触灏辫烦鍒颁笅涓€涓€?
+**能力调用默认不自动降级**：能力可能有副作用（发消息、扣款、控设备），
+失败直接返回错误，不会换个提供者再执行一遍。
+manifest 里声明 `retry = "always"` 的能力，超时/不可用/内部错误时
+才会按优先级试下一个提供者；参数错和权限错永远不重试（换谁都一样）。
+提供者没运行的会先拉起，失败就跳到下一个。
 
-**`[[requires]]` 澹版槑渚濊禆**锛堟鏋跺姞杞芥椂浼氭鏌ワ紝缂轰簡缁欎綘 `missing_dependency` 鑰屼笉鏄穿婧冿級锛?
+**`[[requires]]` 声明依赖**（框架加载时会检查，缺了给你 `missing_dependency` 而不是崩溃）：
 
 ```toml
 [[requires]]
@@ -131,43 +131,43 @@ kind = "plugin"
 value = "llm"
 ```
 
-### 鎴戠殑寤鸿
+### 我的建议
 
-**鎻掍欢浣滆€?*锛?
+**插件作者**：
 
-1. `apiVersion` 鍐?`"1.x"`
-2. 鐢?`[[requires]]` 澹版槑纭緷璧?
-3. 璋冭兘鍔涙椂妫€鏌?`r.ok`
-4. 鍒В鏋愭棩蹇椼€佸埆璇?`install.json`
+1. `apiVersion` 写 `"1.x"`
+2. 用 `[[requires]]` 声明硬依赖
+3. 调能力时检查 `r.ok`
+4. 别解析日志、别读 `install.json`
 
-**妗嗘灦缁存姢鑰咃紙鎴戯級**锛?
+**框架维护者（我）**：
 
-1. 浠讳綍 `host.*` 鐨勭鍚嶆敼鍔ㄩ兘绠?*鐮村潖鎬у彉鏇?*
-2. 鍒犲瓧娈?= 鍗囦富鐗堟湰
-3. 鍔犲瓧娈?= 娆＄増鏈紝浣?*瑕佹湁榛樿鍊?*锛岃€佹彃浠朵笉鍐欎篃鑳借窇
+1. 任何 `host.*` 的签名改动都算**破坏性变更**
+2. 删字段 = 升主版本
+3. 加字段 = 次版本，但**要有默认值**，老插件不写也能跑
 
 ---
 
-## 1. 绾﹀畾
+## 1. 约定
 
-| 椤?| 瑙勫垯 |
+| 项 | 规则 |
 |---|---|
-| 缂栫爜 | UTF-8锛屼竴琛屼竴涓?JSON锛圢DJSON锛?|
-| 琛屼笂闄?| 16 MiB锛涜秴闀挎暣琛屼涪寮冨苟璁?warn锛?*涓嶆柇杩?*锛?|
-| id | 瀹夸富鍙戣捣鐨勫甫 `h-`锛屾彃浠跺彂璧风殑甯?`p-` |
-| 瓒呮椂 | 蹇冭烦 3s / 宸ュ叿 8s / 浜嬩欢 10s / 娑堟伅 30s |
-| stdout | **鍙兘璧板崗璁?*锛屾棩蹇椾竴寰?stderr |
+| 编码 | UTF-8，一行一个 JSON（NDJSON） |
+| 行上限 | 16 MiB；超长整行丢弃并记 warn（**不断连**） |
+| id | 宿主发起的带 `h-`，插件发起的带 `p-` |
+| 超时 | 心跳 3s / 工具 8s / 事件 10s / 消息 30s |
+| stdout | **只能走协议**，日志一律 stderr |
 
 ---
 
-## 2. 瀹夸富 鈫?鎻掍欢
+## 2. 宿主 → 插件
 
 ### 2.1 `plugin.initialize`
 
-鎻℃墜銆傛彃浠跺繀椤昏繑鍥?`api_version`锛屽涓绘牎楠屼富鐗堟湰銆?
+握手。插件必须返回 `api_version`，宿主校验主版本。
 
 ```json
-// 鍙傛暟
+// 参数
 {
   "plugin_id": "weather",
   "api_version": "1.0",
@@ -176,34 +176,34 @@ value = "llm"
   "settings": { "unit": "celsius" }
 }
 
-// 杩斿洖
+// 返回
 { "api_version": "1.0" }
 ```
 
-`settings` 鏄?*宸插悎骞堕粯璁ゅ€?*鐨勯厤缃紝鎻掍欢绗竴娆℃嬁閰嶇疆灏辫杩欓噷銆?
+`settings` 是**已合并默认值**的配置，插件第一次拿配置就读这里。
 
 ### 2.2 `plugin.handle_message`
 
 ```json
-// 鍙傛暟
+// 参数
 { "session": { ... } }
 
-// 杩斿洖
+// 返回
 { "handled": true }
 ```
 
-- `true`锛氭秷鎭綊鎴戯紝鍋滄鍒嗗彂缁欏悗缁彃浠?
-- `false`锛氫笉鎺ョ锛岀户缁棶涓嬩竴涓?
-- 鎶涢敊锛氬涓昏鏃ュ織骞剁户缁笅涓€涓?
+- `true`：消息归我，停止分发给后续插件
+- `false`：不接管，继续问下一个
+- 抛错：宿主记日志并继续下一个
 
-鍥炲**涓嶉€氳繃杩斿洖鍊?*锛岀敤 `host.reply`锛堣 3.1锛夈€?
+回复**不通过返回值**，用 `host.reply`（见 3.1）。
 
 ### 2.3 `plugin.handle_event`
 
-閫氱煡 / 璇锋眰 / 鍏冧簨浠躲€?
+通知 / 请求 / 元事件。
 
 ```json
-// 鍙傛暟
+// 参数
 {
   "event": {
     "account": "main",
@@ -219,102 +219,102 @@ value = "llm"
   }
 }
 
-// 杩斿洖
+// 返回
 {}
 ```
 
-杩斿洖鍊艰蹇界暐锛屾彃浠跺彲浠ュ湪杩欓噷鍋氬壇浣滅敤锛堝彂娆㈣繋璇瓑锛夈€?
+返回值被忽略，插件可以在这里做副作用（发欢迎语等）。
 
 ### 2.4 `plugin.list_tools`
 
-鈴?瀹夸富鐩墠浠?manifest 璇诲伐鍏凤紝涓嶈皟杩欎釜鏂规硶銆備繚鐣欑粰"杩愯鏃跺姩鎬佹敞鍐屽伐鍏?銆?
+⏳ 宿主目前从 manifest 读工具，不调这个方法。保留给"运行时动态注册工具"。
 
 ```json
-// 杩斿洖
+// 返回
 { "tools": [ { "name": "weather_query", "description": "...", "parameters": {} } ] }
 ```
 
 ### 2.5 `plugin.call_tool`
 
 ```json
-// 鍙傛暟
+// 参数
 {
   "name": "weather_query",
-  "args": { "city": "鍖椾含" },
-  "session": { ... }        // 鍙兘涓?null锛堟潵鑷?WebUI 鎴栨彃浠朵簰璋冿級
+  "args": { "city": "北京" },
+  "session": { ... }        // 可能为 null（来自 WebUI 或插件互调）
 }
 
-// 杩斿洖锛堜笁閫変竴锛?
-{ "ok": true,  "data": { "text": "鍖椾含 22掳C 鏅? } }
-{ "ok": false, "error": "鍩庡競涓嶅瓨鍦?, "retryable": false }
-{ "ok": false, "error": "涓婃父瓒呮椂", "retryable": true }
+// 返回（三选一）
+{ "ok": true,  "data": { "text": "北京 22°C 晴" } }
+{ "ok": false, "error": "城市不存在", "retryable": false }
+{ "ok": false, "error": "上游超时", "retryable": true }
 ```
 
-宸ュ叿瓒呮椂 8 绉掋€?*涓嶈鎶涘紓甯?*锛屽け璐ヤ篃杩斿洖 `{ok:false}`銆?
+工具超时 8 秒。**不要抛异常**，失败也返回 `{ok:false}`。
 
-### 2.6 `plugin.get_settings` 鈴?/ `plugin.set_settings`
+### 2.6 `plugin.get_settings` ⏳ / `plugin.set_settings`
 
-`get_settings` 瀹夸富鐩墠涓嶈皟鐢紙閰嶇疆鐢卞涓讳粠 `settings.json` 璇伙級銆備繚鐣欑粰"鎻掍欢鑷姤閰嶇疆"鐨勫満鏅€?
+`get_settings` 宿主目前不调用（配置由宿主从 `settings.json` 读）。保留给"插件自报配置"的场景。
 
 ```json
-// get_settings 杩斿洖锛堟湭浣跨敤锛?
+// get_settings 返回（未使用）
 { "values": { "unit": "celsius" } }
 
-// set_settings 鍙傛暟锛堝涓讳富鍔ㄦ帹锛?
+// set_settings 参数（宿主主动推）
 { "values": { "unit": "fahrenheit" } }
-// 杩斿洖
+// 返回
 { "ok": true }
 ```
 
-瀹夸富淇濆瓨璁剧疆鍚庝細鎺?`set_settings`锛屾彃浠舵洿鏂板唴瀛橀噷鐨勫€煎嵆鍙€?
+宿主保存设置后会推 `set_settings`，插件更新内存里的值即可。
 
 ### 2.7 `plugin.ping` / `plugin.shutdown`
 
 ```json
 // ping
-{ }  鈫? { "pong": true }
+{ }  →  { "pong": true }
 
 // shutdown
-{ "reason": "host_shutdown" }  鈫? { }
+{ "reason": "host_shutdown" }  →  { }
 ```
 
-`shutdown` 鍚庡涓诲叧 stdin锛?0 绉掍笉閫€鍒?SIGTERM銆?
+`shutdown` 后宿主关 stdin，10 秒不退则 SIGTERM。
 
 ---
 
-## 3. 鎻掍欢 鈫?瀹夸富
+## 3. 插件 → 宿主
 
 ### 3.1 `host.reply`
 
-鍥炲褰撳墠浼氳瘽銆?*鏄惁寮曠敤鐢辨彃浠跺喅瀹?*锛氫紶 `reply_to` 灏卞紩鐢ㄣ€?
+回复当前会话。**是否引用由插件决定**：传 `reply_to` 就引用。
 
 ```json
 {
   "chat": { "account": "main", "chat_type": "group", "chat_id": 123456 },
-  "segments": [ { "type": "text", "data": { "text": "鏀跺埌" } } ],
+  "segments": [ { "type": "text", "data": { "text": "收到" } } ],
   "reply_to": 0
 }
 
-// 杩斿洖
+// 返回
 { "message_id": 10086 }
 ```
 
-`segments` 涔熸帴鍙楃函瀛楃涓茬畝鍐欍€?
+`segments` 也接受纯字符串简写。
 
 ### 3.2 `host.send_message`
 
-鍙戝埌浠绘剰浼氳瘽銆傚弬鏁板悓涓婏紙涓嶇敤 `reply_to`锛夈€傞渶瑕?`send` 鏉冮檺銆?
+发到任意会话。参数同上（不用 `reply_to`）。需要 `send` 权限。
 
-閰嶇疆浜?`[send] allow_groups` 鏃讹紝鐩爣缇ゅ繀椤诲湪鍒楄〃閲岋紝鍚﹀垯杩斿洖 `-32000 permission_denied`銆?
+配置了 `[send] allow_groups` 时，目标群必须在列表里，否则返回 `-32000 permission_denied`。
 
 ```json
-// 杩斿洖
+// 返回
 { "message_id": 10086 }
 ```
 
 ### 3.3 `host.call_onebot`
 
-鐩撮€氬崗璁 action銆?*鍗忚灞備笉鏋氫妇鎺ュ彛**锛屾寜绾у埆鏀捐銆?
+直通协议端 action。**协议层不枚举接口**，按级别放行。
 
 ```json
 {
@@ -322,47 +322,47 @@ value = "llm"
   "params": { "group_id": 123, "user_id": 456, "duration": 600 }
 }
 
-// 杩斿洖
+// 返回
 { "data": { } }
 ```
 
-| 绾у埆 | 渚嬪瓙 | 闇€瑕佺殑澹版槑 |
+| 级别 | 例子 | 需要的声明 |
 |---|---|---|
-| read | `get_group_list` | 鏃?|
+| read | `get_group_list` | 无 |
 | write | `send_group_msg` | `permissions = ["onebot.write"]` |
 | admin | `set_group_ban` | `onebot.admin` |
 
-**鍙戞秷鎭被 action 棰濆鍙?`send.allow_groups` 鐧藉悕鍗曠害鏉?*鈥斺€?
-鍜?`host.reply` 鍚屼竴鏉″嚭鍙ｈ鐭┿€傛兂涓嶅彈闄愬湴鍙戠兢娑堟伅锛熺敤 `host.reply`锛堣蛋褰撳墠浼氳瘽锛夈€?
-| dangerous | `get_cookies` | `onebot.dangerous`锛堥粯璁ょ锛?|
+**发消息类 action 额外受 `send.allow_groups` 白名单约束**——
+和 `host.reply` 同一条出口规矩。想不受限地发群消息？用 `host.reply`（走当前会话）。
+| dangerous | `get_cookies` | `onebot.dangerous`（默认禁） |
 
-鏈０鏄庤繑鍥?`-32000 permission_denied`銆?
+未声明返回 `-32000 permission_denied`。
 
 ### 3.4 `host.call_capability`
 
-鎻掍欢浜掕皟銆?*鍙帴鍙?`provides` 閲屽０鏄庤繃鐨勮兘鍔涘悕**锛屼笉鏄伐鍏峰悕銆?
-鎻愪緵鑰呭鏋滃０鏄庝簡 `[[capability]]` 鐨勫弬鏁?schema锛岃皟鐢ㄥ墠浼氭牎楠屻€?
+插件互调。**只接受 `provides` 里声明过的能力名**，不是工具名。
+提供者如果声明了 `[[capability]]` 的参数 schema，调用前会校验。
 
 ```json
 {
   "name": "weather_query",
-  "args": { "city": "鍖椾含" }
+  "args": { "city": "北京" }
 }
 
-// 杩斿洖
+// 返回
 { "result": { "ok": true, "data": { ... } } }
 ```
 
-杩斿洖鐨?`result` 鏄彁渚涜€呯殑鍘熷杩斿洖锛氭彃浠舵彁渚涜€呭氨鏄畠 `plugin.call_tool`
-鐨勮繑鍥烇紙`{ok, data, error}`锛夛紝鍐呯疆 `db.sqlite` 鏄?`{ok, data}`銆?
-鎵句笉鍒版彁渚涜€呰繑鍥?`-32002 unavailable`銆?
+返回的 `result` 是提供者的原始返回：插件提供者就是它 `plugin.call_tool`
+的返回（`{ok, data, error}`），内置 `db.sqlite` 是 `{ok, data}`。
+找不到提供者返回 `-32002 unavailable`。
 
-**娉ㄦ剰**锛氳兘鍔涜皟鐢ㄤ笉鍋氳皟鐢ㄨ€呮潈闄愭牎楠岋紙`uses` 鍙湪鍔犺浇鏃舵鏌ワ紝瑙?搂7锛夛紱
-鎻愪緵鑰呭０鏄庝簡鍙傛暟 schema 鏃讹紝鏈煡鍙傛暟浼氳鎷掔粷銆?
+**注意**：能力调用不做调用者权限校验（`uses` 只在加载时检查，见 §7）；
+提供者声明了参数 schema 时，未知参数会被拒绝。
 
 ### 3.5 `host.check_permission`
 
-闂涓伙細杩欎釜浼氳瘽鑳戒笉鑳界敤鏌愪釜鎻掍欢銆侫I 璋冨伐鍏峰墠鐢ㄣ€?
+问宿主：这个会话能不能用某个插件。AI 调工具前用。
 
 ```json
 {
@@ -370,18 +370,18 @@ value = "llm"
   "session": { "account": "main", "chat_type": "group", "chat_id": 123456, "user_id": 2849446053, "role": "member" }
 }
 
-// 杩斿洖
+// 返回
 { "allowed": true }
 ```
 
-> 瀹夸富鍦?`CallTool` 閲屼篃浼氳嚜鍔ㄥ仛鍚屾牱鍒ゅ畾锛屾彃浠跺繕浜嗘煡涔熺粫涓嶈繃鍘汇€?
+> 宿主在 `CallTool` 里也会自动做同样判定，插件忘了查也绕不过去。
 
 ### 3.6 `host.list_access`
 
-鎷挎墍鏈夋彃浠剁殑鏉冮檺閰嶇疆銆?
+拿所有插件的权限配置。
 
 ```json
-// 杩斿洖
+// 返回
 {
   "access": {
     "weather": { "allow_users": [], "allow_groups": [], "require_prefix": true, "require_mention": false },
@@ -392,116 +392,116 @@ value = "llm"
 
 ### 3.6b `host.shared_*`
 
-妗嗘灦鎵樼鐨勮法鎻掍欢鏁版嵁銆傚彧鏈夊０鏄庤€呰兘鍐欍€?
+框架托管的跨插件数据。只有声明者能写。
 
 ```json
 // host.shared_list
-{ }  鈫? { "items": [ { "key": "ai.persona", "owner": "ai-chat", "description": "褰撳墠浜鸿", "value": "灏忛哺楸? } ] }
+{ }  →  { "items": [ { "key": "ai.persona", "owner": "ai-chat", "description": "当前人设", "value": "小鲸鱼" } ] }
 
 // host.shared_get
-{ "key": "ai.persona" }  鈫? { "found": true, "value": "灏忛哺楸? }
+{ "key": "ai.persona" }  →  { "found": true, "value": "小鲸鱼" }
 
-// host.shared_set锛堝彧鑳藉啓鑷繁澹版槑鐨?key锛?
-{ "key": "ai.persona", "value": "鍌插▏" }  鈫? { "ok": true }
+// host.shared_set（只能写自己声明的 key）
+{ "key": "ai.persona", "value": "傲娇" }  →  { "ok": true }
 ```
 
 ### 3.7 `host.list_tools`
 
-鎷?*杩欎釜浼氳瘽鑳界敤**鐨勫伐鍏枫€侫I 鎻掍欢鍦ㄦ嫾 tools 鍒楄〃鏃剁敤锛岄伩鍏嶆妸鐢ㄦ埛鏃犳潈鐢ㄧ殑宸ュ叿鏆撮湶缁欐ā鍨嬨€?
+拿**这个会话能用**的工具。AI 插件在拼 tools 列表时用，避免把用户无权用的工具暴露给模型。
 
 ```json
-// 鍙傛暟锛坰ession 浼?null 灏辨槸鍏ㄩ儴锛?
+// 参数（session 传 null 就是全部）
 { "session": { "account": "main", "chat_type": "group", "chat_id": 123456, "user_id": 2849446053 } }
 
-// 杩斿洖
+// 返回
 { "tools": [ { "name": "weather_query", "plugin": "weather", "description": "...", "parameters": {} } ] }
 ```
 
-杩囨护渚濇嵁鏄伐鍏锋墍灞炴彃浠剁殑鏉冮檺锛堝悓 `host.check_permission`锛夈€?
+过滤依据是工具所属插件的权限（同 `host.check_permission`）。
 
 ### 3.7b `host.call_tool`
 
-璋冨埆鐨勬彃浠跺０鏄庣殑 `[[tools]]`锛?*宸ュ叿锛屼笉鏄兘鍔?*锛夈€傚甫 `session` 鏃跺涓绘寜
-宸ュ叿鎵€灞炴彃浠剁殑鏉冮檺杩囨护锛涗笉甯?session 涓斿鏂规彃浠堕厤浜嗚闂檺鍒跺氨鐩存帴鎷掔粷銆?
+调别的插件声明的 `[[tools]]`（**工具，不是能力**）。带 `session` 时宿主按
+工具所属插件的权限过滤；不带 session 且对方插件配了访问限制就直接拒绝。
 
 ```json
 {
   "name": "weather_query",
-  "args": { "city": "鍖椾含" },
+  "args": { "city": "北京" },
   "session": { "account": "main", "chat_type": "group", "chat_id": 123456, "user_id": 2849446053, "call_token": "..." }
 }
 
-// 杩斿洖
+// 返回
 { "result": { "ok": true, "data": { ... } } }
 ```
 
-8 绉掕秴鏃讹紱`session.call_token`锛坄handle_message` 鍏ュ弬閲屽甫鐨勶級鍙崲鍒板彲淇′細璇濓紱
-缁撴灉瓒呰繃 32KB 浼氳鎴柇銆?
+8 秒超时；`session.call_token`（`handle_message` 入参里带的）可换到可信会话；
+结果超过 32KB 会被截断。
 
 ### 3.8 `host.storage_*`
 
-鎻掍欢绉佹湁 KV锛屽瓨鍦?`<data_dir>/storage.json`銆?
+插件私有 KV，存在 `<data_dir>/storage.json`。
 
 ```json
 // host.storage_get
-{ "key": "count:20000" }        鈫? { "value": 3 }   // 涓嶅瓨鍦ㄦ椂 value 涓?null
+{ "key": "count:20000" }        →  { "value": 3 }   // 不存在时 value 为 null
 
 // host.storage_set
-{ "key": "count:20000", "value": 3 }  鈫? { }
+{ "key": "count:20000", "value": 3 }  →  { }
 
 // host.storage_delete
-{ "key": "count:20000" }        鈫? { }
+{ "key": "count:20000" }        →  { }
 
 // host.storage_list
-{ "prefix": "count:" }          鈫? { "keys": ["count:20000"] }
+{ "prefix": "count:" }          →  { "keys": ["count:20000"] }
 ```
 
 ### 3.9 `host.log`
 
-notification锛屾棤 id锛屾棤杩斿洖銆傚涓昏嚜鍔ㄥ姞 `plugin=<id>`銆?
+notification，无 id，无返回。宿主自动加 `plugin=<id>`。
 
 ```json
-{ "level": "info", "message": "鏌ヨ鎴愬姛", "fields": { "ms": 120 } }
+{ "level": "info", "message": "查询成功", "fields": { "ms": 120 } }
 ```
 
 ---
 
-## 4. 鏁版嵁缁撴瀯
+## 4. 数据结构
 
 ### 4.1 Session
 
-| 瀛楁 | 绫诲瀷 | 璇存槑 |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `account` | string | 璐﹀彿 id |
+| `account` | string | 账号 id |
 | `chat_type` | `group` / `private` | |
-| `chat_id` | int64 | 缇ゅ彿鎴?QQ 鍙?|
-| `user_id` | int64 | 鍙戦€佽€?|
-| `message_id` | int64 | 鐢ㄤ簬 `reply_to` |
-| `self_id` | int64 | 鏈哄櫒浜鸿嚜宸?|
-| `nickname` | string | 缇ゅ悕鐗囦紭鍏?|
-| `role` | `owner` / `admin` / `member` | 绉佽亰涓虹┖ |
-| `text` | string | **宸插幓鎺夊懡浠ゅ墠缂€** |
-| `raw_text` | string | 鍘熸枃 |
+| `chat_id` | int64 | 群号或 QQ 号 |
+| `user_id` | int64 | 发送者 |
+| `message_id` | int64 | 用于 `reply_to` |
+| `self_id` | int64 | 机器人自己 |
+| `nickname` | string | 群名片优先 |
+| `role` | `owner` / `admin` / `member` | 私聊为空 |
+| `text` | string | **已去掉命令前缀** |
+| `raw_text` | string | 原文 |
 | `has_prefix` | bool | |
 | `prefix` | string | |
-| `mentioned` | bool | 鏄惁 @ 浜嗘満鍣ㄤ汉 |
-| `segments` | Segment[] | OneBot 鍘熷娑堟伅娈?|
-| `ts` | int64 | Unix 绉?|
-| `reply_id` | int64 | 琚紩鐢ㄦ秷鎭殑 ID锛堟秷鎭甫 reply 娈典笖娈甸噷甯?id 鏃舵墠鏈夛紝鍚﹀垯鐪佺暐锛?|
-| `reply` | object | 寮曠敤鍐呭 `{user_id, nickname, text, segments}`锛涘涓荤敤 get_msg 灏藉姏瑙ｆ瀽锛屾嬁涓嶅埌鏃?*瀛楁鏁翠釜鐪佺暐**锛圝S 閲屾槸 undefined锛屼笉鏄?null锛?|
+| `mentioned` | bool | 是否 @ 了机器人 |
+| `segments` | Segment[] | OneBot 原始消息段 |
+| `ts` | int64 | Unix 秒 |
+| `reply_id` | int64 | 被引用消息的 ID（消息带 reply 段且段里带 id 时才有，否则省略） |
+| `reply` | object | 引用内容 `{user_id, nickname, text, segments}`；宿主用 get_msg 尽力解析，拿不到时**字段整个省略**（JS 里是 undefined，不是 null） |
 
-**寮曠敤/鍥炲**锛氱敤鎴峰湪缇ら噷鍥炲鏌愭潯娑堟伅鍐嶈璇濇椂锛宍reply_id` 閫氬父鍙В鏋?
-锛坮eply 娈垫病甯?id 鐨勬瀬灏戞暟瀹炵幇闄ゅ锛夛紝`reply` 鏄涓昏嚜鍔ㄨ皟 `get_msg`
-鎹㈠洖鐨勮寮曠敤鍐呭锛圓I 鎻掍欢鐩存帴璇?`session.reply?.text` 灏辩煡閬?
-"浠栧湪鍥炲鍝彞璇?锛夈€傛嬁涓嶅埌鏃讹紙鍗忚绔笉鏀寔 get_msg銆佹秷鎭凡鎾ら攢銆?
-杩斿洖鍐呭涓虹┖锛夊瓧娈垫暣涓渷鐣モ€斺€斿垽鏂敤 `if (session.reply)` 鍗冲彲銆?
+**引用/回复**：用户在群里回复某条消息再说话时，`reply_id` 通常可解析
+（reply 段没带 id 的极少数实现除外），`reply` 是宿主自动调 `get_msg`
+换回的被引用内容（AI 插件直接读 `session.reply?.text` 就知道
+"他在回复哪句话"）。拿不到时（协议端不支持 get_msg、消息已撤销、
+返回内容为空）字段整个省略——判断用 `if (session.reply)` 即可。
 
 ### 4.2 Segment
 
-OneBot 11 鍘熺敓鏍煎紡锛屼笉閲嶆柊鍙戞槑锛?
+OneBot 11 原生格式，不重新发明：
 
 ```json
-{ "type": "text", "data": { "text": "浣犲ソ" } }
+{ "type": "text", "data": { "text": "你好" } }
 { "type": "at", "data": { "qq": "1102679600" } }
 { "type": "image", "data": { "file": "https://..." } }
 { "type": "reply", "data": { "id": "10086" } }
@@ -512,7 +512,7 @@ OneBot 11 鍘熺敓鏍煎紡锛屼笉閲嶆柊鍙戞槑锛?
 ```json
 {
   "name": "weather_query",
-  "description": "鏌ヨ鍩庡競澶╂皵銆傜敤鎴烽棶澶╂皵鏃惰皟鐢ㄣ€?,
+  "description": "查询城市天气。用户问天气时调用。",
   "parameters": {
     "type": "object",
     "properties": { "city": { "type": "string" } },
@@ -526,7 +526,7 @@ OneBot 11 鍘熺敓鏍煎紡锛屼笉閲嶆柊鍙戞槑锛?
 ```json
 {
   "key": "count",
-  "label": "鏁伴噺",
+  "label": "数量",
   "type": "number",
   "default": 5,
   "min": 0,
@@ -535,327 +535,327 @@ OneBot 11 鍘熺敓鏍煎紡锛屼笉閲嶆柊鍙戞槑锛?
 }
 ```
 
-`type` 鈭?`string | text | textarea | password | number | bool | boolean | select | path`銆?
+`type` ∈ `string | text | textarea | password | number | bool | boolean | select | path`。
 
-`text` / `textarea` 娓叉煋鎴愬琛屾枃鏈锛涘€间粛鐒舵槸 string銆?
+`text` / `textarea` 渲染成多行文本框；值仍然是 string。
 
 ---
 
-## 5. HTTP 鎺ュ彛
+## 5. HTTP 接口
 
-鍏ㄩ儴闇€瑕佺櫥褰曪紙cookie `qb_session`锛夈€傛彃浠惰缃〉涔熺敤杩欎簺銆?
+全部需要登录（cookie `qb_session`）。插件设置页也用这些。
 
-### 5.1 椤甸潰
+### 5.1 页面
 
-| 璺緞 | 璇存槑 |
+| 路径 | 说明 |
 |---|---|
-| `/login` `POST /login` | 鐧诲綍 |
-| `/logout` | 閫€鍑?|
-| `/overview` | 姒傝 |
-| `/connect` | 杩炴帴璁剧疆 |
-| `/permissions` | 鍛戒护鏉冮檺 |
-| `/plugins` | 鎻掍欢绠＄悊 |
-| `/cohost` | cohost 姹犵鐞嗭細鏂板缓/鍒犻櫎姹犮€佹墜鍔ㄥ垎閰嶆彃浠讹紱鍒嗛厤鍚庣珛鍗虫寜姹犻噸杞?|
-| `/help-settings` | 鎸囦护鏄剧ず |
-| `/tools` | 宸ュ叿 |
-| `/logs` | 鏃ュ織 |
-| `/audit` | 瀹¤ |
-| `/chat` | 鑱婂ぉ锛堜汉宸ュ彂娑堟伅銆佺湅鏈€杩戞秷鎭級 |
-| `/plugin/<id>/` | 鎻掍欢璇︽儏锛堣缃?+ 鎸囦护 + 鎵╁睍锛?|
-| `/ui/qixin-form.js` | 閫氱敤琛ㄥ崟缁勪欢 |
-| `/healthz` | 杩涚▼瀛樻椿妫€鏌ワ紙涓嶉渶瑕佺櫥褰曪級 |
-| `/readyz` | 灏辩华鎺㈤拡锛堜笉闇€瑕佺櫥褰曪級锛氳处鍙疯繛鎺ャ€佹彃浠跺紓甯歌鏁帮紙涓嶅洖鎻掍欢鏄庣粏锛夛紱鏈氨缁繑鍥?503 |
+| `/login` `POST /login` | 登录 |
+| `/logout` | 退出 |
+| `/overview` | 概览 |
+| `/connect` | 连接设置 |
+| `/permissions` | 命令权限 |
+| `/plugins` | 插件管理 |
+| `/cohost` | cohost 池管理：新建/删除池、手动分配插件；分配后立即按池重载 |
+| `/help-settings` | 指令显示 |
+| `/tools` | 工具 |
+| `/logs` | 日志 |
+| `/audit` | 审计 |
+| `/chat` | 聊天（人工发消息、看最近消息） |
+| `/plugin/<id>/` | 插件详情（设置 + 指令 + 扩展） |
+| `/ui/qixin-form.js` | 通用表单组件 |
+| `/healthz` | 进程存活检查（不需要登录） |
+| `/readyz` | 就绪探针（不需要登录）：账号连接、插件异常计数（不回插件明细）；未就绪返回 503 |
 
-### 5.2 鏁版嵁鎺ュ彛
+### 5.2 数据接口
 
-| 鏂规硶 | 璺緞 | 璇存槑 |
+| 方法 | 路径 | 说明 |
 |---|---|---|
-| GET | `/api/overview` | 杩愯鏃堕暱銆佽处鍙枫€佹彃浠跺垪琛紙`plugins` 瀛楁锛夈€佸姛鑳芥暟 |
-| GET | `/api/features` | 鍔熻兘娉ㄥ唽琛?|
-| GET | `/api/tools` | 宸ュ叿鍒楄〃 |
-| POST | `/api/tools/call` | 鎵嬪姩璋冪敤宸ュ叿锛坄name` + `args` JSON锛?|
-| GET | `/api/capabilities` | 鑳藉姏鍙婂叾鎻愪緵鑰咃紙鎸変紭鍏堢骇锛?|
-| GET | `/api/metrics` | 24h 鎸囨爣鏃堕棿搴忓垪锛? 鍒嗛挓涓€绐楋細娑堟伅/鍥炲/鎻掍欢寤惰繜/鍐呭瓨/闃熷垪娣卞害锛涘唴瀛樻€侊紝閲嶅惎娓呴浂锛?|
-| POST | `/api/capabilities/call` | 鐩存帴璋冭兘鍔涳紙楠岃瘉瑕嗙洊鍏崇郴锛?|
-| GET | `/api/chat/messages?after=N` | 澧為噺鎷夊彇鏈€杩戞秷鎭?|
-| POST | `/api/chat/send` | 浠ユ満鍣ㄤ汉韬唤鍙戞秷鎭紙`chat_type`/`chat_id`/`text`锛?|
-| POST | `/api/chat/inject` | **娴嬭瘯娉ㄥ叆**锛氫吉閫犱竴鏉℃敹鍒扮殑娑堟伅璧板畬鏁村垎鍙戯紝鎻掍欢鍥炲琚崟鑾枫€佷笉鐪熷彂鍒?QQ |
-| GET | `/api/logs?after=N` | 澧為噺鏃ュ織 |
-| GET | `/audit` | 瀹¤璁板綍锛堥〉闈紝鏃犵嫭绔?JSON 鎺ュ彛锛?|
-| POST | `/api/plugins/upload` | 涓婁紶 `.anzu`锛坢ultipart锛?|
-| POST | `/api/plugins/{id}/reload` | 閲嶈浇 |
-| POST | `/api/plugins/{id}/enable` | 鍚敤 |
-| POST | `/api/plugins/{id}/disable` | 绂佺敤 |
-| POST | `/api/plugins/{id}/delete` | 鍒犻櫎锛堝寘 + 杩愯鍖猴級 |
-| GET | `/api/cohost/pools` | 姹犮€佹垚鍛樸€丳ID/RSS銆佺啍鏂姸鎬?|
-| POST | `/api/cohost/pools` | 鏂板缓姹狅紙`name` / `max_members`锛屼笂闄愰粯璁?12锛屾渶澶?64锛?|
-| POST | `/api/cohost/pools/update` | 鏀瑰悕/鏀逛笂闄愶紙`id` / `name` / `max_members`锛涚缉瀹逛笉鑳戒綆浜庡綋鍓嶆垚鍛樻暟锛?|
-| POST | `/api/cohost/pools/delete` | 鍒犻櫎绌烘睜锛坄id`锛?|
-| POST | `/api/cohost/assign` | 鎻掍欢绉诲叆姹狅紙`plugin_id` / `pool_id`锛岀┖ = quarantine锛涚珛鍗抽噸杞藉苟鎸夋睜杩愯锛?|
-| GET | `/api/plugin/{id}/settings` | 杩斿洖 `{schema, values}` |
-| POST | `/api/plugin/{id}/settings` | 淇濆瓨骞舵帹缁欐彃浠?|
-| POST | `/api/plugin/{id}/settings/restore` | 浠庤疆杞浠芥仮澶嶏紙`index` 0..3锛?|
-| POST | `/api/connect` | 淇濆瓨杩炴帴閰嶇疆锛堥噸鍚敓鏁堬級 |
-| POST | `/api/password` | 鏀规帶鍒跺彴鐧诲綍瀵嗙爜锛堝啓鍥?config.toml锛?|
-| POST | `/api/permissions` | 淇濆瓨鎻掍欢绾ф潈闄?|
-| POST | `/api/priority` | 淇濆瓨鎻掍欢鍒嗗彂浼樺厛绾э紙-100~100锛屽ぇ鐨勫厛澶勭悊锛?|
-| POST | `/api/owner` | 淇濆瓨涓讳汉 QQ锛堟鏋剁骇鏈€楂樻潈闄愶紝绔嬪嵆鐢熸晥锛?|
-| POST | `/api/help` | 淇濆瓨 /help 鏄剧ず閰嶇疆 |
+| GET | `/api/overview` | 运行时长、账号、插件列表（`plugins` 字段）、功能数 |
+| GET | `/api/features` | 功能注册表 |
+| GET | `/api/tools` | 工具列表 |
+| POST | `/api/tools/call` | 手动调用工具（`name` + `args` JSON） |
+| GET | `/api/capabilities` | 能力及其提供者（按优先级） |
+| GET | `/api/metrics` | 24h 指标时间序列（5 分钟一窗：消息/回复/插件延迟/内存/队列深度；内存态，重启清零） |
+| POST | `/api/capabilities/call` | 直接调能力（验证覆盖关系） |
+| GET | `/api/chat/messages?after=N` | 增量拉取最近消息 |
+| POST | `/api/chat/send` | 以机器人身份发消息（`chat_type`/`chat_id`/`text`） |
+| POST | `/api/chat/inject` | **测试注入**：伪造一条收到的消息走完整分发，插件回复被捕获、不真发到 QQ |
+| GET | `/api/logs?after=N` | 增量日志 |
+| GET | `/audit` | 审计记录（页面，无独立 JSON 接口） |
+| POST | `/api/plugins/upload` | 上传 `.anzu`（multipart） |
+| POST | `/api/plugins/{id}/reload` | 重载 |
+| POST | `/api/plugins/{id}/enable` | 启用 |
+| POST | `/api/plugins/{id}/disable` | 禁用 |
+| POST | `/api/plugins/{id}/delete` | 删除（包 + 运行区） |
+| GET | `/api/cohost/pools` | 池、成员、PID/RSS、熔断状态 |
+| POST | `/api/cohost/pools` | 新建池（`name` / `max_members`，上限默认 12，最大 64） |
+| POST | `/api/cohost/pools/update` | 改名/改上限（`id` / `name` / `max_members`；缩容不能低于当前成员数） |
+| POST | `/api/cohost/pools/delete` | 删除空池（`id`） |
+| POST | `/api/cohost/assign` | 插件移入池（`plugin_id` / `pool_id`，空 = quarantine；立即重载并按池运行） |
+| GET | `/api/plugin/{id}/settings` | 返回 `{schema, values}` |
+| POST | `/api/plugin/{id}/settings` | 保存并推给插件 |
+| POST | `/api/plugin/{id}/settings/restore` | 从轮转备份恢复（`index` 0..3） |
+| POST | `/api/connect` | 保存连接配置（重启生效） |
+| POST | `/api/password` | 改控制台登录密码（写回 config.toml） |
+| POST | `/api/permissions` | 保存插件级权限 |
+| POST | `/api/priority` | 保存插件分发优先级（-100~100，大的先处理） |
+| POST | `/api/owner` | 保存主人 QQ（框架级最高权限，立即生效） |
+| POST | `/api/help` | 保存 /help 显示配置 |
 
-### 5.3c `host.background`锛氶暱浠诲姟鍒牭娑堟伅
+### 5.3c `host.background`：长任务别堵消息
 
-`handle_message` 榛樿鏈?30 绉掕秴鏃躲€?*闀夸换鍔★紙鐖彇銆丄I 鐢熸垚銆佹壒閲忔搷浣滐級搴旇璧峰悗鍙颁换鍔?*锛?
-绔嬪埢鍥炴墽锛岃窇瀹屽啀鍙戠粨鏋溿€?
+`handle_message` 默认有 30 秒超时。**长任务（爬取、AI 生成、批量操作）应该起后台任务**，
+立刻回执，跑完再发结果。
 
 ```js
 async handle_message({ session }) {
   const text = (session.text ?? '').trim()
   if (text !== 'report') return { handled: false }
 
-  host.background(session, '鐢熸垚鏃ユ姤', async () => {
-    const data = await slowFetch()          // 鍙兘 60 绉?
+  host.background(session, '生成日报', async () => {
+    const data = await slowFetch()          // 可能 60 秒
     await host.reply(chatOf(session), data)
   })
 
-  await host.reply(chatOf(session), '姝ｅ湪鐢熸垚锛屽ソ浜嗗彂浣?)
-  return { handled: true }                   // 绔嬪埢杩斿洖
+  await host.reply(chatOf(session), '正在生成，好了发你')
+  return { handled: true }                   // 立刻返回
 }
 ```
 
-**妗嗘灦鍋氫粈涔?*锛?
+**框架做什么**：
 
-| 璋冪敤 | 鍙傛暟 鈫?杩斿洖 | 浣滅敤 |
+| 调用 | 参数 → 返回 | 作用 |
 |---|---|---|
-| `host.job_begin` | `{id, name, chat?}` 鈫?`{ok}` | 鐧昏浠诲姟锛沬d 鐢辨彃浠惰嚜宸辩敓鎴愬苟淇濊瘉鍞竴 |
-| `host.job_end` | `{id, error?}` 鈫?`{ok}` | 鏍囪瀹屾垚/澶辫触锛涙湭鐭?id 闈欓粯蹇界暐 |
+| `host.job_begin` | `{id, name, chat?}` → `{ok}` | 登记任务；id 由插件自己生成并保证唯一 |
+| `host.job_end` | `{id, error?}` → `{ok}` | 标记完成/失败；未知 id 静默忽略 |
 
-涓€鑸笉鐢ㄧ洿鎺ヨ皟锛歋DK 鐨?`host.background()` 宸茬粡鎶婁袱娆¤皟鐢ㄥ寘濂戒簡銆?
+一般不用直接调：SDK 的 `host.background()` 已经把两次调用包好了。
 
-**鎺у埗鍙拌兘鐪嬪埌**锛?
+**控制台能看到**：
 
 ```
-鎻掍欢        浠诲姟        浼氳瘽            寮€濮?      鐘舵€?
-my-plugin   鐢熸垚鏃ユ姤    group:123456    15:04:05   杩愯涓?
+插件        任务        会话            开始       状态
+my-plugin   生成日报    group:123456    15:04:05   运行中
 ```
 
-**闄愬埗**锛?
+**限制**：
 
-- **涓嶆椿杩囬噸鍚?*锛氭彃浠惰繘绋嬫浜嗭紝鍚庡彴浠诲姟涔熶竴璧锋病浜?
-- **瑕佽法閲嶅惎鐨勪换鍔★細鎶婅繘搴?涓婃鏃堕棿瀛?`host.storage`**锛屽惎鍔ㄦ椂缁窇
-- **鎻掍欢鍗歌浇鏃?*璁板綍琚竻鎺夛紙浠诲姟闅忚繘绋嬫秷澶憋級
+- **不活过重启**：插件进程死了，后台任务也一起没了
+- **要跨重启的任务：把进度/上次时间存 `host.storage`**，启动时续跑
+- **插件卸载时**记录被清掉（任务随进程消失）
 
-**杩欐槸鏈夋剰鐨?*锛氬悗鍙颁换鍔℃椿鍦ㄦ彃浠惰繘绋嬮噷锛岃繘绋嬫病浜嗕换鍔″氨璇ユ病銆?
-鐪熸闇€瑕佹寔涔呭寲鐨勪换鍔★紙姣忓ぉ鎺ㄦ棩鎶ャ€佸畾鏃舵鏌ヨ闃咃級鐢ㄦ彃浠跺唴 `setInterval`/`setTimeout`锛屽苟鎶婁笂娆℃墽琛屾椂闂村瓨 `host.storage`銆?
+**这是有意的**：后台任务活在插件进程里，进程没了任务就该没。
+真正需要持久化的任务（每天推日报、定时检查订阅）用插件内 `setInterval`/`setTimeout`，并把上次执行时间存 `host.storage`。
 
-### 5.3a `host.ask`锛氱瓑鐢ㄦ埛涓嬩竴鏉℃秷鎭?
+### 5.3a `host.ask`：等用户下一条消息
 
-鍒嗘浜や簰锛堢粦瀹氳处鍙枫€佽缃悜瀵笺€佸皬娓告垙锛変笉鐢ㄨ嚜宸卞瓨鐘舵€侊細
+分步交互（绑定账号、设置向导、小游戏）不用自己存状态：
 
 ```js
-const chat = chatOf(session)   // 宸插寘鍚?user_id锛屽涓绘寜"璋佸洖绛?鎶曢€?
+const chat = chatOf(session)   // 已包含 user_id，宿主按"谁回答"投递
 
-const name = await host.ask(chat, '璇疯緭鍏ヨ缁戝畾鐨勫悕瀛楋紙30 绉掑唴锛夛細', { timeout_sec: 30 })
+const name = await host.ask(chat, '请输入要绑定的名字（30 秒内）：', { timeout_sec: 30 })
 if (!name) {
-  await host.reply(chat, '瓒呮椂锛屽凡鍙栨秷')
+  await host.reply(chat, '超时，已取消')
   return { handled: true }
 }
-await host.reply(chat, `缁戝畾鎴愬姛锛?{name}`)
+await host.reply(chat, `绑定成功：${name}`)
 ```
 
-**璇锋眰**锛?
+**请求**：
 
-| 鍙傛暟 | 璇存槑 |
+| 参数 | 说明 |
 |---|---|
-| `chat` | `{chat_type, chat_id, account?}`锛屽彂鎻愮ず璇敤 |
-| `text` | 鎻愮ず璇紙绌哄垯涓嶅彂閫侊紝鍙瓑锛?|
-| `user_id` | 绛夎皝鐨勬秷鎭紱`chatOf()` 鐨勮繑鍥炲€煎凡甯︿笂锛屽彧鏈夎嚜宸辨嫾 chat 鏃舵墠闇€瑕佹樉寮忎紶 |
-| `timeout_sec` | 瓒呮椂绉掓暟锛岄粯璁?60 |
+| `chat` | `{chat_type, chat_id, account?}`，发提示语用 |
+| `text` | 提示语（空则不发送，只等） |
+| `user_id` | 等谁的消息；`chatOf()` 的返回值已带上，只有自己拼 chat 时才需要显式传 |
+| `timeout_sec` | 超时秒数，默认 60 |
 
-**杩斿洖**锛?
+**返回**：
 
 ```json
-{"text": "灏忔槑", "answered": true}
+{"text": "小明", "answered": true}
 ```
 
-**瓒呮椂杩斿洖 `{"text": "", "answered": false}`**鈥斺€斾笉鎶ラ敊锛屾彃浠舵寜"娌″洖绛?澶勭悊銆?
-锛堣蛋 SDK 鏃跺綊涓€鎴愬瓧绗︿覆锛歂ode `host.ask` / Python `host.ask` 瓒呮椂閮借繑鍥?`''`锛?
-鐩磋繛鍗忚鎵嶇湅鍒拌繖涓璞°€傦級
+**超时返回 `{"text": "", "answered": false}`**——不报错，插件按"没回答"处理。
+（走 SDK 时归一成字符串：Node `host.ask` / Python `host.ask` 超时都返回 `''`；
+直连协议才看到这个对象。）
 
-**瀹夸富鐨勫鐞?*锛?
+**宿主的处理**：
 
-1. 鍙戞彁绀鸿
-2. 鎶?`浼氳瘽+鐢ㄦ埛` 鐧昏杩涚瓑寰呰〃
-3. 璇ョ敤鎴风殑涓嬩竴鏉℃秷鎭?*涓嶈繘鎻掍欢鍒嗗彂**锛岀洿鎺ユ姇缁欑瓑寰呰€?
-4. 瓒呮椂鑷姩娓呯悊
+1. 发提示语
+2. 把 `会话+用户` 登记进等待表
+3. 该用户的下一条消息**不进插件分发**，直接投给等待者
+4. 超时自动清理
 
-**闄愬埗**锛?
+**限制**：
 
-- **涓€娆″彧鑳界瓟涓€娆?*锛堟姇閫掑悗绔嬪埢绉婚櫎锛夛紝閬垮厤娑堟伅閿欎贡
-- **澶氳处鍙峰畨鍏?*锛氶敭鏄?`璐﹀彿:浼氳瘽绫诲瀷:浼氳瘽ID:鐢ㄦ埛ID`锛?
-  鍚屼竴缇ゅ彿鍦ㄤ袱涓处鍙蜂笅鏄袱涓嫭绔嬬瓑寰咃紝浜掍笉瑕嗙洊
+- **一次只能答一次**（投递后立刻移除），避免消息错乱
+- **多账号安全**：键是 `账号:会话类型:会话ID:用户ID`，
+  同一群号在两个账号下是两个独立等待，互不覆盖
 
-**娉ㄦ剰**锛歚host.ask` 浼?*闃诲鎻掍欢鐨?`handle_message`** 鐩村埌鐢ㄦ埛鍥炵瓟鎴栬秴鏃躲€?
-瓒呮椂璁惧お闀夸細鍗犱綇杩欎釜鎻掍欢锛堝叾瀹冩秷鎭帓闃燂級锛屾墍浠ュ埆瓒呰繃 5 鍒嗛挓銆?
+**注意**：`host.ask` 会**阻塞插件的 `handle_message`** 直到用户回答或超时。
+超时设太长会占住这个插件（其它消息排队），所以别超过 5 分钟。
 
-### 5.3b `session.command`锛堢粨鏋勫寲鍛戒护锛?
+### 5.3b `session.command`（结构化命令）
 
-鎻掍欢鍦?manifest 閲屽０鏄庝簡 `args` 鏃讹紝瀹夸富浼氭妸瑙ｆ瀽缁撴灉鏀捐繘 `session.command`锛?
+插件在 manifest 里声明了 `args` 时，宿主会把解析结果放进 `session.command`：
 
 ```json
 {
   "command": {
     "id": "weather.current",
     "name": "weather",
-    "args": { "city": "涓婃捣" },
+    "args": { "city": "上海" },
     "missing": [],
     "raw": ""
   }
 }
 ```
 
-| 瀛楁 | 璇存槑 |
+| 字段 | 说明 |
 |---|---|
-| `id` | manifest 閲岄偅鏉″懡浠ょ殑 `id` |
-| `name` | 鍖归厤鍒扮殑鍛戒护璇嶏紙`usage` 鐨勭涓€涓瘝锛?|
-| `args` | 鎸?`<鍗犱綅绗?` 椤哄簭瑙ｆ瀽鐨勪綅缃弬鏁?|
-| `missing` | 蹇呭～浣嗘病缁欑殑鍙傛暟鍚嶏紱绌烘暟缁勮〃绀哄弬鏁伴綈浜?|
-| `raw` | 鍛戒护璇嶄箣鍚庛€佹病琚崰浣嶇鍚冩帀鐨勫墿浣欐枃鏈?|
+| `id` | manifest 里那条命令的 `id` |
+| `name` | 匹配到的命令词（`usage` 的第一个词） |
+| `args` | 按 `<占位符>` 顺序解析的位置参数 |
+| `missing` | 必填但没给的参数名；空数组表示参数齐了 |
+| `raw` | 命令词之后、没被占位符吃掉的剩余文本 |
 
-**娌″０鏄?`args` 鐨勬彃浠?*锛歚session.command` 鍙湁 `id`/`name`锛宍args` 涓虹┖锛?
-鎻掍欢鐓ф棫鑷繁瑙ｆ瀽 `session.text`鈥斺€?*瀹屽叏鍚戝悗鍏煎**銆?
+**没声明 `args` 的插件**：`session.command` 只有 `id`/`name`，`args` 为空，
+插件照旧自己解析 `session.text`——**完全向后兼容**。
 
-**鍖归厤瑙勫垯**锛?
+**匹配规则**：
 
-1. `usage` 鐨勭涓€涓瘝鏄懡浠ゅ悕锛坄weather <city>` 鈫?`weather`锛?
-2. 鍜屾秷鎭殑绗竴涓瘝姣旓紝**澶у皬鍐欎笉鏁忔劅**
-3. 鎸?`<鍗犱綅绗?` 椤哄簭浠庡悗闈㈠彇璇嶏紱`type = "rest"` 鍚冩帀鍓╀綑鍏ㄩ儴
+1. `usage` 的第一个词是命令名（`weather <city>` → `weather`）
+2. 和消息的第一个词比，**大小写不敏感**
+3. 按 `<占位符>` 顺序从后面取词；`type = "rest"` 吃掉剩余全部
 
-**鍙傛暟鍚嶅繀椤绘槸鑻辨枃**锛圱OML 鍐呰仈琛ㄧ殑閿笉鏀寔涓枃锛夛紝涓枃鏀?`help`銆?
+**参数名必须是英文**（TOML 内联表的键不支持中文），中文放 `help`。
 
-### 5.4 娴嬭瘯娉ㄥ叆锛坄/api/chat/inject`锛?
+### 5.4 测试注入（`/api/chat/inject`）
 
-鍦ㄦ帶鍒跺彴閲?鍋囪鏀跺埌涓€鏉℃秷鎭?锛岃蛋瀹屾暣鍒嗗彂閾捐矾锛屾妸鎻掍欢鐨勫洖澶嶆崟鑾蜂笅鏉ャ€?
-**涓嶈繛鐪熷疄鍗忚绔€佷笉鍙戠湡瀹?QQ**銆?
+在控制台里"假装收到一条消息"，走完整分发链路，把插件的回复捕获下来。
+**不连真实协议端、不发真实 QQ**。
 
 ```bash
 POST /api/chat/inject
-  text=/echo 浣犲ソ
-  chat_type=group        # group | private锛岄粯璁?group
-  chat_id=0              # 榛樿 100000
-  identity=owner         # owner锛堜富浜猴級| admin锛堢兢绠＄悊锛墊 member锛堢函璺汉锛?
-  user_id=               # 鐣欑┖鏃舵寜 identity 鍙栵細涓讳汉=config 閲岀殑 owner
-  nickname=娴嬭瘯鐢ㄦ埛
+  text=/echo 你好
+  chat_type=group        # group | private，默认 group
+  chat_id=0              # 默认 100000
+  identity=owner         # owner（主人）| admin（群管理）| member（纯路人）
+  user_id=               # 留空时按 identity 取：主人=config 里的 owner
+  nickname=测试用户
 ```
 
-杩斿洖锛?
+返回：
 
 ```json
 {
   "ok": true,
   "handled": true,
   "plugin": "echo",
-  "plugin_name": "鍥炲０",
+  "plugin_name": "回声",
   "elapsed_ms": 22,
-  "text": "echo 浣犲ソ",
+  "text": "echo 你好",
   "has_prefix": true,
   "replies": [
     {"chat_type": "group", "chat_id": 0,
-     "segments": [{"type": "text", "data": {"text": "浣犲ソ"}}]}
+     "segments": [{"type": "text", "data": {"text": "你好"}}]}
   ]
 }
 ```
 
-**杩斿洖閲屽甫 `trace`锛堝崟娆℃秷鎭拷韪級**锛?
+**返回里带 `trace`（单次消息追踪）**：
 
 ```json
 "trace": {
   "id": "t1-9a3f",
-  "text": "home 鍒楄〃",
+  "text": "home 列表",
   "total_ms": 21,
-  "verdict": "鏉冮檺锛坔ome-assistant锛夛細鏉冮檺涓嶈冻",
+  "verdict": "权限（home-assistant）：权限不足",
   "stages": [
-    {"name": "鏀跺埌", "ok": true, "reason": "浠庢帶鍒跺彴娉ㄥ叆", "took_ms": 0},
-    {"name": "鍒嗗彂", "ok": true, "reason": "寮€濮?, "took_ms": 0},
-    {"name": "鎻掍欢", "plugin": "bilibili", "ok": true, "reason": "鏈棰?, "took_ms": 2},
-    {"name": "鏉冮檺", "plugin": "home-assistant", "ok": false, "reason": "鏉冮檺涓嶈冻"},
-    {"name": "鍙戦€?, "ok": false, "reason": "娌℃湁鍥炲"}
+    {"name": "收到", "ok": true, "reason": "从控制台注入", "took_ms": 0},
+    {"name": "分发", "ok": true, "reason": "开始", "took_ms": 0},
+    {"name": "插件", "plugin": "bilibili", "ok": true, "reason": "未认领", "took_ms": 2},
+    {"name": "权限", "plugin": "home-assistant", "ok": false, "reason": "权限不足"},
+    {"name": "发送", "ok": false, "reason": "没有回复"}
   ]
 }
 ```
 
-**`verdict` 鏄粰浜虹湅鐨勪竴鍙ヨ瘽缁撹**锛屼紭鍏堟姤鍘熷洜锛堟潈闄?鎻掍欢锛夛紝涓嶆槸缁撴灉锛堟病鏈夊洖澶嶏級銆?
+**`verdict` 是给人看的一句话结论**，优先报原因（权限/插件），不是结果（没有回复）。
 
-**涓夊眰淇濇姢锛岀‘淇濅笉浼氳鍙?*锛?
+**三层保护，确保不会误发**：
 
-1. `Queue.Mute()` 鍏ㄥ眬闈欓煶鈥斺€斿嵆浣挎崟鑾峰け鏁堬紝鎵€鏈?`Send` 鐩存帴涓㈠純
-2. `Queue.BeginCapture()` 鎹曡幏鈥斺€旀妸鎯冲彂鐨勬秷鎭敹涓嬫潵缁欏墠绔?
-3. `account = "__inject_test__"` 鍗犱綅绗︹€斺€斿氨绠楀墠涓ゅ眰閮芥紡浜嗭紝涔熸壘涓嶅埌鐪熷疄杩炴帴
+1. `Queue.Mute()` 全局静音——即使捕获失效，所有 `Send` 直接丢弃
+2. `Queue.BeginCapture()` 捕获——把想发的消息收下来给前端
+3. `account = "__inject_test__"` 占位符——就算前两层都漏了，也找不到真实连接
 
-**鎹曡幏鏈熼棿涓嶈鑱婂ぉ璁板綍**锛坄IsCapturing()` 鏃惰烦杩?`chatLog.Add`锛夛紝
-鎵€浠ユ祴璇曟秷鎭笉浼氭薄鏌?`/chat` 鐨勫巻鍙层€?
+**捕获期间不记聊天记录**（`IsCapturing()` 时跳过 `chatLog.Add`），
+所以测试消息不会污染 `/chat` 的历史。
 
-**娉ㄦ剰**锛氭敞鍏ヤ細鐪熺殑璧颁竴閬嶆彃浠惰皟鐢ㄢ€斺€斿鏋滄彃浠舵湁鍓綔鐢紙鍐欐枃浠躲€佽皟澶栭儴 API锛夛紝
-**鍓綔鐢ㄦ槸鐪熷疄鐨?*銆傚彧鏈?鍙戞秷鎭?杩欎竴姝ヨ鎷︿綇浜嗐€?
+**注意**：注入会真的走一遍插件调用——如果插件有副作用（写文件、调外部 API），
+**副作用是真实的**。只有"发消息"这一步被拦住了。
 
-### 5.3 绀轰緥锛氫粠鎻掍欢椤甸潰璋冩帴鍙?
+### 5.3 示例：从插件页面调接口
 
 ```js
-// 璇昏缃?
+// 读设置
 const { schema, values } = await (await fetch('/api/plugin/weather/settings')).json()
 
-// 瀛樿缃?
+// 存设置
 await fetch('/api/plugin/weather/settings', {
   method: 'POST',
   body: new URLSearchParams({ unit: 'fahrenheit' }),
 })
 
-// 璋冨伐鍏?
+// 调工具
 const r = await fetch('/api/tools/call', {
   method: 'POST',
-  body: new URLSearchParams({ name: 'weather_query', args: '{"city":"鍖椾含"}' }),
+  body: new URLSearchParams({ name: 'weather_query', args: '{"city":"北京"}' }),
 })
 ```
 
 ---
 
-## 6. 閿欒鐮?
+## 6. 错误码
 
-| code | 鍚嶇О | 鍚箟 |
+| code | 名称 | 含义 |
 |---|---|---|
-| -32700 | parse_error | 甯т笉鏄悎娉?JSON |
-| -32600 | invalid_request | 缂?method/id |
-| -32601 | method_not_found | 鏈煡鏂规硶 |
-| -32602 | invalid_params | 鍙傛暟鏍￠獙澶辫触 |
-| -32603 | internal_error | 鎻掍欢鍐呴儴寮傚父 |
-| -32000 | permission_denied | 鏉冮檺涓嶈冻 |
-| -32001 | timeout | 瓒呮椂 |
-| -32002 | unavailable | 渚濊禆缂哄け |
-| -32003 | conflict | 鍚嶇О鍐茬獊 |
-| -32004 | version_mismatch | apiVersion 涓嶅吋瀹?|
-| -32005 | rate_limited | 瑙﹀彂闄愭祦 |
+| -32700 | parse_error | 帧不是合法 JSON |
+| -32600 | invalid_request | 缺 method/id |
+| -32601 | method_not_found | 未知方法 |
+| -32602 | invalid_params | 参数校验失败 |
+| -32603 | internal_error | 插件内部异常 |
+| -32000 | permission_denied | 权限不足 |
+| -32001 | timeout | 超时 |
+| -32002 | unavailable | 依赖缺失 |
+| -32003 | conflict | 名称冲突 |
+| -32004 | version_mismatch | apiVersion 不兼容 |
+| -32005 | rate_limited | 触发限流 |
 
-**涓嶈鐢?error 琛ㄨ揪涓氬姟澶辫触**銆傚伐鍏锋煡涓嶅埌澶╂皵鏄?`{ok:false}`锛屼笉鏄?error銆?
+**不要用 error 表达业务失败**。工具查不到天气是 `{ok:false}`，不是 error。
 
 ---
 
-## 7. 鏉冮檺妫€鏌ョ偣
+## 7. 权限检查点
 
-瀹夸富鍙湪鍥涗釜鍦版柟鍒ゅ畾锛?
+宿主只在四个地方判定：
 
-| 妫€鏌ョ偣 | 鍐呭 |
+| 检查点 | 内容 |
 |---|---|
-| 娑堟伅鍒嗗彂 | 鐢ㄦ埛/缇よ兘鍚﹁Е鍙戣繖涓彃浠讹紙鍚墠缂€銆丂 闂ㄧ锛?|
-| `host.send_message` / `host.reply` | 鎻掍欢鑳藉惁鍙戝埌杩欎釜缇?|
-| `host.call_tool` / `host.list_tools` | 甯?session 鏃舵寜宸ュ叿鎵€灞炴彃浠剁殑鏉冮檺杩囨护 |
-| `host.call_onebot` | action 鏄惁鍦ㄨ鎻掍欢鍏佽绾у埆鍐?|
+| 消息分发 | 用户/群能否触发这个插件（含前缀、@ 门禁） |
+| `host.send_message` / `host.reply` | 插件能否发到这个群 |
+| `host.call_tool` / `host.list_tools` | 带 session 时按工具所属插件的权限过滤 |
+| `host.call_onebot` | action 是否在该插件允许级别内 |
 
-**`host.call_capability` 涓嶅仛璋冪敤鑰呮潈闄愭牎楠?*鈥斺€旇兘鍔涙槸鎻掍欢浜掍俊璁捐锛?
-`uses` 澹版槑鍙湪鍔犺浇鏃剁敤鏉ユ爣 degraded锛岃皟鐢ㄦ椂涓嶅己鍒躲€傞渶瑕佹潈闄愯竟鐣岀殑
-鍦烘櫙锛圓I 鍙皟銆佽法鎻掍欢锛夌敤 `[[tools]]` + `host.call_tool`銆?
+**`host.call_capability` 不做调用者权限校验**——能力是插件互信设计，
+`uses` 声明只在加载时用来标 degraded，调用时不强制。需要权限边界的
+场景（AI 可调、跨插件）用 `[[tools]]` + `host.call_tool`。
 
-鎵€鏈夋嫆缁濋兘浼氬啓鏃ュ織锛屽甫鎻掍欢鍚嶅拰鍘熷洜銆?
+所有拒绝都会写日志，带插件名和原因。
 
-## 闄勶細`[cooldown]` 閰嶇疆
+## 附：`[cooldown]` 配置
 
 ```toml
 [cooldown]
@@ -864,32 +864,32 @@ per_group  = "1s"
 per_plugin = "0s"
 ```
 
-| 瀛楁 | 浣滅敤 |
+| 字段 | 作用 |
 |---|---|
-| `per_user` | 鍚屼竴鐢ㄦ埛瀵瑰悓涓€鎻掍欢鐨勬渶灏忛棿闅?|
-| `per_group` | 鍚屼竴缇ゅ鍚屼竴鎻掍欢鐨勬渶灏忛棿闅?|
-| `per_plugin` | 鏁翠釜鎻掍欢鐨勫叏灞€鏈€灏忛棿闅?|
+| `per_user` | 同一用户对同一插件的最小间隔 |
+| `per_group` | 同一群对同一插件的最小间隔 |
+| `per_plugin` | 整个插件的全局最小间隔 |
 
-**鍐峰嵈鏈熼潤榛樿烦杩?*锛堜笉鍥炲"鎱㈢偣"锛夛紝杩借釜閲屾樉绀?`鉁?鍐峰嵈 鈥?杩橀渶 N 绉抈銆?
+**冷却期静默跳过**（不回复"慢点"），追踪里显示 `✗ 冷却 — 还需 N 秒`。
 
-**涓嶅啓 `[cooldown]` 灏辨槸瀹屽叏涓嶉檺鍒?*鈥斺€旀鏋舵病鏈夊唴缃粯璁ゅ€硷紝涓婇潰鐨勬暟鍊煎彧鏄ず渚嬶紝闃插埛灞忚鑷繁澹版槑銆?
+**不写 `[cooldown]` 就是完全不限制**——框架没有内置默认值，上面的数值只是示例，防刷屏要自己声明。
 
-## 闄勶細`[timeouts]` 閰嶇疆
+## 附：`[timeouts]` 配置
 
 ```toml
 [timeouts]
-init = "10s"          # 鍚姩鎻℃墜銆傛敞鎰忥細鐩墠鏄崰浣嶏紝鎻℃墜鍥哄畾 10 绉掞紝姝ゅ€煎皻鏈敓鏁?
-capability = "15s"    # 鑳藉姏璋冪敤锛堥粯璁?15 绉掞級
-message = "30s"       # 鍗曟潯娑堟伅锛堥粯璁?30 绉掞級
-call = "30m"          # 鍗曟瀹夸富璋冪敤鐨勫厹搴曪紙榛樿 30 鍒嗛挓锛?
+init = "10s"          # 启动握手。注意：目前是占位，握手固定 10 秒，此值尚未生效
+capability = "15s"    # 能力调用（默认 15 秒）
+message = "30s"       # 单条消息（默认 30 秒）
+call = "30m"          # 单次宿主调用的兜底（默认 30 分钟）
 ```
 
-**`init` 鍙鍚姩鎻℃墜**鈥斺€斾笉浼氭埅鏂?`host.ask` 鐨勭瓑寰咃紱`call` 鏄墍鏈?
-鎻掍欢 鈫?瀹夸富璋冪敤鐨勫厹搴曪紙`host.ask` 闀跨瓑寰呴潬瀹冨厹浣忥級銆?
+**`init` 只管启动握手**——不会截断 `host.ask` 的等待；`call` 是所有
+插件 → 宿主调用的兜底（`host.ask` 长等待靠它兜住）。
 
-閲嶄緷璧栫殑鏈嶅姟鎻掍欢鍙互鏀惧锛涜交鎻掍欢淇濇寔榛樿銆?
+重依赖的服务插件可以放宽；轻插件保持默认。
 
-## 闄勶細`[[capability]]` 鐨?`max_concurrent`
+## 附：`[[capability]]` 的 `max_concurrent`
 
 ```toml
 [[capability]]
@@ -897,32 +897,32 @@ name = "my.thing"
 max_concurrent = 2
 ```
 
-闄愬埗鍚屾椂鏈夊嚑涓皟鐢ㄦ墦鍚戣繖涓?*鑳藉姏**锛堟寜 `name` 鍖哄垎锛屽悓涓€鏈嶅姟鐨勪笉鍚岃兘鍔涘悇鑷鏁帮級銆?
-婊′簡鎺掗槦锛屾帓闃熻秴鏃惰繑鍥?`CodeRateLimited`銆?
+限制同时有几个调用打向这个**能力**（按 `name` 区分，同一服务的不同能力各自计数）。
+满了排队，排队超时返回 `CodeRateLimited`。
 
-**`retry`**锛堥粯璁ゅ畨鍏級锛?
+**`retry`**（默认安全）：
 
 ```toml
 [[capability]]
 name = "my.thing"
-retry = "always"      # 澶辫触鍚庡垏鎹笅涓€涓彁渚涜€咃紙瑕佹眰骞傜瓑锛?
+retry = "always"      # 失败后切换下一个提供者（要求幂等）
 ```
 
-榛樿**涓嶉噸璇?*鈥斺€旇兘鍔涘彲鑳芥湁鍓綔鐢紝瓒呮椂鍚庡師鎻愪緵鑰呮湭蹇呭仠锛屾崲浜嗗彲鑳芥墽琛屼袱娆°€?
+默认**不重试**——能力可能有副作用，超时后原提供者未必停，换了可能执行两次。
 
-**Python 鏈嶅姟寤鸿璁句负 1**锛堝悓姝ラ€愭潯澶勭悊锛夈€?
+**Python 服务建议设为 1**（同步逐条处理）。
 
-## 闄勶細`load_order` 鍔犺浇椤哄簭
+## 附：`load_order` 加载顺序
 
 ```toml
 id = "canvas"
 kind = "service"
-load_order = 10      # 灏忕殑鍏堝姞杞?
+load_order = 10      # 小的先加载
 ```
 
-鍙湪鍚屼竴鎵癸紙service 閭ｆ壒 / 鏅€氶偅鎵癸級鍐呯敓鏁堛€傚悓鍊兼寜 id 瀛楁瘝搴忋€?
+只在同一批（service 那批 / 普通那批）内生效。同值按 id 字母序。
 
-**鐢ㄩ€?*锛氭湇鍔?B 鐨?`initialize` 瑕佽皟鏈嶅姟 A 鏃讹紝鎶?A 璁惧皬銆?
+**用途**：服务 B 的 `initialize` 要调服务 A 时，把 A 设小。
 
-**鍜?`[[commands]].priority` 鏃犲叧**锛氶偅涓娑堟伅鍒嗗彂椤哄簭銆?
+**和 `[[commands]].priority` 无关**：那个管消息分发顺序。
 

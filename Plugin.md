@@ -1,244 +1,244 @@
 ﻿> 来源：主仓库 `PLUGIN.md`（由 tools\sync-wiki.ps1 同步，改手册请改源文件）
 
-# 鎻掍欢璁捐瑙勮寖
+# 插件设计规范
 
 <!-- TOC-BEGIN -->
-**鐩綍**
+**目录**
 
-- [0. 蹇€熷紑濮嬶紙浠庨浂鍒扮兢閲岃兘鐢級](#0-蹇€熷紑濮嬩粠闆跺埌缇ら噷鑳界敤)
-- [0.1 寮€鍙戞祦绋嬶細涓€鏉″懡浠よ窇璧锋潵](#01-寮€鍙戞祦绋嬩竴鏉″懡浠よ窇璧锋潵)
-- [0.2 鍏变韩杩愯鏃跺涓籡(#02-鍏变韩杩愯鏃跺涓?
-- [0.3 绗竴娆″啓鎻掍欢锛氳俯鍧戞竻鍗昡(#03-绗竴娆″啓鎻掍欢韪╁潙娓呭崟)
-- [1. 涓€涓彃浠舵槸浠€涔圿(#1-涓€涓彃浠舵槸浠€涔?
+- [0. 快速开始（从零到群里能用）](#0-快速开始从零到群里能用)
+- [0.1 开发流程：一条命令跑起来](#01-开发流程一条命令跑起来)
+- [0.2 共享运行时宿主](#02-共享运行时宿主)
+- [0.3 第一次写插件：踩坑清单](#03-第一次写插件踩坑清单)
+- [1. 一个插件是什么](#1-一个插件是什么)
 - [2. manifest.toml](#2-manifesttoml)
-- [3. 璁剧疆椤礭(#3-璁剧疆椤?
-- [3.3 鎺т欢绫诲瀷](#33-鎺т欢绫诲瀷)
-- [4. 鍛戒护](#4-鍛戒护)
-- [5. 宸ュ叿锛堢粰 AI 鐢級](#5-宸ュ叿缁?ai-鐢?
-- [6. 鏉冮檺澹版槑](#6-鏉冮檺澹版槑)
-- [6.1 鑳藉姏锛堟彃浠朵箣闂翠簰鐩歌皟鐢級](#61-鑳藉姏鎻掍欢涔嬮棿浜掔浉璋冪敤)
-- [6.1a 瑙傚療娑堟伅锛歰bserve = true](#61a-瑙傚療娑堟伅observe--true)
-- [6.1b 瀹氭椂浠诲姟锛氭彃浠惰嚜宸辩鐞哴(#61b-瀹氭椂浠诲姟鎻掍欢鑷繁绠＄悊)
-- [6.1c 闈炴秷鎭簨浠惰澹版槑璁㈤槄锛歟vents](#61c-闈炴秷鎭簨浠惰澹版槑璁㈤槄events)
-- [AI 鎻掍欢璁剧疆褰掑睘绾﹀畾](#ai-鎻掍欢璁剧疆褰掑睘绾﹀畾)
-- [6.1d 瀹樻柟渚濊禆锛氳兘璋冨氨鍒嚜宸辨墦鍖匽(#61d-瀹樻柟渚濊禆鑳借皟灏卞埆鑷繁鎵撳寘)
-- [6.1e 渚濊禆锛氬厛鐪嬭繍琛屾椂锛屽埆閲嶅鎵撳寘](#61e-渚濊禆鍏堢湅杩愯鏃跺埆閲嶅鎵撳寘)
-- [6.1f 娣峰悎渚濊禆锛氬悓鏃剁敤 Node.js 鍜?Python](#61f-娣峰悎渚濊禆鍚屾椂鐢?nodejs-鍜?python)
-- [6.1g 鏁版嵁鏀惧摢銆佷粈涔堟椂鍊欎細涓(#61g-鏁版嵁鏀惧摢浠€涔堟椂鍊欎細涓?
-- [6.2 鍏变韩鏁版嵁](#62-鍏变韩鏁版嵁)
-- [6.3 鍛ㄦ湡浠诲姟](#63-鍛ㄦ湡浠诲姟)
-- [6.4 杩愯鐜](#64-杩愯鐜)
-- [6.5 澶栭儴渚濊禆锛坒fmpeg 涔嬬被锛塢(#65-澶栭儴渚濊禆ffmpeg-涔嬬被)
-- [6.6 宸ュ叿闈㈡澘锛圓I 绫绘彃浠讹級](#66-宸ュ叿闈㈡澘ai-绫绘彃浠?
-- [6.7 鏈嶅姟鎻掍欢锛堝熀纭€璁炬柦锛塢(#67-鏈嶅姟鎻掍欢鍩虹璁炬柦)
-- [6.8 鐢诲浘锛氱敤 _sdk/canvas-kit.mjs锛屽埆鑷繁甯﹀師鐢熸ā鍧梋(#68-鐢诲浘鐢?_sdkcanvas-kitmjs鍒嚜宸卞甫鍘熺敓妯″潡)
-- [6.9 骞跺彂锛堥€熸煡锛塢(#69-骞跺彂閫熸煡)
-- [6.10 绱犳潗鐩綍锛氱粺涓€鏀?assets/](#610-绱犳潗鐩綍缁熶竴鏀?assets)
-- [6.11 鐢?Python 鍐欐彃浠禲(#611-鐢?python-鍐欐彃浠?
-- [6.12 瀛樺偍锛歋QLite 鏄粯璁わ紝鎻掍欢涓嶈兘鏇挎崲瀹僝(#612-瀛樺偍sqlite-鏄粯璁ゆ彃浠朵笉鑳芥浛鎹㈠畠)
-- [6.13 鍦ㄨ櫄鎷熺兢閲岃皟鎻掍欢](#613-鍦ㄨ櫄鎷熺兢閲岃皟鎻掍欢)
-- [6.14 闈炴枃鏈秷鎭殑鏄剧ず](#614-闈炴枃鏈秷鎭殑鏄剧ず)
-- [6.15 鍗曟娑堟伅杩借釜](#615-鍗曟娑堟伅杩借釜)
-- [6.16 涓ゆ浜や簰锛氱瓑鐢ㄦ埛涓嬩竴鏉℃秷鎭痌(#616-涓ゆ浜や簰绛夌敤鎴蜂笅涓€鏉℃秷鎭?
-- [6.17 闀夸换鍔★細鍒牭浣忔秷鎭鐞哴(#617-闀夸换鍔″埆鍫典綇娑堟伅澶勭悊)
-- [6.18 瀹氭椂浠诲姟锛堝彂琛岀増锛塢(#618-瀹氭椂浠诲姟鍙戣鐗?
-- [6.19 缁撴瀯鍖栧懡浠わ細璁╁涓诲府浣犺В鏋愬弬鏁癩(#619-缁撴瀯鍖栧懡浠よ瀹夸富甯綘瑙ｆ瀽鍙傛暟)
-- [6.19a 瓒呮椂鍙厤缃細閲嶄緷璧栫殑鏈嶅姟鎻掍欢](#619a-瓒呮椂鍙厤缃噸渚濊禆鐨勬湇鍔℃彃浠?
-- [6.19b 鍔犺浇椤哄簭锛歭oad_order](#619b-鍔犺浇椤哄簭load_order)
-- [6.19c 鏈嶅姟骞跺彂闄愭祦](#619c-鏈嶅姟骞跺彂闄愭祦)
-- [6.20 骞跺彂锛氳皝鍜岃皝浼氭帓闃焆(#620-骞跺彂璋佸拰璋佷細鎺掗槦)
-- [6.21 鍐峰嵈銆佸彇娑堝拰澶辫触鍙嶉](#621-鍐峰嵈鍙栨秷鍜屽け璐ュ弽棣?
-- [6.21a 鍙戦€佽秴鏃讹細鍒洸鐩噸璇昡(#621a-鍙戦€佽秴鏃跺埆鐩茬洰閲嶈瘯)
-- [6.22 鎻掍欢杩涚▼鐨勮祫婧愭竻鐞哴(#622-鎻掍欢杩涚▼鐨勮祫婧愭竻鐞?
-- [7. 浠ｇ爜瑙勮寖](#7-浠ｇ爜瑙勮寖)
-- [7.9 渚濊禆鎬庝箞鎵撳寘](#79-渚濊禆鎬庝箞鎵撳寘)
-- [8. 鏁版嵁涓庝緷璧朷(#8-鏁版嵁涓庝緷璧?
-- [9. 鍛藉悕瑙勮寖](#9-鍛藉悕瑙勮寖)
-- [10. 瀹夎銆佸惎鐢ㄣ€佸嵏杞絔(#10-瀹夎鍚敤鍗歌浇)
-- [11. 绛惧悕涓庢墦鍖匽(#11-绛惧悕涓庢墦鍖?
-- [11.5 绗笁鏂规€庝箞绛惧悕](#115-绗笁鏂规€庝箞绛惧悕)
-- [12. 闂簮](#12-闂簮)
-- [13. 鍙嶆ā寮廬(#13-鍙嶆ā寮?
-- [14. 鑷祴娓呭崟](#14-鑷祴娓呭崟)
-- [15. 瀹屾暣绀轰緥](#15-瀹屾暣绀轰緥)
+- [3. 设置页](#3-设置页)
+- [3.3 控件类型](#33-控件类型)
+- [4. 命令](#4-命令)
+- [5. 工具（给 AI 用）](#5-工具给-ai-用)
+- [6. 权限声明](#6-权限声明)
+- [6.1 能力（插件之间互相调用）](#61-能力插件之间互相调用)
+- [6.1a 观察消息：observe = true](#61a-观察消息observe--true)
+- [6.1b 定时任务：插件自己管理](#61b-定时任务插件自己管理)
+- [6.1c 非消息事件要声明订阅：events](#61c-非消息事件要声明订阅events)
+- [AI 插件设置归属约定](#ai-插件设置归属约定)
+- [6.1d 官方依赖：能调就别自己打包](#61d-官方依赖能调就别自己打包)
+- [6.1e 依赖：先看运行时，别重复打包](#61e-依赖先看运行时别重复打包)
+- [6.1f 混合依赖：同时用 Node.js 和 Python](#61f-混合依赖同时用-nodejs-和-python)
+- [6.1g 数据放哪、什么时候会丢](#61g-数据放哪什么时候会丢)
+- [6.2 共享数据](#62-共享数据)
+- [6.3 周期任务](#63-周期任务)
+- [6.4 运行环境](#64-运行环境)
+- [6.5 外部依赖（ffmpeg 之类）](#65-外部依赖ffmpeg-之类)
+- [6.6 工具面板（AI 类插件）](#66-工具面板ai-类插件)
+- [6.7 服务插件（基础设施）](#67-服务插件基础设施)
+- [6.8 画图：用 _sdk/canvas-kit.mjs，别自己带原生模块](#68-画图用-_sdkcanvas-kitmjs别自己带原生模块)
+- [6.9 并发（速查）](#69-并发速查)
+- [6.10 素材目录：统一放 assets/](#610-素材目录统一放-assets)
+- [6.11 用 Python 写插件](#611-用-python-写插件)
+- [6.12 存储：SQLite 是默认，插件不能替换它](#612-存储sqlite-是默认插件不能替换它)
+- [6.13 在虚拟群里调插件](#613-在虚拟群里调插件)
+- [6.14 非文本消息的显示](#614-非文本消息的显示)
+- [6.15 单次消息追踪](#615-单次消息追踪)
+- [6.16 两步交互：等用户下一条消息](#616-两步交互等用户下一条消息)
+- [6.17 长任务：别堵住消息处理](#617-长任务别堵住消息处理)
+- [6.18 定时任务（发行版）](#618-定时任务发行版)
+- [6.19 结构化命令：让宿主帮你解析参数](#619-结构化命令让宿主帮你解析参数)
+- [6.19a 超时可配置：重依赖的服务插件](#619a-超时可配置重依赖的服务插件)
+- [6.19b 加载顺序：load_order](#619b-加载顺序load_order)
+- [6.19c 服务并发限流](#619c-服务并发限流)
+- [6.20 并发：谁和谁会排队](#620-并发谁和谁会排队)
+- [6.21 冷却、取消和失败反馈](#621-冷却取消和失败反馈)
+- [6.21a 发送超时：别盲目重试](#621a-发送超时别盲目重试)
+- [6.22 插件进程的资源清理](#622-插件进程的资源清理)
+- [7. 代码规范](#7-代码规范)
+- [7.9 依赖怎么打包](#79-依赖怎么打包)
+- [8. 数据与依赖](#8-数据与依赖)
+- [9. 命名规范](#9-命名规范)
+- [10. 安装、启用、卸载](#10-安装启用卸载)
+- [11. 签名与打包](#11-签名与打包)
+- [11.5 第三方怎么签名](#115-第三方怎么签名)
+- [12. 闭源](#12-闭源)
+- [13. 反模式](#13-反模式)
+- [14. 自测清单](#14-自测清单)
+- [15. 完整示例](#15-完整示例)
 
 <!-- TOC-END -->
 
 
-- 鐗堟湰锛?.0锛堝搴?`.anzu` 鍖呮牸寮忥級
-- 鏃ユ湡锛?026-10-24
-- 鍏宠仈锛歔ANZU.md](./ANZU.md)锛堝寘鏍煎紡涓庣鍚嶏級銆乕PROTOCOL.md](./PROTOCOL.md)
+- 版本：2.0（对应 `.anzu` 包格式）
+- 日期：2026-10-24
+- 关联：[ANZU.md](./ANZU.md)（包格式与签名）、[PROTOCOL.md](./PROTOCOL.md)
 
 ---
 
-## 0. 蹇€熷紑濮嬶紙浠庨浂鍒扮兢閲岃兘鐢級
+## 0. 快速开始（从零到群里能用）
 
-> 鐜鍑嗗锛堣瑁呬粈涔堛€?*涓嶇敤瑁呬粈涔?*锛夎 [0.1.0](#010-寮€鍙戠幆澧冨噯澶囧墠缃潯浠?锛?
-> 绗竴娆″啓鎻掍欢锛屽啓瀹屽鐫€ [0.3 韪╁潙娓呭崟](#03-绗竴娆″啓鎻掍欢韪╁潙娓呭崟) 鎵竴閬嶈兘鐪佸ぇ鍗婅繑宸ャ€?
+> 环境准备（要装什么、**不用装什么**）见 [0.1.0](#010-开发环境准备前置条件)；
+> 第一次写插件，写完对着 [0.3 踩坑清单](#03-第一次写插件踩坑清单) 扫一遍能省大半返工。
 
 ```powershell
-# 1. 鐢熸垚楠ㄦ灦锛堢洰褰曢殢渚挎斁锛涢鏋舵湰韬氨鑳借窇锛?
-.\bin\qixinpack.exe new my-plugin -name 鎴戠殑鎻掍欢
+# 1. 生成骨架（目录随便放；骨架本身就能跑）
+.\bin\qixinpack.exe new my-plugin -name 我的插件
 cd my-plugin
 
-# 2. 璧锋湰鍦?鍋?QQ"鐜锛堜笉鐢ㄨ繛鐪?QQ锛?
+# 2. 起本地"假 QQ"环境（不用连真 QQ）
 ..\bin\qixinpack.exe dev . -watch
-#    娴忚鍣ㄦ墦寮€ http://127.0.0.1:7801锛坅dmin / dev锛?
-#    鎺у埗鍙?鈫?鑱婂ぉ 鈫?馃И 铏氭嫙缇?鈫?鍙?/my-plugin hello 鏈夊洖闊?= 鐜灏辩华
+#    浏览器打开 http://127.0.0.1:7801（admin / dev）
+#    控制台 → 聊天 → 🧪 虚拟群 → 发 /my-plugin hello 有回音 = 环境就绪
 
-# 3. 鏀?manifest.toml 鍜?app/index.js锛堜繚瀛?1 绉掑唴鑷姩閲嶈浇锛岃櫄鎷熺兢鐩存帴娴嬶級
+# 3. 改 manifest.toml 和 app/index.js（保存 1 秒内自动重载，虚拟群直接测）
 
-# 4. 娴嬪ソ浜嗗氨鎵撳寘锛圕trl+C 閫€鍑?dev锛?
+# 4. 测好了就打包（Ctrl+C 退出 dev）
 ..\bin\qixinpack.exe pack . -out my-plugin.anzu
 
-# 5. 涓婃湇鍔″櫒锛氭妸 my-plugin.anzu 鏀捐繘鏈嶅姟鍣ㄧ殑 plugins\ 鐩綍
-#    锛堟垨 WebUI銆屾彃浠躲€嶉〉涓婁紶锛夆啋 鐑噸杞借嚜鍔ㄥ畨瑁?鈫?绠＄悊鍛樼偣銆屽惎鐢ㄣ€嶁啋 瀹屼簨
+# 5. 上服务器：把 my-plugin.anzu 放进服务器的 plugins\ 目录
+#    （或 WebUI「插件」页上传）→ 热重载自动安装 → 管理员点「启用」→ 完事
 ```
 
-鐢熸垚鐨勯鏋讹細
+生成的骨架：
 
 ```
 my-plugin/
-鈹溾攢鈹€ manifest.toml     # 甯哥敤瀛楁閮藉啓浜嗘敞閲婏紝鐢ㄤ笉鍒扮殑娉ㄩ噴鎺夊氨琛?
-鈹溾攢鈹€ app/index.js      # 鏈€灏忓彲杩愯锛歩nitialize / set_settings / handle_message
-鈹溾攢鈹€ web/panel.html    # 鍙€夋墿灞曠墖娈碉紝涓嶇敤鍙互鍒?
-鈹斺攢鈹€ README.md         # 鎻掍欢鑷繁鐨勮鏄?
+├── manifest.toml     # 常用字段都写了注释，用不到的注释掉就行
+├── app/index.js      # 最小可运行：initialize / set_settings / handle_message
+├── web/panel.html    # 可选扩展片段，不用可以删
+└── README.md         # 插件自己的说明
 ```
 
-**鏀瑰畬鐩存帴鎵撳寘锛岀儹閲嶈浇浼氳嚜鍔ㄩ噸瑁呭苟閲嶅惎鎻掍欢**鈥斺€斾笉鐢ㄦ墜鍔ㄥ仠鍚€?
+**改完直接打包，热重载会自动重装并重启插件**——不用手动停启。
 
-**鍐?`data/` 涓嶄細瑙﹀彂閲嶈浇**锛氭鏋剁殑鐩綍鎸囩汗鍙畻浠ｇ爜鍜屾竻鍗曟枃浠?
-锛坄.js/.mjs/.ts/.py/.json/.toml` 绛夛級锛屽苟璺宠繃 `data/`銆?
-鎵€浠ュ畾鏃朵换鍔″線 `data/` 瀛樿繘搴︺€佸啓缂撳瓨锛屼笉浼氭妸鎻掍欢鑷繁閲嶅惎鎺夈€?
+**写 `data/` 不会触发重载**：框架的目录指纹只算代码和清单文件
+（`.js/.mjs/.ts/.py/.json/.toml` 等），并跳过 `data/`。
+所以定时任务往 `data/` 存进度、写缓存，不会把插件自己重启掉。
 
-**鍙嶈繃鏉?*锛氬埆鎶婇渶瑕佹寔涔呯殑涓滆タ濉炶繘 `app/`鈥斺€旈偅閲屼竴鏀瑰氨浼氶噸杞姐€?
+**反过来**：别把需要持久的东西塞进 `app/`——那里一改就会重载。
 
-**鏈湴 dev 鐨勫畬鏁寸帺娉?*锛堢敓浜ц繍琛屾椂銆佸懡浠よ嚜鍔ㄦ祴璇曘€佺鍒扮楠岃瘉锛夊湪涓嬩竴鑺傘€?
+**本地 dev 的完整玩法**（生产运行时、命令自动测试、端到端验证）在下一节。
 
 ---
 
-## 0.1 寮€鍙戞祦绋嬶細涓€鏉″懡浠よ窇璧锋潵
+## 0.1 开发流程：一条命令跑起来
 
-### 0.1.0 寮€鍙戠幆澧冨噯澶囷紙鍓嶇疆鏉′欢锛?
+### 0.1.0 开发环境准备（前置条件）
 
-| 闇€瑕?| 璇存槑 |
+| 需要 | 说明 |
 |---|---|
-| **QixinBot 鍙戣鍖?* | 浠?[QixinBot-release](http://10.0.0.140:30008/anzu/QixinBot-release) 涓嬭浇瑙ｅ帇鈥斺€擿bin/qixinpack.exe` 鍜?`bin/mock-onebot.exe` 鏄紑鍙戝伐鍏凤紝`dev` 浼氳嚜鍔ㄦ壘鍒板畠浠?|
-| **Node.js 鈮?18**锛堝啓 Node 鎻掍欢锛?| 瑁呯郴缁?Node锛?*鎴?*涓嬭浇瀹樻柟杩愯鏃跺寘鐢?`-runtime` 鎸傝浇锛堟帹鑽愶紝瑙佷笅鏂囷紝鍜岀嚎涓婂畬鍏ㄤ竴鑷达級 |
-| **Python 3.12**锛堝啓 Python 鎻掍欢锛?| 鍚屼笂 |
-| **涓嶇敤瑁?Go** | 鎻掍欢寮€鍙戝畬鍏ㄤ笉纰?Go鈥斺€攓ixinpack 鏄紪璇戝ソ鐨勬垚鍝併€傚彧鏈夋敼妗嗘灦鏈綋鎵嶉渶瑕?|
-| **涓嶇敤杩炵湡 QQ** | mock-onebot 鍋囧崗璁鐢?`dev` 鑷姩鎷夎捣锛岃櫄鎷熺兢閲屾祴锛岄殢鏃舵敞鍏ユ秷鎭?|
+| **QixinBot 发行包** | 从 [QixinBot-release](http://10.0.0.140:30008/anzu/QixinBot-release) 下载解压——`bin/qixinpack.exe` 和 `bin/mock-onebot.exe` 是开发工具，`dev` 会自动找到它们 |
+| **Node.js ≥ 18**（写 Node 插件） | 装系统 Node，**或**下载官方运行时包用 `-runtime` 挂载（推荐，见下文，和线上完全一致） |
+| **Python 3.12**（写 Python 插件） | 同上 |
+| **不用装 Go** | 插件开发完全不碰 Go——qixinpack 是编译好的成品。只有改框架本体才需要 |
+| **不用连真 QQ** | mock-onebot 假协议端由 `dev` 自动拉起，虚拟群里测，随时注入消息 |
 
-鐩綍闅忎究鏀撅細鎻掍欢婧愮爜鍙互寤哄湪浠讳綍鍦版柟锛坄qixinpack new` 鐢熸垚鍦ㄥ摢灏卞湪鍝紑鍙戯級锛?
-鍙戣鍖呰В鍘嬪湪鍝兘琛屸€斺€斿彧瑕?`qixinpack` 鍜?`mock-onebot` 鍦ㄥ悓涓€涓?`bin/` 閲屻€?
-鍞竴寤鸿锛?*鎻掍欢婧愮爜鍒斁杩涘彂琛屽寘鐩綍**锛屾墦鍖呯敤 `pack -out` 鎸囧埌鍙戣鍖呯殑 `plugins/`銆?
+目录随便放：插件源码可以建在任何地方（`qixinpack new` 生成在哪就在哪开发），
+发行包解压在哪都行——只要 `qixinpack` 和 `mock-onebot` 在同一个 `bin/` 里。
+唯一建议：**插件源码别放进发行包目录**，打包用 `pack -out` 指到发行包的 `plugins/`。
 
-鑷涓€琛岋細
+自检一行：
 
 ```powershell
-.\bin\qixinpack.exe new demo -name 鑷; cd demo; ..\bin\qixinpack.exe dev .
-# 娴忚鍣ㄦ墦寮€ http://127.0.0.1:7801锛坅dmin/dev锛夛紝铏氭嫙缇ゅ彂 /hello 鏈夊洖闊?= 鐜灏辩华
+.\bin\qixinpack.exe new demo -name 自检; cd demo; ..\bin\qixinpack.exe dev .
+# 浏览器打开 http://127.0.0.1:7801（admin/dev），虚拟群发 /hello 有回音 = 环境就绪
 ```
 
-### 涓夋
+### 三步
 
 ```powershell
-# 1. 寤洪鏋?
-.\bin\qixinpack.exe new my-plugin -name 鎴戠殑鎻掍欢
+# 1. 建骨架
+.\bin\qixinpack.exe new my-plugin -name 我的插件
 
-# 2. 鍐欎唬鐮侊紙app/index.js锛?
+# 2. 写代码（app/index.js）
 
-# 3. 璧锋湰鍦扮幆澧?
+# 3. 起本地环境
 cd my-plugin
 ..\bin\qixinpack.exe dev .
 ```
 
-**`dev` 鐢熸垚鐨勪复鏃堕厤缃噷鏈変袱涓紑鍙戜笓鐢ㄥ紑鍏?*锛?
+**`dev` 生成的临时配置里有两个开发专用开关**：
 
 ```toml
 [plugin]
-auto_enable = true    # 鏂拌鎻掍欢鑷姩鍚敤锛堢敓浜ч粯璁?false锛?
-sdk_dir = "<妗嗘灦鏍?/sdk/node"   # 鍚﹀垯涓存椂鐩綍閲屾壘涓嶅埌 _sdk
+auto_enable = true    # 新装插件自动启用（生产默认 false）
+sdk_dir = "<框架根>/sdk/node"   # 否则临时目录里找不到 _sdk
 ```
 
-**`dev` 浼氳嚜鍔ㄥ仛瀹岃繖浜?*锛?
+**`dev` 会自动做完这些**：
 
-| 姝ラ | 鍋氫簡浠€涔?|
+| 步骤 | 做了什么 |
 |---|---|
-| 1 | 鎶婁綘鐨勬彃浠舵墦鎴?`.anzu` 鏀捐繘涓存椂宸ヤ綔鍖?|
-| 2 | 璧蜂竴涓亣鐨?OneBot 鍗忚绔紙`mock-onebot`锛?|
-| 3 | 鐢熸垚涓存椂 `config.toml`锛堟寚鍚戝亣鍗忚绔紝绠＄悊鍛?`admin` / `dev`锛?|
-| 4 | 璧锋鏋?|
-| 5 | 绛夋帶鍒跺彴灏辩华锛屾墦鍗板湴鍧€ |
+| 1 | 把你的插件打成 `.anzu` 放进临时工作区 |
+| 2 | 起一个假的 OneBot 协议端（`mock-onebot`） |
+| 3 | 生成临时 `config.toml`（指向假协议端，管理员 `admin` / `dev`） |
+| 4 | 起框架 |
+| 5 | 等控制台就绪，打印地址 |
 
-**杈撳嚭**锛?
+**输出**：
 
 ```
-==> 鎵撳寘 echo
-杈撳嚭: .dev-xxx/plugins/echo.anzu (1.2 KB)
+==> 打包 echo
+输出: .dev-xxx/plugins/echo.anzu (1.2 KB)
 
-==> 鍚姩鍋囧崗璁 :3001
-mock OneBot 鐩戝惉 127.0.0.1:3001锛坰elf=10000 group=123456锛?
+==> 启动假协议端 :3001
+mock OneBot 监听 127.0.0.1:3001（self=10000 group=123456）
 
-==> 鍚姩妗嗘灦锛屾帶鍒跺彴 http://127.0.0.1:7801 锛坅dmin / dev锛?
+==> 启动框架，控制台 http://127.0.0.1:7801 （admin / dev）
 
-鉁?灏辩华
-   鎺у埗鍙?  http://127.0.0.1:7801  (admin / dev)
-   铏氭嫙缇?  鎺у埗鍙?鈫?鑱婂ぉ 鈫?馃И 铏氭嫙缇?鈫?鍙戞秷鎭祴鎻掍欢
-   鎻掍欢鍖?  .dev-xxx/plugins/echo.anzu
+✅ 就绪
+   控制台   http://127.0.0.1:7801  (admin / dev)
+   虚拟群   控制台 → 聊天 → 🧪 虚拟群 → 发消息测插件
+   插件包   .dev-xxx/plugins/echo.anzu
 
-   Ctrl+C 閫€鍑?
+   Ctrl+C 退出
 ```
 
-### 鏀瑰畬浠ｇ爜鎬庝箞鍔?
+### 改完代码怎么办
 
-**寮€ `-watch`锛屼繚瀛樺嵆鐢熸晥**锛?
+**开 `-watch`，保存即生效**：
 
 ```powershell
 qixinpack dev . -watch
 ```
 
 ```
-[watch] 鐩戝惉婧愮爜鍙樺姩锛歞ist\echo锛堜繚瀛樺嵆閲嶈浇锛?
+[watch] 监听源码变动：dist\echo（保存即重载）
 
-# 浣犳敼浜?app/index.js 骞朵繚瀛?
-[watch] 妫€娴嬪埌鏀瑰姩锛岄噸鏂版墦鍖呪€?
-杈撳嚭: .dev-xxx/plugins/echo.anzu (1.2 KB, 2 涓潯鐩?
-  [watch] 宸查噸杞斤紝鍘昏櫄鎷熺兢璇曡瘯
+# 你改了 app/index.js 并保存
+[watch] 检测到改动，重新打包…
+输出: .dev-xxx/plugins/echo.anzu (1.2 KB, 2 个条目)
+  [watch] 已重载，去虚拟群试试
 ```
 
-**瀹冪洃鍚粈涔?*锛歚.js` `.mjs` `.cjs` `.ts` `.py` `.toml` `.json` `.html` 鍜?`manifest.toml`銆?
+**它监听什么**：`.js` `.mjs` `.cjs` `.ts` `.py` `.toml` `.json` `.html` 和 `manifest.toml`。
 
-**璺宠繃浠€涔?*锛歚data/` `deps/` `_sdk/` `node_modules/` `.git/`锛堣繖浜涘彉浜嗕笉鐢ㄩ噸鎵撳寘锛夈€?
+**跳过什么**：`data/` `deps/` `_sdk/` `node_modules/` `.git/`（这些变了不用重打包）。
 
-**鍙嶉鏃堕棿**锛氫繚瀛?鈫?1 绉掑唴閲嶆墦鍖?鈫?鑷姩閲嶈浇 鈫?铏氭嫙缇ょ洿鎺ユ祴銆?
+**反馈时间**：保存 → 1 秒内重打包 → 自动重载 → 虚拟群直接测。
 
-涓嶅紑 `-watch` 鐨勮瘽锛?*Ctrl+C 閲嶈窇 `qixinpack dev .`** 涔熻锛屽氨鏄绛夊崄鍑犵銆?
+不开 `-watch` 的话，**Ctrl+C 重跑 `qixinpack dev .`** 也行，就是多等十几秒。
 
-### 閫夐」
+### 选项
 
 ```powershell
 qixinpack dev . -web 7801 -ws 3001 -keep
 ```
 
-| 閫夐」 | 璇存槑 |
+| 选项 | 说明 |
 |---|---|
-| `-web <绔彛>` | 鎺у埗鍙扮鍙ｏ紝榛樿 7801锛堣鍗犵敤鏃舵敼杩欎釜锛?|
-| `-ws <绔彛>` | 鍋囧崗璁绔彛锛岄粯璁?3001 |
-| `-watch` | 鐩戝惉婧愮爜鍙樺姩锛屼繚瀛樺悗鑷姩閲嶆墦鍖呭苟閲嶈浇 |
-| `-runtime <鍖?` | 鐢ㄦ寚瀹氳繍琛屾椂鍖呭惎鍔紙鍙噸澶嶏紝Node/Python 鍚勪竴涓級 |
-| `-keep` | 閫€鍑哄悗淇濈暀涓存椂鐩綍锛堟帓鏌ョ敤锛?|
+| `-web <端口>` | 控制台端口，默认 7801（被占用时改这个） |
+| `-ws <端口>` | 假协议端端口，默认 3001 |
+| `-watch` | 监听源码变动，保存后自动重打包并重载 |
+| `-runtime <包>` | 用指定运行时包启动（可重复，Node/Python 各一个） |
+| `-keep` | 退出后保留临时目录（排查用） |
 
-### 鐢ㄧ敓浜ц繍琛屾椂寮€鍙戯紙鎺ㄨ崘锛?
+### 用生产运行时开发（推荐）
 
-涓嶈鐢ㄦ湰鏈虹殑 Node/Python 瑁哥幆澧冨紑鍙戯紝鍚﹀垯渚濊禆鐗堟湰鍜岀敓浜т笉涓€鑷淬€?
-涓嬭浇 `runtime-node-windows-x64.anzu` / `runtime-python-*.anzu` 鍚庯細
+不要用本机的 Node/Python 裸环境开发，否则依赖版本和生产不一致。
+下载 `runtime-node-windows-x64.anzu` / `runtime-python-*.anzu` 后：
 
 ```powershell
 qixinpack dev . -runtime ..\runtimes\runtime-node-windows-x64.anzu
 ```
 
-娣峰悎渚濊禆灏变紶涓や釜锛?
+混合依赖就传两个：
 
 ```powershell
 qixinpack dev . `
@@ -246,562 +246,562 @@ qixinpack dev . `
   -runtime ..\runtimes\runtime-python-windows-x64.anzu
 ```
 
-鏁堟灉锛?
+效果：
 
-- dev 鐜鍜岀嚎涓婄敤鍚屼竴涓?Node/Python锛屽悓涓€涓?`node_modules` / `Lib/site-packages`
-- 鎻掍欢閲?`@napi-rs/canvas`銆丳illow銆乶umpy 绛夌洿鎺?import锛岀増鏈拰鐢熶骇涓€鑷?
-- 杩愯鏃跺寘绗竴娆¤В鍘嬪埌缂撳瓨锛屼箣鍚庣洿鎺ュ鐢紝涓嶄細姣忔閲嶈
-- 涓嶅姞 `-runtime` 鎵嶉€€鍥炵郴缁?PATH
+- dev 环境和线上用同一个 Node/Python，同一个 `node_modules` / `Lib/site-packages`
+- 插件里 `@napi-rs/canvas`、Pillow、numpy 等直接 import，版本和生产一致
+- 运行时包第一次解压到缓存，之后直接复用，不会每次重装
+- 不加 `-runtime` 才退回系统 PATH
 
-杩愯鏃跺寘浠?Gitea Release 涓嬭浇锛?
+运行时包从 Gitea Release 下载：
 
 ```
 http://10.0.0.140:30008/anzu/QixinBot-release/releases/tag/runtimes-v1
 ```
 
-### 瀹屾暣鐨勫伐鍏峰懡浠?
+### 完整的工具命令
 
 ```powershell
-qixinpack new my-plugin -name 鎴戠殑鎻掍欢      # 鐢熸垚楠ㄦ灦锛坅pp/ + manifest.toml锛?
-qixinpack dev .                            # 璧峰紑鍙戠幆澧?
-qixinpack dev . -watch                     # 璧风幆澧?+ 鏀逛唬鐮佽嚜鍔ㄩ噸杞?
-qixinpack dev . -runtime ..\runtimes\runtime-node-windows-x64.anzu  # 鐢ㄧ敓浜ц繍琛屾椂
-qixinpack test .                           # 鎸?manifest 璺戜竴閬嶅懡浠?
-qixinpack verify -ask                      # 绔埌绔獙璇侊紙鐪熷疄 WebSocket锛?
-qixinpack pack . -out plugins/my.anzu      # 鎵撳寘
-qixinpack pack . -out plugins/my.anzu -key my.priv   # 鎵撳寘骞剁鍚?
-qixinpack check plugins/my.anzu -pub my.pub          # 鏍￠獙绛惧悕
-qixinpack keygen -out my                   # 鐢熸垚瀵嗛挜瀵癸紙my.priv / my.pub锛?
+qixinpack new my-plugin -name 我的插件      # 生成骨架（app/ + manifest.toml）
+qixinpack dev .                            # 起开发环境
+qixinpack dev . -watch                     # 起环境 + 改代码自动重载
+qixinpack dev . -runtime ..\runtimes\runtime-node-windows-x64.anzu  # 用生产运行时
+qixinpack test .                           # 按 manifest 跑一遍命令
+qixinpack verify -ask                      # 端到端验证（真实 WebSocket）
+qixinpack pack . -out plugins/my.anzu      # 打包
+qixinpack pack . -out plugins/my.anzu -key my.priv   # 打包并签名
+qixinpack check plugins/my.anzu -pub my.pub          # 校验签名
+qixinpack keygen -out my                   # 生成密钥对（my.priv / my.pub）
 ```
 
-**`new` 鐢熸垚鐨勯鏋?*锛?
+**`new` 生成的骨架**：
 
 ```
 my-plugin/
-鈹溾攢鈹€ manifest.toml      # 甯︿竴鏉＄ず渚嬪懡浠ゅ拰涓€涓ず渚嬭缃?
-鈹溾攢鈹€ app/
-鈹?  鈹斺攢鈹€ index.js       # 鏈€灏?echo 瀹炵幇锛岀洿鎺ヨ兘璺?
-鈹溾攢鈹€ web/
-鈹?  鈹斺攢鈹€ panel.html     # 璁剧疆椤甸檮鍔犻潰鏉匡紙绌洪鏋讹級
-鈹斺攢鈹€ README.md
+├── manifest.toml      # 带一条示例命令和一个示例设置
+├── app/
+│   └── index.js       # 最小 echo 实现，直接能跑
+├── web/
+│   └── panel.html     # 设置页附加面板（空骨架）
+└── README.md
 ```
 
-**鏀瑰畬鐩存帴 `qixinpack dev .` 灏辫兘鐪嬪埌鏁堟灉**鈥斺€斾笉鐢ㄥ厛鐞嗚В鎵€鏈夊瓧娈点€?
+**改完直接 `qixinpack dev .` 就能看到效果**——不用先理解所有字段。
 
-### `qixinpack test`锛氳嚜鍔ㄨ窇涓€閬?
+### `qixinpack test`：自动跑一遍
 
 ```powershell
 qixinpack test .
 ```
 
-璧蜂复鏃剁幆澧冿紝鎸?manifest 閲屽０鏄庣殑 `usage` 閫愭潯鍙戞秷鎭紝妫€鏌ユ彃浠舵湁娌℃湁姝ｇ‘璁ら銆?
+起临时环境，按 manifest 里声明的 `usage` 逐条发消息，检查插件有没有正确认领。
 
-**杈撳嚭**锛?
+**输出**：
 
 ```
-==> 娴嬭瘯鎻掍欢 echo
-杈撳嚭: echo.anzu (1.2 KB, 2 涓潯鐩?
+==> 测试插件 echo
+输出: echo.anzu (1.2 KB, 2 个条目)
 
-===== 娴嬭瘯缁撴灉 =====
-鉁?鍛戒护 echo <鏂囨湰>
-   鍙戦€? "/echo 绀轰緥"锛堣韩浠?owner锛?
-   璁ら: echo
-   鍥炲1: 绀轰緥 / 锛堜綘宸?echo 1 娆★級
+===== 测试结果 =====
+✅ 命令 echo <文本>
+   发送: "/echo 示例"（身份 owner）
+   认领: echo
+   回复1: 示例 / （你已 echo 1 次）
 
-鉁?鍛戒护 ping
-   鍙戦€? "/ping"
-   璁ら: echo
-   鍥炲1: pong
+✅ 命令 ping
+   发送: "/ping"
+   认领: echo
+   回复1: pong
 
-鉁?鏃犳剰涔夋枃鏈?        璁ら: 鏃?
-鉁?绌烘秷鎭?            璁ら: 鏃?
+✅ 无意义文本         认领: 无
+✅ 空消息             认领: 无
 
-===== 4 閫氳繃 / 0 澶辫触 =====
+===== 4 通过 / 0 失败 =====
 ```
 
-**瀹冩祴浠€涔?*锛?
+**它测什么**：
 
-| 鍦烘櫙 | 鏈熸湜 |
+| 场景 | 期望 |
 |---|---|
-| 姣忔潯 `usage` 鐢熸垚鐨勬秷鎭?| 鎻掍欢璁ら |
-| 鏃犳剰涔夋枃鏈?| 鎻掍欢涓嶈棰嗭紙涓嶆姠娑堟伅锛?|
-| 绌烘秷鎭?| 鎻掍欢涓嶈棰?|
+| 每条 `usage` 生成的消息 | 插件认领 |
+| 无意义文本 | 插件不认领（不抢消息） |
+| 空消息 | 插件不认领 |
 
-**瀹冧笉娴嬩粈涔?*锛氫笟鍔￠€昏緫瀵逛笉瀵广€佸洖澶嶅唴瀹瑰ソ涓嶅ソ銆?
-閭ｄ簺寰楅潬铏氭嫙缇ゆ墜鍔ㄩ獙锛屾垨鑰呯粰鎻掍欢鑷繁鍐欏崟鍏冩祴璇曘€?
+**它不测什么**：业务逻辑对不对、回复内容好不好。
+那些得靠虚拟群手动验，或者给插件自己写单元测试。
 
-**鏀捐繘 CI**锛?
+**放进 CI**：
 
 ```yaml
-- name: 鎻掍欢鑷祴
+- name: 插件自测
   run: qixinpack test dist/my-plugin
 ```
 
-澶辫触鏃堕€€鍑虹爜闈?0锛岃兘鐩存帴鍗′綇娴佹按绾裤€?
+失败时退出码非 0，能直接卡住流水线。
 
-**閫夐」**锛歚-web` / `-ws` 鎹㈢鍙ｏ紙榛樿 7811 / 3011锛夛紝`-keep` 淇濈暀涓存椂鐩綍銆?
+**选项**：`-web` / `-ws` 换端口（默认 7811 / 3011），`-keep` 保留临时目录。
 
 ---
 
-### `qixinpack verify`锛氳蛋鐪熷疄 WebSocket 鐨勭鍒扮楠岃瘉
+### `qixinpack verify`：走真实 WebSocket 的端到端验证
 
-`dev` 鍜?`test` 鐢ㄦ帶鍒跺彴娉ㄥ叆锛?*娴嬩笉鍑?鏃跺簭"闂**銆?
-`verify` 璧风湡瀹炲崗璁锛岃兘楠岃瘉閭ｄ簺鍙湁鐪熼摼璺墠鏆撮湶鐨?bug銆?
+`dev` 和 `test` 用控制台注入，**测不出"时序"问题**。
+`verify` 起真实协议端，能验证那些只有真链路才暴露的 bug。
 
 ```powershell
-qixinpack verify -ask          # ask 绛夊緟鏃朵細涓嶄細鍫典綇鍒殑缇?
-qixinpack verify -concurrency  # 涓や釜缇ゅ悓鏃惰皟鍚屼竴涓彃浠?
-qixinpack verify               # 鍏ㄨ窇
+qixinpack verify -ask          # ask 等待时会不会堵住别的群
+qixinpack verify -concurrency  # 两个群同时调同一个插件
+qixinpack verify               # 全跑
 ```
 
-**杈撳嚭**锛?
+**输出**：
 
 ```
-==> 绔埌绔獙璇侊紙璧扮湡瀹?WebSocket锛?
+==> 端到端验证（走真实 WebSocket）
 
-[ask 绛夊緟鏃朵笉鍫靛叾瀹冪兢]
-  鉁?缇?B 鍦?51ms 鍐呭搷搴旓紝娌℃湁琚?ask 鍫典綇
+[ask 等待时不堵其它群]
+  ✅ 群 B 在 51ms 内响应，没有被 ask 堵住
 
-===== 1 閫氳繃 / 0 澶辫触 =====
+===== 1 通过 / 0 失败 =====
 ```
 
-**`-ask` 楠岀殑鏄粈涔?*锛?
+**`-ask` 验的是什么**：
 
-1. 缇?A 鍙?`/bind`锛屾彃浠惰繘鍏?`host.ask` 绛夊緟
-2. **缇?B** 绔嬪埢鍙?`/vping`
-3. 鏂█锛氱兢 B 鍦?3 绉掑唴琚鐞?
+1. 群 A 发 `/bind`，插件进入 `host.ask` 等待
+2. **群 B** 立刻发 `/vping`
+3. 断言：群 B 在 3 秒内被处理
 
-**澶辫触璇存槑浠€涔?*锛氭彃浠惰鍙栧惊鐜 `handleHostRequest` 鍗′綇浜嗏€斺€?
-`host.ask` 绛夊緟鏈熼棿锛屽悓涓€涓彃浠剁殑鍏跺畠璋冪敤鍏ㄩ兘瓒呮椂銆?
+**失败说明什么**：插件读取循环被 `handleHostRequest` 卡住了——
+`host.ask` 等待期间，同一个插件的其它调用全都超时。
 
-**瀹冪殑灞€闄?*锛氱幇鍦ㄥ彧瑕嗙洊涓や釜鍦烘櫙锛坅sk 闈為樆濉炪€佸缇ゅ搷搴旓級銆?
-鐪熸鐨勫帇鍔涙祴璇曪紙QPS銆侀槦鍒楃Н鍘嬶級杩樺緱闈犵嚎涓婄洃鎺с€?
+**它的局限**：现在只覆盖两个场景（ask 非阻塞、多群响应）。
+真正的压力测试（QPS、队列积压）还得靠线上监控。
 
-### `dev` 鐜閲岀殑鏉冮檺
+### `dev` 环境里的权限
 
-`config.toml` 鏄嚜鍔ㄧ敓鎴愮殑锛屼富浜烘槸 `10001`锛?
+`config.toml` 是自动生成的，主人是 `10001`：
 
 ```toml
 [owner]
 users = [10001]
 ```
 
-鎵€浠?*铏氭嫙缇ら噷閫夈€屼富浜恒€嶈韩浠借兘瑙﹀彂鎵€鏈夋彃浠?*锛岄€夈€岀函璺汉銆嶄細琚櫧鍚嶅崟鎷︺€?
+所以**虚拟群里选「主人」身份能触发所有插件**，选「纯路人」会被白名单拦。
 
-### 鍜岀湡瀹炵幆澧冪殑鍖哄埆
+### 和真实环境的区别
 
-| | `qixinpack dev` | 鐢熶骇 |
+| | `qixinpack dev` | 生产 |
 |---|---|---|
-| 鍗忚绔?| `mock-onebot`锛堝亣鐨勶級 | SnowLuma 绛?|
-| QQ | 娌℃湁鐪熷疄杩炴帴 | 鐪熷疄 |
-| 鏁版嵁 | 涓存椂鐩綍锛岄€€鍑哄嵆鍒?| `data/` |
-| 鎺у埗鍙板瘑鐮?| `admin` / `dev` | 鑷繁閰?|
+| 协议端 | `mock-onebot`（假的） | SnowLuma 等 |
+| QQ | 没有真实连接 | 真实 |
+| 数据 | 临时目录，退出即删 | `data/` |
+| 控制台密码 | `admin` / `dev` | 自己配 |
 
-**娴嬪畬鐨勪笢瑗夸笉鑳界洿鎺ュ綋鐢熶骇鐢?*鈥斺€斾复鏃剁洰褰曚細鍒狅紝閰嶇疆涔熸槸鍋囩殑銆?
+**测完的东西不能直接当生产用**——临时目录会删，配置也是假的。
 
-### 鍙兂璺戜竴娆″懡浠ょ湅鏁堟灉
+### 只想跑一次命令看效果
 
-涓嶇敤杩?WebUI锛岀洿鎺ヨ鍋囧崗璁鎺ㄤ竴鏉★細
+不用进 WebUI，直接让假协议端推一条：
 
 ```powershell
-# 缁堢 1
-.\bin\mock-onebot.exe -addr 127.0.0.1:3001 -text "/echo 浣犲ソ"
+# 终端 1
+.\bin\mock-onebot.exe -addr 127.0.0.1:3001 -text "/echo 你好"
 
-# 缁堢 2
+# 终端 2
 .\bin\qixinbot.exe -config dev.toml
 ```
 
-`mock-onebot` 鐨勫弬鏁帮細
+`mock-onebot` 的参数：
 
 ```powershell
--addr     鐩戝惉鍦板潃锛堥粯璁?127.0.0.1:3001锛?
--self     鏈哄櫒浜?QQ锛堥粯璁?10000锛?
--group    缇ゅ彿锛堥粯璁?123456锛?
--user     鍙戦€佽€?QQ锛堥粯璁?20000锛?
--text     鎺ㄩ€佺殑娑堟伅鏂囨湰
--interval 閲嶅鎺ㄩ€侀棿闅旓紙0 = 鍙帹涓€娆★級
+-addr     监听地址（默认 127.0.0.1:3001）
+-self     机器人 QQ（默认 10000）
+-group    群号（默认 123456）
+-user     发送者 QQ（默认 20000）
+-text     推送的消息文本
+-interval 重复推送间隔（0 = 只推一次）
 ```
 
 ---
 
-## 0.2 鍏变韩杩愯鏃跺涓?
+## 0.2 共享运行时宿主
 
-榛樿姣忎釜鎻掍欢涓€涓嫭绔嬭繘绋嬶紙宕╂簝闅旂鏈€濂斤紝浣嗘瘡涓繘绋嬩竴浠借繍琛屾椂锛?
-20+ 鎻掍欢鍦?2G 鍐呭瓨鏈嶅姟鍣ㄤ笂寰堝悆鍔涳級銆俶anifest 閲屽姞涓€琛岋細
+默认每个插件一个独立进程（崩溃隔离最好，但每个进程一份运行时，
+20+ 插件在 2G 内存服务器上很吃力）。manifest 里加一行：
 
 ```toml
 cohost = true
 ```
 
-杩欎釜鎻掍欢杩樺繀椤荤敱绠＄悊鍛樺湪 `/cohost` 椤甸潰**鎵嬪姩鍒嗛厤鍒颁竴涓睜**锛屾墠浼氬拰鍏跺畠鎴愬憳鍏辩敤
-涓€涓?Node 杩涚▼锛堟瘡鎻掍欢涓€涓?worker 绾跨▼锛夈€傛湭鍒嗛厤銆佸凡閫愬嚭銆佹睜鐔旀柇鏃堕兘璧扮嫭绔嬭繘绋嬨€?
-瀹夸富寮€鍏抽粯璁ゅ紑鍚紱涓嶆兂鐢ㄥ氨鍦?config.toml 鍐?`[plugin] cohost_enabled = false`銆?
-缁勬弧鎴栧叡浜涓绘晠闅滄椂鑷姩鍥為€€鐙崰杩涚▼锛屾彃浠朵笉浼氬洜姝よ捣涓嶆潵銆?
+这个插件还必须由管理员在 `/cohost` 页面**手动分配到一个池**，才会和其它成员共用
+一个 Node 进程（每插件一个 worker 线程）。未分配、已逐出、池熔断时都走独立进程。
+宿主开关默认开启；不想用就在 config.toml 写 `[plugin] cohost_enabled = false`。
+组满或共享宿主故障时自动回退独占进程，插件不会因此起不来。
 
-**蹇呴』鐭ラ亾鐨勮竟鐣?*锛?
+**必须知道的边界**：
 
-| 浜嬮」 | 璇存槑 |
+| 事项 | 说明 |
 |---|---|
-| 鍙繘绾?JS 鎻掍欢 | 渚濊禆杩愯鏃跺師鐢熷簱锛坈anvas 绛夛級鐨勬彃浠朵笉瑕佸０鏄?cohost |
-| 宕╂簝鍩熸槸 worker 绾?| 鏈崟鑾峰紓甯?鍐呭瓨瓒呴檺/姝诲惊鐜彧姝昏嚜宸憋紙妗嗘灦鑷姩閲嶅惎璇ユ彃浠讹級锛涗絾 `process.kill(process.pid)`銆佸師鐢?segfault 浼氬甫鍏ㄧ粍鈥斺€旂敓鎬佸凡绂佹鍘熺敓渚濊禆锛岀函 JS 涓栫晫鍙拷鐣?|
-| 鍗曟彃浠堕€愬嚭 | 鍚屼竴鎻掍欢 24h 鍐?worker 宕?3 娆?鈫?韪㈠嚭姹狅紝鍥炵嫭绔嬶紱涓嶈嚜鍔ㄥ洖姹狅紝浜哄伐鎭㈠锛涚嫭绔嬭繘绋?24h 鍐嶅穿 3 娆?鈫?绂佺敤 |
-| 宕╂簝鍩熶笉鏄畨鍏ㄨ竟鐣?| 鍏变韩姹犲彧鏀?*鍙俊鎻掍欢**锛氬悓缁勬彃浠堕棿娌℃湁瀹夊叏闅旂 |
-| 鐜绾﹀畾 | 绂佹 `process.chdir()`锛堝叏缁勫叡浜?cwd锛夛紱`console.log` 宸茶嚜鍔ㄨ浆 host.log锛?*鍒洿鍐?`process.stdout`**锛堜細姹℃煋鍗忚閫氶亾锛屽凡鐢卞涓绘敹缂栦负鏃ュ織锛屼絾鍒緷璧栵級 |
-| 璁剧疆鐑洿鏂?| set_settings 鐓у父鏀讹紱worker 宕╂簝閲嶅惎鍚庢鏋惰嚜鍔ㄧ敤**鏈€鏂拌缃?*閲嶅垵濮嬪寲 |
-| 鐔旀柇闄嶇骇 | 鏌愪釜姹犵殑鍏变韩杩涚▼ 10 鍒嗛挓鍐呮 3 娆?鈫?鍙啍鏂姹狅紝鎴愬憳鍥為€€鐙崰锛涘叾瀹冩睜涓嶅彈褰卞搷 |
+| 只进纯 JS 插件 | 依赖运行时原生库（canvas 等）的插件不要声明 cohost |
+| 崩溃域是 worker 级 | 未捕获异常/内存超限/死循环只死自己（框架自动重启该插件）；但 `process.kill(process.pid)`、原生 segfault 会带全组——生态已禁止原生依赖，纯 JS 世界可忽略 |
+| 单插件逐出 | 同一插件 24h 内 worker 崩 3 次 → 踢出池，回独立；不自动回池，人工恢复；独立进程 24h 再崩 3 次 → 禁用 |
+| 崩溃域不是安全边界 | 共享池只放**可信插件**：同组插件间没有安全隔离 |
+| 环境约定 | 禁止 `process.chdir()`（全组共享 cwd）；`console.log` 已自动转 host.log；**别直写 `process.stdout`**（会污染协议通道，已由宿主收编为日志，但别依赖） |
+| 设置热更新 | set_settings 照常收；worker 崩溃重启后框架自动用**最新设置**重初始化 |
+| 熔断降级 | 某个池的共享进程 10 分钟内死 3 次 → 只熔断该池，成员回退独占；其它池不受影响 |
 
-姹犱笂闄愬湪 `/cohost` 椤甸潰鎸夋睜閰嶇疆锛堥粯璁?12锛涗笂闄愭渶澶?64锛夈€傛湭閰嶇疆鐨勬棫姹犱笂闄愬洖閫€
-鍒?`[plugin] cohost_group_size`锛堥粯璁?6锛夈€傜粍婊℃垨鍏变韩瀹夸富涓嶅彲鐢ㄦ椂鑷姩鍥為€€鐙崰杩涚▼銆?
+池上限在 `/cohost` 页面按池配置（默认 12；上限最大 64）。未配置的旧池上限回退
+到 `[plugin] cohost_group_size`（默认 6）。组满或共享宿主不可用时自动回退独占进程。
 
-## 0.3 绗竴娆″啓鎻掍欢锛氳俯鍧戞竻鍗?
+## 0.3 第一次写插件：踩坑清单
 
-杩欎簺鍧戦兘鐪熷疄韪╄繃銆?*鍙戠増鍓嶉€愭潯瀵逛竴閬?*锛?
+这些坑都真实踩过。**发版前逐条对一遍**：
 
-鍙戠増鍓嶉€愭潯瀵逛竴閬嶏紝鑳界渷鎺夊ぇ鍗婅繑宸ワ細
+发版前逐条对一遍，能省掉大半返工：
 
-- [ ] **鑳藉姏鍙傛暟 schema 鍐欏叏**锛歚args` 閲岀敤鍒扮殑姣忎釜瀛楁閮借鍦?
-      `[capability.parameters.properties.*]` 閲屽０鏄庯紝鍚﹀垯璋冪敤浼氳鎷掞細
-      `鏈煡鍙傛暟 "scope"锛堝厑璁? [action content name]锛塦
-- [ ] **鍏变韩鏁版嵁鍏堝０鏄?*锛歂ode 鐢?`host.sharedSet`銆丳ython 鐢?`host.shared_set`锛宬ey 蹇呴』鍑虹幇鍦?`[[shared]]`锛?
-      涓斿啓瀹屾暣鍚?`<鎻掍欢id>.<key>`
-- [ ] **璁剧疆椤?type 鍒啓閿?*锛歚bool`/`boolean` 閮借锛屽叾瀹冨彧璁?
-      `string|text|textarea|bool|boolean|number|select|password|path`锛涘啓閿欎細閫€鍖栨垚鏂囨湰妗嗗苟鎵?warn
-- [ ] **涓嬫媺妗嗙粰涓枃**锛歚options` + `option_labels`
-- [ ] **娑堟伅瑕佸叏閲忕湅鍒板氨寮€ `observe`**锛歚last = true` 鐨勫厹搴曟彃浠舵敹涓嶅埌
-      琚埆鐨勬彃浠惰棰嗙殑娑堟伅
-- [ ] **瀹氭椂鑷繁绠?*锛氱敤 `setInterval` / `setTimeout`
-- [ ] **鏀规彃浠?id 鍓嶅厛澶囦唤 `data/`**锛氳缃拰瀛樺偍閮藉湪
-      `data/plugins/<id>/data/`锛涘垹鎻掍欢鏃舵鏋朵細鎶婂畠绉诲埌
-      `data/removed-plugins/<id>-<鏃堕棿鎴?/data/`锛屼絾**閲嶈涓嶄細鑷姩鎭㈠**
-- [ ] **鏀瑰悕鍚庢鏌?`[[requires]]`**锛氬埆鐨勬彃浠堕噷鍐欑殑 value 涔熻璺熺潃鏀癸紝
-      鍚﹀垯鍚姩鏃舵姤"缂哄皯渚濊禆"
-- [ ] **鍛戒护 id 鍏ㄥ眬鍞竴**锛氫笉鍚屾彃浠剁殑鍛戒护 id 鎾炰簡浼氭姤
-      銆宖eature 鍐茬獊銆嶏紝琛ㄧ幇鏄叾涓竴涓彃浠惰捣涓嶆潵
-- [ ] **鍛戒护鍜屽唴缃懡浠ゅ埆閲嶅悕**锛坄/help`銆乣/plugins`锛?
-- [ ] **楂橀璺緞鍒埛鏃ュ織**锛歚host.log('debug', ...)` 浼氳繘缂撳啿鍖?
-- [ ] **鍒濆鍖栧埆瑕嗙洊宸蹭繚瀛樼姸鎬?*锛氬厛 `host.storage.get`锛屽彧鏈変笉瀛樺湪鏃舵墠鍐欓粯璁?
-- [ ] **鍏变韩鏁版嵁閲嶅惎/閲嶈浇涓嶄細涓?*锛歚[[shared]]` 鍊煎彧鏈夊垹闄ゆ彃浠舵墠娓咃紱涓嶈鎶?per-chat 鏁版嵁瑕嗙洊鎴愬叏灞€瀵硅薄
-- [ ] **瀹氭椂鍣?瀛愯繘绋嬪湪 shutdown 閲屾竻鐞?*锛氬惁鍒欓噸杞戒細鐣欏鍎?
+- [ ] **能力参数 schema 写全**：`args` 里用到的每个字段都要在
+      `[capability.parameters.properties.*]` 里声明，否则调用会被拒：
+      `未知参数 "scope"（允许: [action content name]）`
+- [ ] **共享数据先声明**：Node 用 `host.sharedSet`、Python 用 `host.shared_set`，key 必须出现在 `[[shared]]`，
+      且写完整名 `<插件id>.<key>`
+- [ ] **设置项 type 别写错**：`bool`/`boolean` 都行，其它只认
+      `string|text|textarea|bool|boolean|number|select|password|path`；写错会退化成文本框并打 warn
+- [ ] **下拉框给中文**：`options` + `option_labels`
+- [ ] **消息要全量看到就开 `observe`**：`last = true` 的兜底插件收不到
+      被别的插件认领的消息
+- [ ] **定时自己管**：用 `setInterval` / `setTimeout`
+- [ ] **改插件 id 前先备份 `data/`**：设置和存储都在
+      `data/plugins/<id>/data/`；删插件时框架会把它移到
+      `data/removed-plugins/<id>-<时间戳>/data/`，但**重装不会自动恢复**
+- [ ] **改名后检查 `[[requires]]`**：别的插件里写的 value 也要跟着改，
+      否则启动时报"缺少依赖"
+- [ ] **命令 id 全局唯一**：不同插件的命令 id 撞了会报
+      「feature 冲突」，表现是其中一个插件起不来
+- [ ] **命令和内置命令别重名**（`/help`、`/plugins`）
+- [ ] **高频路径别刷日志**：`host.log('debug', ...)` 会进缓冲区
+- [ ] **初始化别覆盖已保存状态**：先 `host.storage.get`，只有不存在时才写默认
+- [ ] **共享数据重启/重载不会丢**：`[[shared]]` 值只有删除插件才清；不要把 per-chat 数据覆盖成全局对象
+- [ ] **定时器/子进程在 shutdown 里清理**：否则重载会留孤儿
 
-## 1. 涓€涓彃浠舵槸浠€涔?
+## 1. 一个插件是什么
 
-涓€涓?`.anzu` 鍖?+ 涓€浠?`manifest.toml` + 涓€缁勭害瀹氥€?
+一个 `.anzu` 包 + 一份 `manifest.toml` + 一组约定。
 
-### 鍖呴噷鐨勭洰褰曪紙灏辫繖浜斾釜锛屽埆鍔犲埆鐨勶級
+### 包里的目录（就这五个，别加别的）
 
 ```
 weather.anzu
-鈹溾攢鈹€ manifest.toml      澹版槑锛歩d銆佺増鏈€佸懡浠ゃ€佸伐鍏枫€佽缃€佹潈闄?
-鈹溾攢鈹€ app/               浠ｇ爜锛坕ndex.js / 浜岃繘鍒讹級
-鈹溾攢鈹€ assets/            绱犳潗锛堝浘鐗囥€侀煶棰戙€佽棰戙€佸瓧浣撱€佹ā鏉库€︼級
-鈹溾攢鈹€ deps/              渚濊禆锛堢粺涓€鐩綍锛岃涓嬶級
-鈹溾攢鈹€ web/               璁剧疆椤碉紙鍙€夛紝鐙珛鐨?panel.html锛?
-鈹斺攢鈹€ META-INF/          绛惧悕锛堝彲閫夛紝鎵撳寘宸ュ叿鐢熸垚锛?
+├── manifest.toml      声明：id、版本、命令、工具、设置、权限
+├── app/               代码（index.js / 二进制）
+├── assets/            素材（图片、音频、视频、字体、模板…）
+├── deps/              依赖（统一目录，见下）
+├── web/               设置页（可选，独立的 panel.html）
+└── META-INF/          签名（可选，打包工具生成）
 ```
 
-**`assets/` 鍐呴儴鍐嶅垎瀛愮洰褰?*锛?
+**`assets/` 内部再分子目录**：
 
 ```
 assets/
-鈹溾攢鈹€ img/               鍥剧墖锛堟爣鍑嗭紝涓嶇敤澹版槑锛?
-鈹溾攢鈹€ audio/             闊抽锛堟爣鍑嗭級
-鈹溾攢鈹€ video/             瑙嗛锛堟爣鍑嗭級
-鈹溾攢鈹€ fonts/             瀛椾綋锛堟爣鍑嗭紝canvas 浼氳嚜鍔ㄦ敞鍐岋級
-鈹斺攢鈹€ 鑷畾涔?            鍒殑瀛愮洰褰曡鍦?manifest 閲屽０鏄庯紙瑙?搂6.10锛?
+├── img/               图片（标准，不用声明）
+├── audio/             音频（标准）
+├── video/             视频（标准）
+├── fonts/             字体（标准，canvas 会自动注册）
+└── 自定义/            别的子目录要在 manifest 里声明（见 §6.10）
 ```
 
-### 瑙ｅ帇鍚庣殑杩愯鍖?
+### 解压后的运行区
 
 ```
 data/plugins/weather/
-鈹溾攢鈹€ app/               浠ｇ爜
-鈹溾攢鈹€ assets/            绱犳潗
-鈹溾攢鈹€ deps/              渚濊禆
-鈹溾攢鈹€ web/               璁剧疆椤?
-鈹溾攢鈹€ data/              杩愯鏃舵暟鎹紙鍗囩骇涓嶅姩锛?
-鈹溾攢鈹€ _sdk/              妗嗘灦娉ㄥ叆鐨勯€傞厤鍣?
-鈹溾攢鈹€ install.json       瀹夎鍏冧俊鎭?
-鈹斺攢鈹€ manifest.toml
+├── app/               代码
+├── assets/            素材
+├── deps/              依赖
+├── web/               设置页
+├── data/              运行时数据（升级不动）
+├── _sdk/              框架注入的适配器
+├── install.json       安装元信息
+└── manifest.toml
 ```
 
-### 鍚勭洰褰曠殑鑱岃矗锛堜笉鑳芥贩锛?
+### 各目录的职责（不能混）
 
-| 鐩綍 | 璋佸啓 | 鍗囩骇鏃?| 澶囦唤 |
+| 目录 | 谁写 | 升级时 | 备份 |
 |---|---|---|---|
-| `app/` | 鎵撳寘鑰?| 鏁翠綋鏇挎崲 | 涓嶅繀 |
-| `assets/` | 鎵撳寘鑰?| 鏁翠綋鏇挎崲 | 涓嶅繀 |
-| `deps/` | 鎵撳寘鑰?| 鏁翠綋鏇挎崲 | 涓嶅繀 |
-| `web/` | 鎵撳寘鑰?| 鏁翠綋鏇挎崲 | 涓嶅繀 |
-| `data/` | 鎻掍欢鑷繁 | **淇濈暀** | 蹇呴』 |
+| `app/` | 打包者 | 整体替换 | 不必 |
+| `assets/` | 打包者 | 整体替换 | 不必 |
+| `deps/` | 打包者 | 整体替换 | 不必 |
+| `web/` | 打包者 | 整体替换 | 不必 |
+| `data/` | 插件自己 | **保留** | 必须 |
 
-**璁颁綇涓€鏉?*锛氬彧瑕佷綘鍐欑殑涓滆タ鏄€岀敤鎴蜂骇鐢熺殑銆嶏紝灏辨斁 `data/`锛涙槸銆屼綘甯﹁繘鍘荤殑銆嶏紝鏀惧墠鍥涗釜銆?
+**记住一条**：只要你写的东西是「用户产生的」，就放 `data/`；是「你带进去的」，放前四个。
 
-### `deps/` 鎬庝箞缁勭粐锛圢ode / Python 閫氱敤锛?
+### `deps/` 怎么组织（Node / Python 通用）
 
 ```
 deps/
-鈹溾攢鈹€ node_modules/      Node 鍖咃紙npm install 鍒拌繖閲岋級
-鈹溾攢鈹€ python/            Python 鍖咃紙pip install -t 鍒拌繖閲岋級
-鈹溾攢鈹€ bin/               鍙墽琛屾枃浠讹紙鑷姩鍔犺繘 PATH 鏈熬锛?
-鈹斺攢鈹€ vendor/            鍐呰仈鐨勭涓夋柟婧愮爜锛堣嚜宸?import锛?
+├── node_modules/      Node 包（npm install 到这里）
+├── python/            Python 包（pip install -t 到这里）
+├── bin/               可执行文件（自动加进 PATH 末尾）
+└── vendor/            内联的第三方源码（自己 import）
 ```
 
-妗嗘灦鍚姩鎻掍欢鏃惰嚜鍔ㄦ敞鍏ワ細
+框架启动插件时自动注入：
 
-| 鐩綍 | 鐜鍙橀噺 |
+| 目录 | 环境变量 |
 |---|---|
 | `deps/node_modules` | `NODE_PATH` |
 | `deps/python` | `PYTHONPATH` |
-| `deps/bin` | `PATH` 鏈熬 |
+| `deps/bin` | `PATH` 末尾 |
 
-**鎵€浠?Node 鍜?Python 鐢ㄥ悓涓€濂楃洰褰曠害瀹?*锛屽彧鏄瓙鐩綍涓嶅悓銆傚钩鍙板師鐢熶緷璧栦笉瑕佹斁杩欓噷锛岃 6.1e銆?
+**所以 Node 和 Python 用同一套目录约定**，只是子目录不同。平台原生依赖不要放这里，见 6.1e。
 
 ```bash
-# Node锛堝彧瑁呯函 JS锛?-prefix deps 浼氱敓鎴?deps/node_modules锛?
-npm install --omit=dev --prefix deps <鍖呭悕>
+# Node（只装纯 JS；--prefix deps 会生成 deps/node_modules）
+npm install --omit=dev --prefix deps <包名>
 
-# Python锛堝彧瑁?py3-none-any 绾?Python 鍖咃級
-pip install --target deps/python --only-binary=:all: <鍖呭悕>
+# Python（只装 py3-none-any 纯 Python 包）
+pip install --target deps/python --only-binary=:all: <包名>
 ```
 
 ---
 
 ## 2. manifest.toml
 
-### 2.1 椤跺眰瀛楁
+### 2.1 顶层字段
 
-| 瀛楁 | 绫诲瀷 | 蹇呭～ | 璇存槑 |
+| 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|
-| `id` | string | 鉁?| 涓庡寘鍚嶄竴鑷达紝`^[a-z][a-z0-9_-]{1,40}$` |
-| `name` | string | 寤鸿 | 鏄剧ず鍚?|
-| `version` | string | 寤鸿 | 璇箟鍖栫増鏈?|
-| `apiVersion` | string | 寤鸿 | 鍥哄畾 `"1.x"` |
-| `exec` | string[] | 鉁?| 鍚姩鍛戒护锛岃矾寰勭浉瀵硅繍琛屽尯鏍?|
-| `closed_source` | bool | 鍚?| 鏍囪鍖呴噷涓嶅惈婧愮爜 |
-| `description` | string | 寤鸿 | 涓€鍙ヨ瘽璇存槑 |
-| `enabled` | bool | 鍚?| `false` 鏃舵案涓嶅惎鍔?|
-| `permissions` | string[] | 鍚?| `onebot.write` / `onebot.admin` / `onebot.dangerous` |
-| `provides` | string[] | 鍚?| 鎻愪緵鐨勮兘鍔涳紝鏍煎紡 `鍚嶅瓧@鐗堟湰` |
-| `uses` | string[] | 鍚?| 渚濊禆鐨勮兘鍔涳紝缂轰簡鏍?degraded |
-| `priority` | int | 鍚?| 鍒嗗彂浼樺厛绾э紝澶х殑鍏堟敹鍒版秷鎭紙榛樿 0锛?|
-| `capability_priority` | int | 鍚?| 浣滀负鑳藉姏鎻愪緵鑰呯殑浼樺厛绾э紝涓嶅啓鏃舵部鐢?`priority` |
-| `last` | bool | 鍚?| 鍏滃簳鎻掍欢锛屾案杩滄帓鍦ㄦ櫘閫氭彃浠朵箣鍚?|
-| `observe` | bool | 鍚?| 鎶勯€佹瘡鏉℃秷鎭粰 `observe_message`锛堝彧璇伙級 |
-| `events` | string[] | 鍚?| 璁㈤槄鐨勯潪娑堟伅浜嬩欢锛屽 `notice` / `request:*` |
-| `kind` | string | 鍚?| `plugin`锛堥粯璁わ級/ `service`锛堝彧鎻愪緵鑳藉姏锛?|
-| `[[commands]]` | table | 鍚?| 鎸囦护锛歚id` / `usage` / `aliases` / `description` |
-| `[[settings]]` | table | 鍚?| 璁剧疆椤癸細`key` / `label` / `type` / `default` / `hint` 绛?|
-| `[[capability]]` | table | 鍚?| 鑳藉姏鍙傛暟 schema锛堟彁渚涜兘鍔涙椂蹇呭～锛?|
-| `[[tools]]` | table | 鍚?| 缁?AI 鐢ㄧ殑宸ュ叿瀹氫箟 |
-| `[[shared]]` | table | 鍚?| 澹版槑鍙鍐欑殑鍏变韩鏁版嵁 key |
-| `[[requires]]` | table | 鍚?| 渚濊禆鐨勬彃浠?鍛戒护/鐜 |
-| `[runtime]` | table | 鍚?| 瑙ｉ噴鍣ㄨ姹傦細`kind` / `version` / `platform` |
-| `use_tools` | bool | 鍚?| 璇ユ彃浠剁粰 AI 鎻愪緵宸ュ叿锛堣鎯呴〉鏄剧ず宸ュ叿闈㈡澘锛?|
-| `concurrency` | string | 鍚?| `plugin`锛堥粯璁わ紝涓茶锛? `session`锛堝悓浼氳瘽涓茶銆佽法浼氳瘽骞跺彂锛?|
-| `load_order` | int | 鍚?| 鍚姩椤哄簭锛屽皬鐨勫厛鍔犺浇锛堟湇鍔℃彃浠剁敤锛?|
-| `[cooldown]` | table | 鍚?| 鍐峰嵈锛歚per_user` / `per_group` / `per_plugin` |
-| `[timeouts]` | table | 鍚?| 瓒呮椂锛歚init` / `capability` / `message` / `call`锛坕nit 鐩墠鏄崰浣嶏紝鎻℃墜鍥哄畾 10s锛?|
+| `id` | string | ✅ | 与包名一致，`^[a-z][a-z0-9_-]{1,40}$` |
+| `name` | string | 建议 | 显示名 |
+| `version` | string | 建议 | 语义化版本 |
+| `apiVersion` | string | 建议 | 固定 `"1.x"` |
+| `exec` | string[] | ✅ | 启动命令，路径相对运行区根 |
+| `closed_source` | bool | 否 | 标记包里不含源码 |
+| `description` | string | 建议 | 一句话说明 |
+| `enabled` | bool | 否 | `false` 时永不启动 |
+| `permissions` | string[] | 否 | `onebot.write` / `onebot.admin` / `onebot.dangerous` |
+| `provides` | string[] | 否 | 提供的能力，格式 `名字@版本` |
+| `uses` | string[] | 否 | 依赖的能力，缺了标 degraded |
+| `priority` | int | 否 | 分发优先级，大的先收到消息（默认 0） |
+| `capability_priority` | int | 否 | 作为能力提供者的优先级，不写时沿用 `priority` |
+| `last` | bool | 否 | 兜底插件，永远排在普通插件之后 |
+| `observe` | bool | 否 | 抄送每条消息给 `observe_message`（只读） |
+| `events` | string[] | 否 | 订阅的非消息事件，如 `notice` / `request:*` |
+| `kind` | string | 否 | `plugin`（默认）/ `service`（只提供能力） |
+| `[[commands]]` | table | 否 | 指令：`id` / `usage` / `aliases` / `description` |
+| `[[settings]]` | table | 否 | 设置项：`key` / `label` / `type` / `default` / `hint` 等 |
+| `[[capability]]` | table | 否 | 能力参数 schema（提供能力时必填） |
+| `[[tools]]` | table | 否 | 给 AI 用的工具定义 |
+| `[[shared]]` | table | 否 | 声明可读写的共享数据 key |
+| `[[requires]]` | table | 否 | 依赖的插件/命令/环境 |
+| `[runtime]` | table | 否 | 解释器要求：`kind` / `version` / `platform` |
+| `use_tools` | bool | 否 | 该插件给 AI 提供工具（详情页显示工具面板） |
+| `concurrency` | string | 否 | `plugin`（默认，串行）/ `session`（同会话串行、跨会话并发） |
+| `load_order` | int | 否 | 启动顺序，小的先加载（服务插件用） |
+| `[cooldown]` | table | 否 | 冷却：`per_user` / `per_group` / `per_plugin` |
+| `[timeouts]` | table | 否 | 超时：`init` / `capability` / `message` / `call`（init 目前是占位，握手固定 10s） |
 
-> 瀹屾暣鐨勫彲瑙ｆ瀽瀛楁浠?`internal/plugin/manifest.go` 涓哄噯锛涗笂琛ㄦ槸鍐欐彃浠舵渶甯哥敤鐨勪竴缁勩€?
+> 完整的可解析字段以 `internal/plugin/manifest.go` 为准；上表是写插件最常用的一组。
 
-### 2.2 瀹屾暣绀轰緥
+### 2.2 完整示例
 
 ```toml
 id = "weather"
-name = "澶╂皵"
+name = "天气"
 version = "1.0.0"
 apiVersion = "1.x"
 exec = ["node", "app/index.js"]
-description = "鏌ヨ鍩庡競澶╂皵"
+description = "查询城市天气"
 permissions = ["onebot.write"]
 
 [[commands]]
 id = "weather.query"
-usage = "澶╂皵 <鍩庡競>"
-description = "鏌ヨ鎸囧畾鍩庡競鐨勫ぉ姘?
+usage = "天气 <城市>"
+description = "查询指定城市的天气"
 aliases = ["weather"]
 
 [[tools]]
 name = "weather_query"
-description = "鏌ヨ鍩庡競褰撳墠澶╂皵銆傜敤鎴烽棶澶╂皵銆佹皵娓┿€佷笅涓嶄笅闆ㄦ椂璋冪敤銆?
+description = "查询城市当前天气。用户问天气、气温、下不下雨时调用。"
 parameters = { type = "object", properties = { city = { type = "string" } }, required = ["city"] }
 
 [[settings]]
 key = "unit"
-label = "娓╁害鍗曚綅"
+label = "温度单位"
 type = "select"
 options = ["celsius", "fahrenheit"]
-option_labels = ["鎽勬皬", "鍗庢皬"]
+option_labels = ["摄氏", "华氏"]
 default = "celsius"
 ```
 
-### 璁剧疆椤圭被鍨嬶紙鍐欓敊浼氶€€鍖栨垚鏂囨湰妗嗭級
+### 设置项类型（写错会退化成文本框）
 
-| type | 鎺т欢 |
+| type | 控件 |
 |---|---|
-| `string` | 鍗曡鏂囨湰 |
-| `text` / `textarea` | 澶氳鏂囨湰 |
-| `number` | 鏁板瓧妗嗭紙鍙厤 min/max锛?|
-| `bool` 鎴?`boolean` | **澶嶉€夋**锛堜袱绉嶅啓娉曢兘璁わ級 |
-| `select` | 涓嬫媺妗嗭紙閰嶅悎 `options` / `option_labels`锛?|
-| `password` | 瀵嗙爜妗?|
-| `path` | 鍗曡鏂囨湰妗嗭紙璺緞锛?|
+| `string` | 单行文本 |
+| `text` / `textarea` | 多行文本 |
+| `number` | 数字框（可配 min/max） |
+| `bool` 或 `boolean` | **复选框**（两种写法都认） |
+| `select` | 下拉框（配合 `options` / `option_labels`） |
+| `password` | 密码框 |
+| `path` | 单行文本框（路径） |
 
-鍐欓敊鐨勭被鍨嬩笉浼氭姤閿欙紝鍙細鍙樻垚鏂囨湰妗嗏€斺€旀鏋剁幇鍦ㄤ細鍦ㄥ姞杞芥椂鎵?warn锛?
-`璁剧疆椤圭被鍨嬫湭鐭ワ紝浼氭樉绀烘垚鏂囨湰妗?plugin=xxx key=yyy`銆?
+写错的类型不会报错，只会变成文本框——框架现在会在加载时打 warn：
+`设置项类型未知，会显示成文本框 plugin=xxx key=yyy`。
 
-**淇濆瓨璁剧疆**锛氶〉闈㈣〃鍗曚細甯?`_keys`锛堣繖娆℃彁浜ゅ寘鍚摢浜?key锛夈€?
+**保存设置**：页面表单会带 `_keys`（这次提交包含哪些 key）。
 
-姣忔淇濆瓨浼氬厛鎶婂綋鍓?`data/settings.json` 杞浆杩涘浠斤紝鏈€澶氫繚鐣?4 浠斤細
-`settings.json.bak`锛堟渶杩戯級銆乣.bak.1`銆乣.bak.2`銆乣.bak.3`銆?
-涓绘枃浠朵涪澶?鎹熷潖鏃跺惎鍔ㄤ細鎸夐『搴忓洖閫€璇诲彇銆?
-鎻掍欢璇︽儏椤典篃浼氬垪鍑鸿繖鍑犱唤澶囦唤锛屽彲鐩存帴鈥滄仮澶嶁€濓紙鎭㈠鍓嶅綋鍓嶈缃粛浼氬厛杩涘叆澶囦唤锛夈€?
-鏈嶅姟绔彧鏇存柊杩欎簺 key锛?*娌″甫鐨勫紑鍏充繚鎸佸師鍊?*鈥斺€旈伩鍏嶈剼鏈?閮ㄥ垎鎻愪氦鎶婂叾瀹?bool 鍏ㄥ叧鎺夈€?
+每次保存会先把当前 `data/settings.json` 轮转进备份，最多保留 4 份：
+`settings.json.bak`（最近）、`.bak.1`、`.bak.2`、`.bak.3`。
+主文件丢失/损坏时启动会按顺序回退读取。
+插件详情页也会列出这几份备份，可直接“恢复”（恢复前当前设置仍会先进入备份）。
+服务端只更新这些 key，**没带的开关保持原值**——避免脚本/部分提交把其它 bool 全关掉。
 
-### 璁剧疆椤癸細涓嬫媺妗嗘樉绀轰腑鏂?
+### 设置项：下拉框显示中文
 
-`options` 鏄?*瀛樼殑鍊?*锛宍option_labels` 鏄?*缁欎汉鐪嬬殑**锛堜竴涓€瀵瑰簲锛夛細
+`options` 是**存的值**，`option_labels` 是**给人看的**（一一对应）：
 
 ```toml
 [[settings]]
 key = "trigger_mode"
-label = "瑙﹀彂鏂瑰紡"
+label = "触发方式"
 type = "select"
 options = ["mention", "always", "prob"]
-option_labels = ["鍙湪@鎴戞椂", "姣忔潯閮藉洖", "鎸夋鐜囨彃璇?]
+option_labels = ["只在@我时", "每条都回", "按概率插话"]
 default = "mention"
 ```
 
-涓嶅啓 `option_labels` 灏辩洿鎺ユ樉绀?`options`锛堣嫳鏂囷級銆?*瀛樼殑杩樻槸鑻辨枃鍊?*锛?
-鎵€浠ヤ唬鐮侀噷鐨勫垽鏂笉鐢ㄦ敼銆?
+不写 `option_labels` 就直接显示 `options`（英文）。**存的还是英文值**，
+所以代码里的判断不用改。
 
 ---
 
-## 3. 璁剧疆椤?
+## 3. 设置页
 
-**缁熶竴鐢辨鏋舵覆鏌擄紝鎻掍欢涓嶅啓 HTML銆?*
+**统一由框架渲染，插件不写 HTML。**
 
-妗嗘灦鏍规嵁 `[[settings]]` 鐢熸垚琛ㄥ崟锛屽苟鑷姩闄勪笂鎻掍欢鎵€鏈夋寚浠ょ殑鐢ㄦ硶銆傛墍鏈夋彃浠剁殑璁剧疆椤甸暱寰椾竴鏍凤細
+框架根据 `[[settings]]` 生成表单，并自动附上插件所有指令的用法。所有插件的设置页长得一样：
 
 ```
-鎻掍欢鍚?路 璇存槑 路 鐗堟湰 路 id
-鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
-璁剧疆
-  鎺т欢 1
-  鎺т欢 2
-  [淇濆瓨]
-鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
-鎸囦护
-  鐢ㄦ硶                璇存槑            鍙鎬?
-  /weather <鍩庡競>     鏌ヨ鍩庡競澶╂皵     鎵€鏈変汉
-  /admin reload       閲嶈浇鎻掍欢         绠＄悊鍛樹笓灞?
-鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
-鎵╁睍锛堝彲閫夛紝鏉ヨ嚜 web/panel.html锛?
-鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
-宸ュ叿锛堝鏋滄湁锛?
-  weather_query       鏌ヨ鍩庡競澶╂皵
+插件名 · 说明 · 版本 · id
+─────────────────────────
+设置
+  控件 1
+  控件 2
+  [保存]
+─────────────────────────
+指令
+  用法                说明            可见性
+  /weather <城市>     查询城市天气     所有人
+  /admin reload       重载插件         管理员专属
+─────────────────────────
+扩展（可选，来自 web/panel.html）
+─────────────────────────
+工具（如果有）
+  weather_query       查询城市天气
 ```
 
-### 3.1 椤甸潰鍥哄畾缁撴瀯
+### 3.1 页面固定结构
 
-| 鍖哄潡 | 鍐呭 | 鏉ユ簮 |
+| 区块 | 内容 | 来源 |
 |---|---|---|
-| 澶撮儴 | 鍚嶇О銆佽鏄庛€佺増鏈€乮d | manifest |
-| 璁剧疆 | 6 绉嶆帶浠?| `[[settings]]` |
-| 鎸囦护 | 鐢ㄦ硶銆佽鏄庛€佸彲瑙佹€?| `[[commands]]` |
-| 鎵╁睍 | 鑷畾涔?HTML 鐗囨 | `web/panel.html`锛堝彲閫夛級 |
-| 宸ュ叿 | 鍚嶇О銆佽鏄?| `[[tools]]` |
+| 头部 | 名称、说明、版本、id | manifest |
+| 设置 | 6 种控件 | `[[settings]]` |
+| 指令 | 用法、说明、可见性 | `[[commands]]` |
+| 扩展 | 自定义 HTML 片段 | `web/panel.html`（可选） |
+| 工具 | 名称、说明 | `[[tools]]` |
 
-涓ょ鏂瑰紡浜岄€変竴锛?
+两种方式二选一：
 
-- `web/panel.html`锛?*鐗囨**锛屾鏋舵彃鍒拌缃〉鐨勩€屾墿灞曘€嶅尯鍧楋紙閫傚悎鍑犱釜鎸夐挳/棰勮锛?
-- `web/index.html`锛?*瀹屾暣椤甸潰**锛屾寕鍒?`/plugin/<id>/panel/`锛堥€傚悎涓婁紶銆佸垪琛ㄣ€佸鏉傜鐞嗭級
+- `web/panel.html`：**片段**，框架插到设置页的「扩展」区块（适合几个按钮/预览）
+- `web/index.html`：**完整页面**，挂到 `/plugin/<id>/panel/`（适合上传、列表、复杂管理）
 
-璇︽儏椤典細鑷姩鍑虹幇銆屾墦寮€绠＄悊闈㈡澘銆嶆寜閽€?
+详情页会自动出现「打开管理面板」按钮。
 
-### 3.2 鎸囦护鍒楄〃鏄嚜鍔ㄧ殑
+### 3.2 指令列表是自动的
 
-妗嗘灦浠?`[[commands]]` 鐢熸垚鎸囦护琛紝**鐢ㄦ硶浼氳嚜鍔ㄥ姞涓婂懡浠ゅ墠缂€**锛坄/`锛夛紝鎵€浠ワ細
+框架从 `[[commands]]` 生成指令表，**用法会自动加上命令前缀**（`/`），所以：
 
-- manifest 閲屽啓 `usage = "weather <鍩庡競>"`锛岄〉闈笂鏄剧ず `/weather <鍩庡競>`
-- 鏈?`allow_users` / `require_role` 鐨勬爣銆岀鐞嗗憳涓撳睘銆?
-- `hidden = true` 鐨勬爣銆屼笉鍦?help 鏄剧ず銆?
+- manifest 里写 `usage = "weather <城市>"`，页面上显示 `/weather <城市>`
+- 有 `allow_users` / `require_role` 的标「管理员专属」
+- `hidden = true` 的标「不在 help 显示」
 
-鎻掍欢涓嶉渶瑕佺淮鎶ゅ彟涓€浠芥枃妗ｃ€?
+插件不需要维护另一份文档。
 
-#### 3.2b 鎻掍欢鑷繁鐨勭鐞嗛潰鏉匡紙鍙€夛級
+#### 3.2b 插件自己的管理面板（可选）
 
-濡傛灉鎻掍欢鐩綍閲屾湁 `web/index.html`锛屾鏋朵細鎶婂畠鎸傚埌锛?
-
-```
-/plugin/<鎻掍欢 id>/panel/
-```
-
-鎻掍欢璇︽儏椤典細鑷姩鍑虹幇銆屾墦寮€绠＄悊闈㈡澘銆嶆寜閽€傞潰鏉块噷鐨勮姹傝蛋锛?
+如果插件目录里有 `web/index.html`，框架会把它挂到：
 
 ```
-/api/plugin/<鎻掍欢 id>/http/*
+/plugin/<插件 id>/panel/
 ```
 
-妗嗘灦杞粰鎻掍欢鐨?`http({method,path,query,body})` 澶勭悊锛屾彃浠惰繑鍥?
-`{status, content_type, body(base64)}`銆侾OST 鍙?CSRF 淇濇姢锛涙鏋朵細鍦ㄩ〉闈?`<head>`
-閲岃嚜鍔ㄥ寘瑁?`fetch` 鍔?`X-CSRF-Token`锛岄潰鏉胯剼鏈笉鐢ㄨ嚜宸卞鐞嗐€?
+插件详情页会自动出现「打开管理面板」按钮。面板里的请求走：
 
-**璇锋眰浣撲笂闄?8MiB**锛氳秴杩囦細鐩存帴杩斿洖 413銆備唬鐞嗕細鎶?body base64 鍚庡杩?JSON-RPC锛?
-鑰?RPC 鍗曡涓婇檺鏄?16MiB锛涘ぇ鏂囦欢璇峰垎鐗囷紝鎴栬闈㈡澘璋冩彃浠惰嚜宸辩殑涓婁紶鎺ュ彛銆?
+```
+/api/plugin/<插件 id>/http/*
+```
 
-## 3.3 鎺т欢绫诲瀷
+框架转给插件的 `http({method,path,query,body})` 处理，插件返回
+`{status, content_type, body(base64)}`。POST 受 CSRF 保护；框架会在页面 `<head>`
+里自动包装 `fetch` 加 `X-CSRF-Token`，面板脚本不用自己处理。
 
-| type | 娓叉煋 | 瀛樼殑鍊?|
+**请求体上限 8MiB**：超过会直接返回 413。代理会把 body base64 后塞进 JSON-RPC，
+而 RPC 单行上限是 16MiB；大文件请分片，或让面板调插件自己的上传接口。
+
+## 3.3 控件类型
+
+| type | 渲染 | 存的值 |
 |---|---|---|
-| `string` | 鏂囨湰妗?| string |
-| `text` / `textarea` | 澶氳鏂囨湰鍩?| string |
-| `password` | 瀵嗙爜妗?|
-| `path` | 鍗曡鏂囨湰妗嗭紙璺緞锛?| string锛堟棩蹇楄劚鏁忥級 |
-| `number` | 鏁板瓧妗嗭紙鏀寔 `min`/`max`锛?| float64 |
-| `boolean` | 澶嶉€夋 | bool |
-| `select` | 涓嬫媺锛堝繀椤绘湁 `options`锛?| string |
-| `path` | 鍗曡鏂囨湰妗嗭紙璺緞锛?| string |
+| `string` | 文本框 | string |
+| `text` / `textarea` | 多行文本域 | string |
+| `password` | 密码框 |
+| `path` | 单行文本框（路径） | string（日志脱敏） |
+| `number` | 数字框（支持 `min`/`max`） | float64 |
+| `boolean` | 复选框 | bool |
+| `select` | 下拉（必须有 `options`） | string |
+| `path` | 单行文本框（路径） | string |
 
 ```toml
 [[settings]]
 key = "count"
-label = "鏁伴噺"
+label = "数量"
 type = "number"
 min = 0
 max = 100
 default = 5
 ```
 
-### 3.4 鎻掍欢鎬庝箞鎷块厤缃?
+### 3.4 插件怎么拿配置
 
-淇濆瓨鍚庢鏋朵細鎺ㄧ粰杩愯涓殑鎻掍欢锛屼笉鐢ㄩ噸鍚細
+保存后框架会推给运行中的插件，不用重启：
 
 ```js
 async initialize({ data_dir, settings }) {
-  this.config = settings || {}       // 棣栨
+  this.config = settings || {}       // 首次
   return { api_version: '1.0' }
 }
 
 async set_settings({ values }) {
-  this.config = { ...this.config, ...values }   // 鐑洿鏂?
+  this.config = { ...this.config, ...values }   // 热更新
   return { ok: true }
 }
 ```
 
-### 3.5 鎵╁睍鐗囨绀轰緥
+### 3.5 扩展片段示例
 
-`web/panel.html`锛堢墖娈碉紝涓嶆槸瀹屾暣 HTML锛夛細
+`web/panel.html`（片段，不是完整 HTML）：
 
 ```html
-<p class="muted">涓嬮潰鐨勬寜閽皟妗嗘灦鐨勫伐鍏锋帴鍙ｃ€?/p>
-<button type="button" onclick="call()">娴嬭瘯宸ュ叿</button>
+<p class="muted">下面的按钮调框架的工具接口。</p>
+<button type="button" onclick="call()">测试工具</button>
 <pre id="out"></pre>
 <script>
 async function call() {
   const r = await fetch('/api/tools/call', {
     method: 'POST',
-    body: new URLSearchParams({ name: 'weather_query', args: '{"city":"鍖椾含"}' }),
+    body: new URLSearchParams({ name: 'weather_query', args: '{"city":"北京"}' }),
   })
   document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2)
 }
@@ -810,196 +810,196 @@ async function call() {
 
 ---
 
-## 4. 鍛戒护
+## 4. 命令
 
-### 4.00 涓夌瑙﹀彂鏂瑰紡锛屽厛閫夊
+### 4.00 三种触发方式，先选对
 
-鍐欐彃浠剁涓€浠朵簨涓嶆槸鍐?`[[commands]]`锛屾槸鍐冲畾**娑堟伅鎬庝箞杩涙潵**锛?
+写插件第一件事不是写 `[[commands]]`，是决定**消息怎么进来**：
 
-| 鏂瑰紡 | 閫傚悎浠€涔?| 闀夸粈涔堟牱 | 浠ｄ环 |
+| 方式 | 适合什么 | 长什么样 | 代价 |
 |---|---|---|---|
-| **鍛戒护** | 鐢ㄦ埛涓诲姩鍙戞寚浠?| `/weather 鍖椾含`銆乣/home 寮€鐏痐 | 鐢ㄦ埛瑕佽鍛戒护鍚?|
-| **鍏抽敭璇?姝ｅ垯** | 鍙ュ紡鍥哄畾銆佽Е鍙戦绻?| `鍚冧粈涔坄銆乣鍠濆暐`銆乣缁熻` | 浣滆€呰缁存姢姝ｅ垯鎴栬鍒?|
-| **AI 宸ュ叿** | 鍙傛暟浠绘剰銆佽鐞嗚В璇箟 | 銆屾妸瀹㈠巺鐏叧涓€涓嬨€嶃€岃繖鍛ㄤ笁鏈夌┖鍚椼€?| 渚濊禆 LLM锛屾參 1-2 绉?|
+| **命令** | 用户主动发指令 | `/weather 北京`、`/home 开灯` | 用户要记命令名 |
+| **关键词/正则** | 句式固定、触发频繁 | `吃什么`、`喝啥`、`统计` | 作者要维护正则或规则 |
+| **AI 工具** | 参数任意、要理解语义 | 「把客厅灯关一下」「这周三有空吗」 | 依赖 LLM，慢 1-2 秒 |
 
-**鍒ゆ柇鏍囧噯**锛?
+**判断标准**：
 
 ```
-鍙ュ紡鑳界┓涓惧悧锛?
-鈹溾攢鈹€ 鑳斤紝涓旂浜屼釜璇嶆槸鍥哄畾闆嗗悎锛坰tatus/check/preview锛?
-鈹?  鈫?鍛戒护锛堝鎷嗗嚑鏉?[[commands]]锛?
-鈹溾攢鈹€ 鑳斤紝浣嗙浜屼釜璇嶆槸鑷敱鏂囨湰锛堣澶囧悕銆佽彍鍚嶏級
-鈹?  鈫?鍛戒护 + 鎻掍欢鑷繁瑙ｆ瀽鍙傛暟銆€鎴栥€€AI 宸ュ叿
-鈹斺攢鈹€ 涓嶈兘锛堣嚜鐒惰瑷€銆佹ā绯婅〃杈撅級
-    鈫?AI 宸ュ叿锛圼[tools]]锛?
+句式能穷举吗？
+├── 能，且第二个词是固定集合（status/check/preview）
+│   → 命令（多拆几条 [[commands]]）
+├── 能，但第二个词是自由文本（设备名、菜名）
+│   → 命令 + 插件自己解析参数　或　AI 工具
+└── 不能（自然语言、模糊表达）
+    → AI 工具（[[tools]]）
 ```
 
-**鍒仛鐨勪簨**锛?
+**别做的事**：
 
-- 鉂?鐢?`require_prefix = false` + 鑷繁鍐欎竴濂楄嚜鐒惰瑷€瑙ｆ瀽锛屽幓鎺ャ€屾妸鐏叧浜嗐€?
-  鈫?姝ｅ垯姘歌繙瑕嗙洊涓嶅叏锛屼氦缁?AI
-- 鉂?缁欐瘡涓彲鑳界殑璇存硶閮藉啓涓€鏉″懡浠?
-  鈫?鍛戒护琛ㄧ垎鐐革紝help 鍒峰睆
+- ❌ 用 `require_prefix = false` + 自己写一套自然语言解析，去接「把灯关了」
+  → 正则永远覆盖不全，交给 AI
+- ❌ 给每个可能的说法都写一条命令
+  → 命令表爆炸，help 刷屏
 
-### 4.000 闂ㄧ鐪熷€艰〃锛坄require_prefix` / `require_mention`锛?
+### 4.000 门禁真值表（`require_prefix` / `require_mention`）
 
-杩欎袱涓紑鍏崇殑璇箟鏄€?*涓嬮檺**銆嶄笉鏄€屼笂闄愩€嶏細
+这两个开关的语义是「**下限**」不是「上限」：
 
-- `require_prefix = true` 鈫?**鑷冲皯**寰楀甫鍓嶇紑
-- `require_prefix = false` 鈫?涓嶈涓嬮檺锛?*甯︿笉甯﹂兘琛?*
+- `require_prefix = true` → **至少**得带前缀
+- `require_prefix = false` → 不设下限，**带不带都行**
 
-| `require_prefix` | 杈撳叆 | `has_prefix` | 鑳借Е鍙?|
+| `require_prefix` | 输入 | `has_prefix` | 能触发 |
 |---|---|---|---|
-| `true` | `/home 寮€鐏痐 | true | 鉁?|
-| `true` | `home 寮€鐏痐 | false | 鉂?|
-| `false` | `/home 寮€鐏痐 | true | 鉁?|
-| `false` | `home 寮€鐏痐 | false | 鉁?|
+| `true` | `/home 开灯` | true | ✅ |
+| `true` | `home 开灯` | false | ❌ |
+| `false` | `/home 开灯` | true | ✅ |
+| `false` | `home 开灯` | false | ✅ |
 
-`require_mention` 鍚岀悊锛?
+`require_mention` 同理：
 
-| `require_mention` | 缇ら噷 @ 浜?| 鑳借Е鍙?|
+| `require_mention` | 群里 @ 了 | 能触发 |
 |---|---|---|
-| `true` | 鉁?| 鉁?|
-| `true` | 鉂?| 鉂?|
-| `false` | 鉁?| 鉁?|
-| `false` | 鉂?| 鉁?|
+| `true` | ✅ | ✅ |
+| `true` | ❌ | ❌ |
+| `false` | ✅ | ✅ |
+| `false` | ❌ | ✅ |
 
-**涓や釜閮?`false` 鏃跺洓绉嶇粍鍚堝叏閫?*锛?
+**两个都 `false` 时四种组合全通**：
 
-| 杈撳叆 | 甯﹀墠缂€ | @浜?| 瑙﹀彂 |
+| 输入 | 带前缀 | @了 | 触发 |
 |---|---|---|---|
-| `寮€鐏痐 | 鉁?| 鉁?| 鉁?|
-| `/寮€鐏痐 | 鉁?| 鉁?| 鉁?|
-| `@鏈哄櫒浜?寮€鐏痐 | 鉁?| 鉁?| 鉁?|
-| `@鏈哄櫒浜?/寮€鐏痐 | 鉁?| 鉁?| 鉁?|
+| `开灯` | ✗ | ✗ | ✅ |
+| `/开灯` | ✓ | ✗ | ✅ |
+| `@机器人 开灯` | ✗ | ✓ | ✅ |
+| `@机器人 /开灯` | ✓ | ✓ | ✅ |
 
-**娉ㄦ剰**锛歚require_prefix = false` 鐨勬彃浠讹紝**姣忔潯娑堟伅閮戒細缁忚繃瀹?*鐨?
-`handle_message`銆傛墍浠ュ繀椤伙細
+**注意**：`require_prefix = false` 的插件，**每条消息都会经过它**的
+`handle_message`。所以必须：
 
-1. 寮€澶村揩閫熷垽鏂紝涓嶅尮閰嶅氨绔嬪埢 `return { handled: false }`
-2. 鍒湪閲岄潰鍋氱綉缁滆姹傘€佽澶ф枃浠?
+1. 开头快速判断，不匹配就立刻 `return { handled: false }`
+2. 别在里面做网络请求、读大文件
 
-鍚﹀垯浼氭嫋鎱㈡暣鏉″垎鍙戦摼銆?
+否则会拖慢整条分发链。
 
-| 瀛楁 | 璇存槑 |
+| 字段 | 说明 |
 |---|---|
-| `id` | **蹇呭～**锛孎eature ID锛屽舰濡?`weather.query` |
-| `usage` | 蹇呭～锛?*绗竴涓瘝灏辨槸瑙﹀彂璇嶏紱涓嶈鍐?`/`**锛屽墠缂€鐢辨鏋剁粺涓€鍔?|
-| `description` | 涓€鍙ヨ瘽 |
-| `hidden` | 涓嶈繘 `/help` |
-| 鈥?| **鍒拰鍐呯疆鍛戒护鎾炲悕**锛歚/help`銆乣/plugins` 鏄鏋跺鐞嗙殑锛屾彃浠跺悓鍚嶅懡浠ゆ案杩滀笉浼氳Е鍙?|
-| `aliases` | 鍒悕 |
-| `allow_users` / `allow_groups` / `require_role` | 鏉冮檺榛樿鍊硷紙鍙 WebUI 瑕嗙洊锛?|
+| `id` | **必填**，Feature ID，形如 `weather.query` |
+| `usage` | 必填，**第一个词就是触发词；不要写 `/`**，前缀由框架统一加 |
+| `description` | 一句话 |
+| `hidden` | 不进 `/help` |
+| — | **别和内置命令撞名**：`/help`、`/plugins` 是框架处理的，插件同名命令永远不会触发 |
+| `aliases` | 别名 |
+| `allow_users` / `allow_groups` / `require_role` | 权限默认值（可被 WebUI 覆盖） |
 
-鍖归厤瑙勫垯锛歚usage` 绗竴涓瘝锛堝幓鎺?`/`锛変笌 `session.text` 鍓嶇紑鍖归厤锛沗session.text` **宸茬粡鍘昏繃鍓嶇紑**銆?
+匹配规则：`usage` 第一个词（去掉 `/`）与 `session.text` 前缀匹配；`session.text` **已经去过前缀**。
 
 ---
 
-### 4.0 瀛愬懡浠ゆ€庝箞澹版槑
+### 4.0 子命令怎么声明
 
-涓ょ鍛戒护锛屽０鏄庢柟寮忎笉鍚岋紝**鍒贩**锛?
+两种命令，声明方式不同，**别混**：
 
-**鈶?鍥哄畾瀛愬懡浠?* 鈫?姣忎釜瀛愬懡浠や竴鏉?`[[commands]]`
+**① 固定子命令** → 每个子命令一条 `[[commands]]`
 
 ```toml
 [[commands]]
 id = "bili.status"
 usage = "bili"
-description = "鏌ョ湅璁㈤槄姒傝"
+description = "查看订阅概览"
 
 [[commands]]
 id = "bili.check"
 usage = "bili check"
-description = "绔嬪嵆妫€鏌ヤ竴娆?
+description = "立即检查一次"
 ```
 
-WebUI 鐨勬寚浠よ〃浼氭樉绀烘垚涓夎锛屼竴鐪肩湅娓呮湁鍝簺瀛愬懡浠ゃ€?
+WebUI 的指令表会显示成三行，一眼看清有哪些子命令。
 
-**鈶?鑷敱鍙傛暟** 鈫?涓€鏉?`[[commands]]`锛岃鏄庨噷鍐欑敤娉?
+**② 自由参数** → 一条 `[[commands]]`，说明里写用法
 
 ```toml
 [[commands]]
 id = "ha.home"
 usage = "home"
-description = "涓嶅甫鍙傛暟鐪嬬姸鎬侊紱home 寮€鐏?/ home 鍏崇數鑴?/ home 娓╂箍搴?
+description = "不带参数看状态；home 开灯 / home 关电脑 / home 温湿度"
 ```
 
-鍥犱负銆屽紑鐏€嶃€屽叧鐢佃剳銆嶉噷鐨勮澶囧悕鏄换鎰忔枃鏈紝鎷嗕笉鎴愬浐瀹氬瓙鍛戒护銆?
+因为「开灯」「关电脑」里的设备名是任意文本，拆不成固定子命令。
 
-**鍒ゆ柇鏍囧噯**锛氱浜屼釜璇嶆槸**鍥哄畾鐨勬湁闄愰泦鍚?*锛坰tatus/check/preview锛夆啋 鎷嗭紱鏄?*鑷敱鏂囨湰**锛堣澶囧悕锛夆啋 涓嶆媶銆?
+**判断标准**：第二个词是**固定的有限集合**（status/check/preview）→ 拆；是**自由文本**（设备名）→ 不拆。
 
-### 4.0.1 `usage` 缁濆涓嶈兘甯﹀墠缂€
+### 4.0.1 `usage` 绝对不能带前缀
 
 ```toml
-# 瀵?
+# 对
 usage = "cngal"
 
-# 閿欙細鍔犱簡鏂滄潬
+# 错：加了斜杠
 usage = "/cngal"
 ```
 
-妗嗘灦鍦ㄥ尮閰嶅墠浼?*鍘绘帀涓€涓墠缂€**锛坄/cngal` 鈫?`cngal`锛夛紝鎵€浠?`usage` 閲屽啓 `/` 姘歌繙鍖归厤涓嶄笂銆?
+框架在匹配前会**去掉一个前缀**（`/cngal` → `cngal`），所以 `usage` 里写 `/` 永远匹配不上。
 
-鏄剧ず鏃舵鏋朵細鑷姩鍔犲墠缂€锛?
+显示时框架会自动加前缀：
 
 ```
-usage = "cngal"   鈫? /help 閲屾樉绀?/cngal
-usage = "cngal push" 鈫?鏄剧ず /cngal push
+usage = "cngal"   →  /help 里显示 /cngal
+usage = "cngal push" → 显示 /cngal push
 ```
 
-鍓嶇紑鏈韩鍦?`config.toml` 閲岄厤锛屾彃浠朵笉鐢ㄥ叧蹇冿細
+前缀本身在 `config.toml` 里配，插件不用关心：
 
 ```toml
 [command]
-prefixes = ["/", "!", "#"]   # 涓変釜閮借
+prefixes = ["/", "!", "#"]   # 三个都认
 ```
 
-**澶氬墠缂€涔熶笉浼氬彉鎴?`//`**锛氳緭鍏?`/cngal` 鍙幓鎺変竴涓?`/`锛屽緱鍒?`cngal`銆?
+**多前缀也不会变成 `//`**：输入 `/cngal` 只去掉一个 `/`，得到 `cngal`。
 
-### 4.1 鍒嗗彂椤哄簭
+### 4.1 分发顺序
 
-鍚屼竴鏉℃秷鎭細鎸夐『搴忛棶姣忎釜鎻掍欢锛岀涓€涓繑鍥?`handled: true` 鐨勮耽銆傞『搴忚鍒欙細
+同一条消息会按顺序问每个插件，第一个返回 `handled: true` 的赢。顺序规则：
 
-1. `priority` 澶х殑鍏堬紙榛樿 0锛?
-2. `last = true` 鐨勬帓鏈€鍚?
-3. 鍚屼紭鍏堢骇鎸夋彃浠?id 瀛楁瘝搴?
+1. `priority` 大的先（默认 0）
+2. `last = true` 的排最后
+3. 同优先级按插件 id 字母序
 
-**AI 鑱婂ぉ鎻掍欢蹇呴』璁?`last = true`**锛屽惁鍒欏畠浼氭姠鍦ㄨ〃鎯呭寘銆佽闊崇瓑鎸囦护鎻掍欢鍓嶉潰锛屾妸"鍙戜釜琛ㄦ儏"褰撴垚鑱婂ぉ澶勭悊銆?
+**AI 聊天插件必须设 `last = true`**，否则它会抢在表情包、语音等指令插件前面，把"发个表情"当成聊天处理。
 
 ```toml
 id = "ai-chat"
-last = true          # 姘歌繙鏈€鍚庯紝鍏朵粬鎻掍欢閮戒笉璁よ瘑鎵嶈疆鍒板畠
-description = "AI 鑱婂ぉ"
+last = true          # 永远最后，其他插件都不认识才轮到它
+description = "AI 聊天"
 ```
 
 ---
 
-## 5. 宸ュ叿锛堢粰 AI 鐢級
+## 5. 工具（给 AI 用）
 
-| 瀛楁 | 璇存槑 |
+| 字段 | 说明 |
 |---|---|
-| `name` | `^[a-z][a-z0-9_]{2,40}$`锛屽缓璁?`<鎻掍欢>_<鍔ㄨ瘝>` |
-| `description` | **鍐冲畾妯″瀷鐢ㄤ笉鐢?*锛屽啓娓?浠€涔堟椂鍊欒璋? |
+| `name` | `^[a-z][a-z0-9_]{2,40}$`，建议 `<插件>_<动词>` |
+| `description` | **决定模型用不用**，写清"什么时候该调" |
 | `parameters` | JSON Schema |
 
-鎵ц鍏ュ彛锛?
+执行入口：
 
 ```js
 async call_tool({ name, args }) {
-  if (name !== 'weather_query') return { ok: false, error: '鏈煡宸ュ叿' }
-  return { ok: true, data: { text: '鍖椾含 22掳C 鏅? } }
+  if (name !== 'weather_query') return { ok: false, error: '未知工具' }
+  return { ok: true, data: { text: '北京 22°C 晴' } }
 }
 ```
 
-缁熶竴杩斿洖 `{ ok, data, error }`锛?*涓嶈鎶涘紓甯?*銆?
+统一返回 `{ ok, data, error }`，**不要抛异常**。
 
-> 鈴?宸ュ叿宸叉敞鍐屻€佸崗璁凡閫氾紝瀹夸富杩樻病鎺?LLM 璋冪敤鏂广€?
+> ⏳ 工具已注册、协议已通，宿主还没接 LLM 调用方。
 
 ---
 
-## 6. 鏉冮檺澹版槑
+## 6. 权限声明
 
-**涓€涓彃浠朵竴濂楁帶鍒?*銆俉ebUI銆屾潈闄愩€嶉〉鎸夋彃浠堕厤缃紝涓嶆寜鍛戒护銆?
+**一个插件一套控制**。WebUI「权限」页按插件配置，不按命令。
 
 ```toml
 [access]
@@ -1010,29 +1010,29 @@ require_prefix = true
 require_mention = false
 ```
 
-| 瀛楁 | 榛樿 | 璇存槑 |
+| 字段 | 默认 | 说明 |
 |---|---|---|
-| `allow_users` | `[]` | 鍏佽鐨?QQ锛岀┖ = 涓嶉檺 |
-| `allow_groups` | `[]` | 鍏佽鐨勭兢锛岀┖ = 涓嶉檺锛堢鑱婁笉鍙楃兢闄愬埗锛?|
-| `require_role` | `""` | 缇よ鑹茶姹傦細`owner` / `admin` |
-| `require_prefix` | `true` | 蹇呴』甯?`/` |
-| `require_mention` | `false` | 缇ら噷蹇呴』 @ 鏈哄櫒浜?|
+| `allow_users` | `[]` | 允许的 QQ，空 = 不限 |
+| `allow_groups` | `[]` | 允许的群，空 = 不限（私聊不受群限制） |
+| `require_role` | `""` | 群角色要求：`owner` / `admin` |
+| `require_prefix` | `true` | 必须带 `/` |
+| `require_mention` | `false` | 群里必须 @ 机器人 |
 
-### 瑙﹀彂鏂瑰紡
+### 触发方式
 
-`require_prefix` / `require_mention` 鏄?*蹇呴渶鏉′欢**锛屼笉鏄姝㈡潯浠讹細
+`require_prefix` / `require_mention` 是**必需条件**，不是禁止条件：
 
-- 鍏虫帀鍓嶇紑 鈫?涓嶅姞 `/` 鑳借Е鍙戯紝**鍔犱簡 `/` 涔熻兘瑙﹀彂**
-- 鍏虫帀 @ 鈫?涓?@ 鑳借Е鍙戯紝**@ 浜嗕篃鑳借Е鍙?*
+- 关掉前缀 → 不加 `/` 能触发，**加了 `/` 也能触发**
+- 关掉 @ → 不 @ 能触发，**@ 了也能触发**
 
-鍏稿瀷鐢ㄦ硶锛?
+典型用法：
 
-- 绉佽亰鍏嶅墠缂€锛歚require_prefix = false`
-- 缇ら噷闃插埛灞忥細`require_mention = true`
+- 私聊免前缀：`require_prefix = false`
+- 群里防刷屏：`require_mention = true`
 
-### 鍛戒护绾ц鐩栵紙楂樼骇锛?
+### 命令级覆盖（高级）
 
-涓埆鍛戒护闇€瑕佹洿涓ョ殑闄愬埗鏃讹紝鍐欏湪鍛戒护涓婏細
+个别命令需要更严的限制时，写在命令上：
 
 ```toml
 [[commands]]
@@ -1041,89 +1041,89 @@ usage = "reload"
 allow_users = [2849446053]
 ```
 
-鏈夊懡浠ょ骇澹版槑鐨勫懡浠ょ敤鑷繁閭ｅ锛屽叾浣欏懡浠ゆ部鐢ㄦ彃浠剁骇銆?*WebUI 鍙睍绀烘彃浠剁骇**锛屽懡浠ょ骇瑕嗙洊涓嶅湪杩欓噷缂栬緫銆?
+有命令级声明的命令用自己那套，其余命令沿用插件级。**WebUI 只展示插件级**，命令级覆盖不在这里编辑。
 
-### 鍒楄〃杈撳叆蹇呴』鏀寔 `|`锛堢‖瑙勮寖锛?
+### 列表输入必须支持 `|`（硬规范）
 
-鎵€鏈夋彃浠剁殑鍒楄〃绫昏缃€斺€旂兢鍙枫€丵Q銆佸叧閿瘝銆佸埆鍚嶃€佸姩浣溿€佽澶囪瘝銆佺櫧鍚嶅崟鈥斺€?
-**蹇呴』鑳借В鏋愮珫绾?`|`**锛屽叏瑙?`锝渀 涔熷彲浠ワ細
+所有插件的列表类设置——群号、QQ、关键词、别名、动作、设备词、白名单——
+**必须能解析竖线 `|`**，全角 `｜` 也可以：
 
 ```
 111111|222222|333333
-缇|缇|缇
-寮€鐏瘄鍏崇伅|鏌ョ姸鎬?
+群A|群B|群C
+开灯|关灯|查状态
 ```
 
-鍒嗛殧绗︿笉闄愬埗锛?*閫楀彿銆佺┖鏍笺€佹崲琛岄兘鍙互缁х画鏀寔**锛屼篃鍙互娣风敤锛?
-浣嗏€滃彧鏀寔閫楀彿銆佷笉鏀寔 `|`鈥濅笉鍚堟牸銆?
+分隔符不限制：**逗号、空格、换行都可以继续支持**，也可以混用；
+但“只支持逗号、不支持 `|`”不合格。
 
-鏂囨。銆佺ず渚嬪拰鏂?hint 缁熶竴鐢?`|`锛屽洜涓烘渶鐩磋锛涢€楀彿鍙互鐢紝涓嶉渶瑕佺鐢ㄣ€?
+文档、示例和新 hint 统一用 `|`，因为最直观；逗号可以用，不需要禁用。
 
-閫傜敤浣嶇疆锛?
+适用位置：
 
-- `[[settings]]` 閲岀殑 string 鍒楄〃椤?
-- 鍛戒护鍙傛暟閲岀殑 ID 鍒楄〃
-- `allow_groups` / `allow_users` / `water_groups` / `auto_groups` 绛?
-- 鎻掍欢鑷繁鐨勫鍊奸厤缃?
+- `[[settings]]` 里的 string 列表项
+- 命令参数里的 ID 列表
+- `allow_groups` / `allow_users` / `water_groups` / `auto_groups` 等
+- 插件自己的多值配置
 
-瑙ｆ瀽鏃惰嚦灏戞帴鍙楋細
+解析时至少接受：
 
 ```js
-String(value || '').split(/[|锝?锛孿s]+/).map(x => x.trim()).filter(Boolean)
+String(value || '').split(/[|｜,，\s]+/).map(x => x.trim()).filter(Boolean)
 ```
 
-纭姹傚彧鏈変竴鏉★細**`|` 蹇呴』鑳芥媶寮€**锛涘叾瀹冨垎闅旂鏄姞鍒嗛」涓嶆槸鎵ｅ垎椤广€?
+硬要求只有一条：**`|` 必须能拆开**；其它分隔符是加分项不是扣分项。
 
-### 鎻掍欢璇诲彇鏉冮檺
+### 插件读取权限
 
-AI 鎻掍欢鍦ㄨ皟宸ュ叿鍓嶅彲浠ュ厛闂竴鍙ワ紝閬垮厤缁曡繃鏉冮檺椤碉細
+AI 插件在调工具前可以先问一句，避免绕过权限页：
 
 ```js
-// 杩欎釜浼氳瘽鑳戒笉鑳界敤 weather 鎻掍欢
+// 这个会话能不能用 weather 插件
 const can = await host.checkPermission('weather', session)
 
-// 鎵€鏈夋彃浠剁殑鏉冮檺閰嶇疆
+// 所有插件的权限配置
 const all = await host.listAccess()
 // => { weather: { require_prefix: true, allow_users: [...], ... }, ... }
 ```
 
-**瀹夸富涔熶細鍏滃簳**锛歚CallTool` 甯?session 鏃惰嚜鍔ㄦ寜鎻掍欢鏉冮檺鍒ゅ畾锛屾彃浠跺繕浜嗘煡涔熺粫涓嶈繃鍘汇€?
+**宿主也会兜底**：`CallTool` 带 session 时自动按插件权限判定，插件忘了查也绕不过去。
 
-### 鍗忚绔兘鍔?
+### 协议端能力
 
 ```toml
 permissions = ["onebot.write"]
 ```
 
-| 绾у埆 | 浠ｈ〃 | 闇€瑕佸０鏄?|
+| 级别 | 代表 | 需要声明 |
 |---|---|---|
-| read | `get_group_list` | 涓嶉渶瑕?|
+| read | `get_group_list` | 不需要 |
 | write | `send_group_msg` | `onebot.write` |
 | admin | `set_group_ban` | `onebot.admin` |
-| dangerous | `get_cookies` | `onebot.dangerous`锛堥粯璁ょ锛?|
+| dangerous | `get_cookies` | `onebot.dangerous`（默认禁） |
 
-**鏈€灏忔潈闄愬師鍒?*锛氬彧澹版槑鐪熺殑鐢ㄥ埌鐨勭骇鍒€?
+**最小权限原则**：只声明真的用到的级别。
 
 ---
 
-### 6.4 浠€涔堟椂鍊欏繀椤婚厤 `allow_users`
+### 6.4 什么时候必须配 `allow_users`
 
-`require_prefix = false` 鐨勬彃浠剁瓑浜?*瀵规墍鏈変汉寮€鏀?*銆傚鏋滃畠浼氾細
+`require_prefix = false` 的插件等于**对所有人开放**。如果它会：
 
-- 鏀瑰閮ㄧ姸鎬侊紙寮€鍏崇伅銆佸垏鐘舵€併€佸彂 HTTP 璇锋眰锛?
-- 璇诲啓鏁版嵁搴?
-- 鑺遍挶锛堣皟浠樿垂 API锛?
+- 改外部状态（开关灯、切状态、发 HTTP 请求）
+- 读写数据库
+- 花钱（调付费 API）
 
-**蹇呴』**閰?`allow_users`锛?
+**必须**配 `allow_users`：
 
 ```toml
 [access]
 require_prefix = false
 require_mention = false
-allow_users = [2849446053]     # 鍙湁杩欎簺浜鸿兘鐢?
+allow_users = [2849446053]     # 只有这些人能用
 ```
 
-鎴栬€呭湪鎻掍欢璁剧疆閲屽姞涓€涓?`allowUsers` 椤癸紙`|` 鍒嗛殧锛夛紝浠ｇ爜閲屽垽鏂細
+或者在插件设置里加一个 `allowUsers` 项（`|` 分隔），代码里判断：
 
 ```js
 function allowed(session) {
@@ -1132,48 +1132,48 @@ function allowed(session) {
 }
 ```
 
-**绌哄垪琛ㄧ殑璇箟瑕佹兂娓呮**锛?
+**空列表的语义要想清楚**：
 
-| 鍐欐硶 | 鍚箟 | 寤鸿 |
+| 写法 | 含义 | 建议 |
 |---|---|---|
-| `allow_users = []` | 涓嶉檺锛堣皝閮借兘鐢級 | 鍙敤浜庣函鏌ヨ绫?|
-| `allow_users = [123]` | 鍙湁 123 | 鏈夊壇浣滅敤鐨勬搷浣?|
-| 璁剧疆椤?`allowUsers = ""` | 闇€鑷繁瀹氫箟 | 鎺ㄨ崘銆岀┖ = 绂佹銆嶏紙鏇村畨鍏級 |
+| `allow_users = []` | 不限（谁都能用） | 只用于纯查询类 |
+| `allow_users = [123]` | 只有 123 | 有副作用的操作 |
+| 设置项 `allowUsers = ""` | 需自己定义 | 推荐「空 = 禁止」（更安全） |
 
-**鍒ゆ柇鍙ｈ瘈**锛?杩欎釜鎻掍欢琚檶鐢熶汉鎷垮幓鐢紝鏈€鍧忕殑缁撴灉鏄粈涔堬紵*
+**判断口诀**：*这个插件被陌生人拿去用，最坏的结果是什么？*
 
-- 鏃犲 鈫?涓嶉厤
-- 鏈夊壇浣滅敤 鈫?閰?
-- 鏈夊壇浣滅敤涓斾笉鍙€?鈫?閰?+ 浜屾纭
+- 无害 → 不配
+- 有副作用 → 配
+- 有副作用且不可逆 → 配 + 二次确认
 
-## 6.1 鑳藉姏锛堟彃浠朵箣闂翠簰鐩歌皟鐢級
+## 6.1 能力（插件之间互相调用）
 
-**宸ュ叿鏄粰妯″瀷鐢ㄧ殑锛岃兘鍔涙槸缁欐彃浠剁敤鐨勩€?* 涓よ€呬笉鑳芥贩銆?
+**工具是给模型用的，能力是给插件用的。** 两者不能混。
 
 ```toml
-# 璇煶鎻掍欢锛氬０鏄庤嚜宸辨彁渚涗粈涔?
+# 语音插件：声明自己提供什么
 provides = ["tts.speak@1"]
 
-# AI 鎻掍欢锛氬０鏄庤嚜宸变緷璧栦粈涔?
+# AI 插件：声明自己依赖什么
 uses = ["tts.speak@^1"]
 ```
 
-璋冪敤锛?
+调用：
 
 ```js
-const r = await host.capability('tts.speak', { text: '浣犲ソ' })
+const r = await host.capability('tts.speak', { text: '你好' })
 ```
 
-瑙勫垯锛?
+规则：
 
-- `call_capability` **鍙帴鍙?`provides` 閲屽０鏄庤繃鐨勫悕瀛?*锛岃皟宸ュ叿鍚嶄細琚嫆銆?
-- 渚濊禆缂哄け鏃舵彃浠朵粛鍚姩锛屼絾鐘舵€佹爣 `degraded`锛學ebUI 鏄剧ず"缂哄皯鑳藉姏: xxx"銆?
-- 鐗堟湰鍙?`@1` / `@^1` 鐩墠鍙敤浜庡睍绀哄拰鍖归厤鍚嶅瓧锛?*涓嶅仛璇箟鍖栫増鏈牎楠?*锛堜互鍚庡啀鍔狅級銆?
+- `call_capability` **只接受 `provides` 里声明过的名字**，调工具名会被拒。
+- 依赖缺失时插件仍启动，但状态标 `degraded`，WebUI 显示"缺少能力: xxx"。
+- 版本号 `@1` / `@^1` 目前只用于展示和匹配名字，**不做语义化版本校验**（以后再加）。
 
-### 鑳藉姏鍙傛暟澹版槑
+### 能力参数声明
 
-鍙啓 `provides` 鐨勮瘽锛屾鏋朵笉鐭ラ亾鍙傛暟闀夸粈涔堟牱锛屼袱杈瑰涓嶄笂鍙兘鍦ㄨ繍琛屾椂鐐搞€?
-鐢?`[[capability]]` 澹版槑 schema锛屽涓讳細鍦ㄨ皟鐢ㄥ墠鏍￠獙锛?
+只写 `provides` 的话，框架不知道参数长什么样，两边对不上只能在运行时炸。
+用 `[[capability]]` 声明 schema，宿主会在调用前校验：
 
 ```toml
 provides = ["weather_query@1"]
@@ -1189,114 +1189,114 @@ required = ["city"]
 type = "string"
 ```
 
-鏍￠獙缁撴灉锛?
+校验结果：
 
 ```
-{"city":"鍖椾含"}  鈫?姝ｅ父
-{"city":123}    鈫?鍙傛暟 "city" 搴斾负 string锛屽疄闄呬紶浜?float64
-{}              鈫?缂哄皯蹇呭～鍙傛暟 "city"
-{"foo":"x"}     鈫?缂哄皯蹇呭～鍙傛暟 "city"
+{"city":"北京"}  → 正常
+{"city":123}    → 参数 "city" 应为 string，实际传了 float64
+{}              → 缺少必填参数 "city"
+{"foo":"x"}     → 缺少必填参数 "city"
 ```
 
-鏀寔鐨?schema 瀛愰泦锛歚type`锛坥bject/string/number/boolean/array锛夈€乣properties`銆乣required`銆?
-**娌″０鏄?`[[capability]]` 鐨勮兘鍔涗笉鍋氭牎楠?*锛屼繚鎸佸吋瀹广€?
+支持的 schema 子集：`type`（object/string/number/boolean/array）、`properties`、`required`。
+**没声明 `[[capability]]` 的能力不做校验**，保持兼容。
 
-### 鑳藉姏濂戠害
+### 能力契约
 
-鍚屼竴涓兘鍔涘厑璁稿涓疄鐜帮紙`db.sqlite` 鍙互鏄湰鍦?SQLite锛屼篃鍙互鏄繙绋?PG 缃戝叧锛夛紝
-浣?*璇箟蹇呴』涓€鑷?*锛屽惁鍒欎笟鍔℃彃浠舵崲涓疄鐜板氨鍧忋€?
+同一个能力允许多个实现（`db.sqlite` 可以是本地 SQLite，也可以是远程 PG 网关），
+但**语义必须一致**，否则业务插件换个实现就坏。
 
-鎵€浠ユ瘡涓兘鍔涜鏈変竴浠姐€屽绾︺€嶏紝鍐欐竻妤氫笁浠朵簨锛?
+所以每个能力要有一份「契约」，写清楚三件事：
 
-**1. 鍙傛暟** 鈥斺€?鐢?`[[capability]]` 鐨?schema 澹版槑锛屽涓讳細鏍￠獙
+**1. 参数** —— 用 `[[capability]]` 的 schema 声明，宿主会校验
 
-**2. 杩斿洖鏍煎紡** 鈥斺€?缁熶竴鐢細
+**2. 返回格式** —— 统一用：
 
 ```json
 { "ok": true,  "data": { ... } }
-{ "ok": false, "error": "浜虹被鑳界湅鎳傜殑鍘熷洜", "retryable": false }
+{ "ok": false, "error": "人类能看懂的原因", "retryable": false }
 ```
 
-`ok` 蹇呭～锛沗retryable` 琛ㄧず"閲嶈瘯鍙兘鎴愬姛"锛堣秴鏃躲€佺綉缁滐級锛屼笟鍔℃彃浠跺彲浠ユ嵁姝ゅ喅瀹氳涓嶈閲嶈瘯銆?
+`ok` 必填；`retryable` 表示"重试可能成功"（超时、网络），业务插件可以据此决定要不要重试。
 
-**鍙傛暟 schema 瑕佸啓鍏?*锛氭鏋跺湪鎶婅皟鐢ㄨ浆缁欐彃浠朵箣鍓嶄細**鎸?schema 鏍￠獙鍙傛暟**锛?
-schema 閲屾病澹版槑鐨勫瓧娈典細琚洿鎺ユ嫆鎺夛細
+**参数 schema 要写全**：框架在把调用转给插件之前会**按 schema 校验参数**，
+schema 里没声明的字段会被直接拒掉：
 
 ```
-閿欒: 鑳藉姏 ai.persona 鍙傛暟涓嶅悎娉曪細鏈煡鍙傛暟 "scope"锛堝厑璁? [action content name]锛?
+错误: 能力 ai.persona 参数不合法：未知参数 "scope"（允许: [action content name]）
 ```
 
-鎵€浠ヨ兘鍔涙敮鎸佸摢浜涘弬鏁帮紝`[capability.parameters.properties]` 灏辫鍒楀叏
-锛堝寘鎷彧鍦ㄦ煇涓?action 涓嬫墠鐢ㄧ殑 `scope` 杩欑被瀛楁锛夈€傛牎楠屾湰韬槸濂戒簨鈥斺€?
-鎷奸敊瀛楁鍚嶅綋鍦哄氨鎶ワ紝鑰屼笉鏄繘浜嗘彃浠舵墠鍙戠幇娌＄敓鏁堛€?
+所以能力支持哪些参数，`[capability.parameters.properties]` 就要列全
+（包括只在某个 action 下才用的 `scope` 这类字段）。校验本身是好事——
+拼错字段名当场就报，而不是进了插件才发现没生效。
 
-**3. 姣忕鎿嶄綔鐨勮涔?* 鈥斺€?浠?`db.sqlite` 涓轰緥锛?
+**3. 每种操作的语义** —— 以 `db.sqlite` 为例：
 
-| op | data 閲屾湁浠€涔?| 璇存槑 |
+| op | data 里有什么 | 说明 |
 |---|---|---|
-| `exec` | `{affected, last_id}` | 鍐欐搷浣滐紝杩斿洖褰卞搷琛屾暟 |
-| `all` | `{rows, count}` | 鏌ュ琛?|
-| `get` | `{row}` 鎴?`{row: null}` | 鏌ヤ竴琛岋紝**娌℃湁瑕佽繑鍥?null 鑰屼笉鏄姤閿?* |
+| `exec` | `{affected, last_id}` | 写操作，返回影响行数 |
+| `all` | `{rows, count}` | 查多行 |
+| `get` | `{row}` 或 `{row: null}` | 查一行，**没有要返回 null 而不是报错** |
 
-鏂扮殑瀹炵幇锛堟瘮濡?`postgres.anzu`锛夊繀椤荤収鐫€杩欏紶琛ㄦ潵锛屽惁鍒欎笟鍔℃彃浠朵笉鑳芥棤缂濆垏鎹€?
+新的实现（比如 `postgres.anzu`）必须照着这张表来，否则业务插件不能无缝切换。
 
-**濂戠害鍐欏湪鍝?*锛氭彃浠惰嚜宸辩殑 `README.md` 鎴栬缃〉鐨勮鏄庨噷銆傛鏋朵笉绠″唴瀹癸紝鍙繚璇佽皟鐢ㄩ摼銆?
+**契约写在哪**：插件自己的 `README.md` 或设置页的说明里。框架不管内容，只保证调用链。
 
-### 鑳藉姏瑕嗙洊锛堥噸瑕侊級
+### 能力覆盖（重要）
 
-**鍚屼竴涓兘鍔涘彲浠ユ湁澶氫釜鎻愪緵鑰咃紝priority 楂樼殑鎺ョ锛屽嵏杞藉悗鑷姩鍥為€€銆?*
+**同一个能力可以有多个提供者，priority 高的接管，卸载后自动回退。**
 
-鍏稿瀷鍦烘櫙锛欰I 鑱婂ぉ鎻掍欢鑷甫涓€涓緢鍩虹鐨勮〃鎯呭姛鑳斤紝鍚庢潵瑁呬簡涓姛鑳戒赴瀵岀殑琛ㄦ儏鍖呮彃浠躲€?
+典型场景：AI 聊天插件自带一个很基础的表情功能，后来装了个功能丰富的表情包插件。
 
 ```toml
-# AI 鑱婂ぉ鎻掍欢锛氭彁渚涘熀纭€瀹炵幇
+# AI 聊天插件：提供基础实现
 provides = ["emoticon.send@1"]
 priority = 0
 ```
 
 ```toml
-# 琛ㄦ儏鍖呮彃浠讹細鎻愪緵楂樼骇瀹炵幇锛屾帴绠?
+# 表情包插件：提供高级实现，接管
 provides = ["emoticon.send@1"]
 priority = 100
 ```
 
-AI 鎻掍欢閲岀殑璋冪敤**涓嶇敤鏀?*锛?
+AI 插件里的调用**不用改**：
 
 ```js
-const r = await host.capability('emoticon.send', { mood: '寮€蹇? })
+const r = await host.capability('emoticon.send', { mood: '开心' })
 ```
 
-- 涓や釜鎻掍欢閮藉湪 鈫?璧拌〃鎯呭寘鎻掍欢锛坧riority 100锛?
-- 琛ㄦ儏鍖呮彃浠惰绂佺敤/鍗歌浇 鈫?鑷姩鍥為€€鍒?AI 鐨勫熀纭€瀹炵幇
+- 两个插件都在 → 走表情包插件（priority 100）
+- 表情包插件被禁用/卸载 → 自动回退到 AI 的基础实现
 
-瀹夸富浼氳褰曪細
+宿主会记录：
 
 ```
-鑳藉姏宸叉敞鍐?capability=emoticon.send plugin=sticker priority=100
+能力已注册 capability=emoticon.send plugin=sticker priority=100
 ```
 
-WebUI 鐨?`GET /api/capabilities` 鑳界湅鍒版瘡涓兘鍔涚殑鎻愪緵鑰呭垪琛ㄥ拰椤哄簭銆?
+WebUI 的 `GET /api/capabilities` 能看到每个能力的提供者列表和顺序。
 
-### 鑳藉姏 vs 宸ュ叿鎬庝箞閫?
+### 能力 vs 工具怎么选
 
-| | 宸ュ叿 | 鑳藉姏 |
+| | 工具 | 能力 |
 |---|---|---|
-| 璋佽皟鐢?| 妯″瀷 / WebUI | 鍏朵粬鎻掍欢 |
-| 澹版槑 | `[[tools]]` | `provides` |
-| 鍙傛暟 | JSON Schema | 鎻掍欢闂寸害瀹?|
-| 绀轰緥 | `weather_query` | `tts.speak`銆乣ai.persona` |
+| 谁调用 | 模型 / WebUI | 其他插件 |
+| 声明 | `[[tools]]` | `provides` |
+| 参数 | JSON Schema | 插件间约定 |
+| 示例 | `weather_query` | `tts.speak`、`ai.persona` |
 
-**妯″瀷鑳界湅鍒版墍鏈?`[[tools]]`锛屼絾鐪嬩笉鍒?`provides`銆?* 鎵€浠?鏀逛汉璁?杩欑涓嶈璁╂ā鍨嬭嚜宸辫皟鐨勪笢瑗匡紝搴旇鍋氭垚鑳藉姏銆?
+**模型能看到所有 `[[tools]]`，但看不到 `provides`。** 所以"改人设"这种不该让模型自己调的东西，应该做成能力。
 
 ---
 
-## 6.1a 瑙傚療娑堟伅锛歚observe = true`
+## 6.1a 观察消息：`observe = true`
 
-**闂**锛欰I 鑱婂ぉ鏄?`last = true` 鐨勫厹搴曟彃浠躲€傚墠闈㈣ `keyword-reply` 璁ら鐨勬秷鎭?
-瀹冩牴鏈敹涓嶅埌鈥斺€?缇ら噷璇磋繃鐨勮瘽"灏辫繘涓嶄簡璁板繂銆?
+**问题**：AI 聊天是 `last = true` 的兜底插件。前面被 `keyword-reply` 认领的消息
+它根本收不到——"群里说过的话"就进不了记忆。
 
-**瑙ｆ硶**锛氬０鏄?`observe = true`锛屾鏋朵細鍦ㄥ垎鍙戠粨鏉熷悗**鎶婃瘡鏉℃秷鎭妱涓€浠?*缁欎綘锛?
-涓嶇鏄皝澶勭悊鐨勩€佸鐞嗘病澶勭悊锛?
+**解法**：声明 `observe = true`，框架会在分发结束后**把每条消息抄一份**给你，
+不管是谁处理的、处理没处理：
 
 ```toml
 observe = true
@@ -1304,64 +1304,64 @@ observe = true
 
 ```js
 async observe_message({ session }) {
-  // 鍙涓嶅彂锛涜繑鍥炲€艰蹇界暐锛屼笉浼氬奖鍝嶅洖澶?
+  // 只记不发；返回值被忽略，不会影响回复
   await host.storage.set('last', session.text)
   return {}
 }
 ```
 
-**瑙勫垯**锛?
-- 鍙鍦烘櫙鐢紙璁板繂銆佺粺璁°€佸璁★級锛?*鍒湪閲岄潰鍙戞秷鎭?*鈥斺€斿畠涓嶆槸鍥炲閫氶亾
-- 寮傛璋冪敤锛?*澶辫触涓嶅奖鍝嶇敤鎴锋敹鍒扮殑鍥炲**
-- 甯﹀懡浠ゅ墠缂€鐨勬秷鎭篃浼氭妱杩囨潵锛岃嚜宸卞垽鏂涓嶈锛坄session.has_prefix`锛?
+**规则**：
+- 只读场景用（记忆、统计、审计），**别在里面发消息**——它不是回复通道
+- 异步调用，**失败不影响用户收到的回复**
+- 带命令前缀的消息也会抄过来，自己判断要不要（`session.has_prefix`）
 
-## 6.1b 瀹氭椂浠诲姟锛氭彃浠惰嚜宸辩鐞?
+## 6.1b 定时任务：插件自己管理
 
-杩涚▼甯搁┗锛屽畾鏃剁敱鎻掍欢鑷繁璧凤細
+进程常驻，定时由插件自己起：
 
 ```js
 serve({
   async initialize() {
-    setInterval(() => runCheck(), 30 * 60 * 1000) // 姣?30 鍒嗛挓
+    setInterval(() => runCheck(), 30 * 60 * 1000) // 每 30 分钟
     return { api_version: '1.0' }
   },
 })
 ```
 
-- 璁℃椂浠庢彃浠跺惎鍔ㄦ椂鍒荤畻锛岄噸鍚細閲嶆柊璁℃椂
-- 闇€瑕?姣忓ぉ鍑犵偣"杩欑澧欓挓鏃堕棿锛岀敤 `setTimeout` 绠楀埌涓嬩竴涓洰鏍囨椂闂村啀閫掑綊
+- 计时从插件启动时刻算，重启会重新计时
+- 需要"每天几点"这种墙钟时间，用 `setTimeout` 算到下一个目标时间再递归
 
-## 6.1c 闈炴秷鎭簨浠惰澹版槑璁㈤槄锛歚events`
+## 6.1c 非消息事件要声明订阅：`events`
 
-`handle_event` 涓嶅啀骞挎挱缁欐墍鏈夋彃浠垛€斺€?*鍙湁澹版槑浜嗚闃呯殑鎵嶆敹**锛?
+`handle_event` 不再广播给所有插件——**只有声明了订阅的才收**：
 
 ```toml
-events = ["notice"]                    # 鎵€鏈夐€氱煡
-events = ["notice:group_upload", "request:friend"]   # 缁嗗垎绫诲瀷
-events = ["*"]                         # 鍏ㄩ儴
+events = ["notice"]                    # 所有通知
+events = ["notice:group_upload", "request:friend"]   # 细分类型
+events = ["*"]                         # 全部
 ```
 
-- 娌″０鏄?= 鏀朵笉鍒颁簨浠讹紙涔熶笉浼氬洜涓轰簨浠惰鍞ら啋锛?
-- 閬垮厤"涓€鏉￠€氱煡鍙啋鎵€鏈夋棤鍏虫彃浠?
-- 鐜版湁瀹炵幇锛歚group-manager` 璁㈤槄 `notice`锛宍selftest` 璁㈤槄 `*`
+- 没声明 = 收不到事件（也不会因为事件被唤醒）
+- 避免"一条通知叫醒所有无关插件"
+- 现有实现：`group-manager` 订阅 `notice`，`selftest` 订阅 `*`
 
-### 璁剧疆椤硅鏄庯細`hint`
+### 设置项说明：`hint`
 
-姣忎釜 `[[settings]]` 閮藉彲浠ュ啓涓€琛?`hint`锛屾樉绀哄湪杈撳叆妗嗕笅闈細
+每个 `[[settings]]` 都可以写一行 `hint`，显示在输入框下面：
 
 ```toml
 [[settings]]
 key = "groupIds"
-label = "鎺ㄩ€佺兢鍙?
+label = "推送群号"
 type = "string"
-hint = "澶氫釜缇ゅ彿鐢?| 鍒嗛殧锛屼緥濡?123456 | 789012"
+hint = "多个群号用 | 分隔，例如 123456 | 789012"
 ```
 
-**鏍煎紡銆佸彇鍊艰寖鍥淬€佺暀绌哄惈涔夐兘鍐欏湪杩?*鈥斺€斾笉鐒剁敤鎴峰彧鑳界寽銆?
+**格式、取值范围、留空含义都写在这**——不然用户只能猜。
 
-### 璁剧疆鐑洿鏂帮細蹇呴』瀹炵幇 `set_settings`
+### 设置热更新：必须实现 `set_settings`
 
-淇濆瓨璁剧疆鍚庢鏋朵細璋?`set_settings({values})`锛?*涓嶅疄鐜拌繖涓洖璋冿紝鎻掍欢杩愯鏃惰鍒扮殑杩樻槸鍚姩鏃剁殑鏃ц缃?*锛堟敼缇ゅ彿銆佹敼鏃堕棿閮藉緱閲嶅惎鎵嶇敓鏁堬級銆?
+保存设置后框架会调 `set_settings({values})`；**不实现这个回调，插件运行时读到的还是启动时的旧设置**（改群号、改时间都得重启才生效）。
 
 ```js
 async set_settings({ values }) {
@@ -1370,122 +1370,122 @@ async set_settings({ values }) {
 }
 ```
 
-JS SDK 鐨勫彂娑堟伅鏂规硶鏄?**`host.sendMessage(chat, segments)`**锛堥┘宄帮級锛屼笉鏄?`send_message`銆?
+JS SDK 的发消息方法是 **`host.sendMessage(chat, segments)`**（驼峰），不是 `send_message`。
 
-### 浜や簰绛夊緟鐨勫彇娑?
+### 交互等待的取消
 
-`host.ask` 鐨勭瓑寰呭湪浠ヤ笅鎯呭喌**绔嬪埢缁撴潫**锛堟彃浠朵晶浼氭嬁鍒扮┖瀛楃涓诧級锛?
+`host.ask` 的等待在以下情况**立刻结束**（插件侧会拿到空字符串）：
 
-- 鐢ㄦ埛鍙戜簡 鍙栨秷 / cancel / 閫€鍑?/ 绠椾簡 / 涓嶅紕浜?
-- 鍚屼竴鐢ㄦ埛鍙堝彂璧蜂簡涓€娆℃柊鐨勭瓑寰咃紙鏃х瓑寰呰椤舵帀锛?
-- 鎻掍欢琚鐢?鍗歌浇锛屾垨瓒呮椂
+- 用户发了 取消 / cancel / 退出 / 算了 / 不弄了
+- 同一用户又发起了一次新的等待（旧等待被顶掉）
+- 插件被禁用/卸载，或超时
 
-涓嶇敤绛?60 绉掕秴鏃舵墠鏀跺洖锛宍cancel()` 涔熶細涓诲姩閫氱煡銆?
+不用等 60 秒超时才收回，`cancel()` 也会主动通知。
 
-### 瀹氭椂锛氭彃浠惰嚜宸辩鐞?
+### 定时：插件自己管理
 
-瀹氭椂蹇呴』鍦ㄦ彃浠惰繘绋嬮噷鑷繁璧凤細
+定时必须在插件进程里自己起：
 
 ```js
 serve({
   async initialize() {
-    setInterval(() => runCheck(), 30 * 60 * 1000) // 姣?30 鍒嗛挓
+    setInterval(() => runCheck(), 30 * 60 * 1000) // 每 30 分钟
     return { api_version: '1.0' }
   },
 })
 ```
 
-娉ㄦ剰浜嬮」锛?
+注意事项：
 
-- 杩涚▼甯搁┗锛岃鏃跺櫒浠?*鎻掍欢鍚姩鏃跺埢**寮€濮嬬畻锛涢噸鍚細閲嶆柊璁℃椂
-- 闇€瑕?姣忓ぉ鍑犵偣"杩欑被澧欓挓鏃堕棿锛岀敤 `setTimeout` 绠楀埌涓嬩竴涓洰鏍囨椂闂村啀閫掑綊
+- 进程常驻，计时器从**插件启动时刻**开始算；重启会重新计时
+- 需要"每天几点"这类墙钟时间，用 `setTimeout` 算到下一个目标时间再递归
 
-## AI 鎻掍欢璁剧疆褰掑睘绾﹀畾
+## AI 插件设置归属约定
 
-AI 鐩稿叧鍔熻兘鍒嗘暎鍦ㄥ涓彃浠讹紝閰嶇疆蹇呴』**璺熺潃鎻愪緵鑳藉姏鐨勬彃浠惰蛋**锛岃皟鐢ㄦ柟涓嶅鍒跺紑鍏筹細
+AI 相关功能分散在多个插件，配置必须**跟着提供能力的插件走**，调用方不复制开关：
 
-| 鍔熻兘 | 褰掑睘鎻掍欢 | 閰嶇疆 |
+| 功能 | 归属插件 | 配置 |
 |---|---|---|
-| 璇煶鍥炲 | ai-voice | `chat_enabled`銆乣chat_pct` |
-| 闄勫甫琛ㄦ儏鍖?| ai-sticker | `chat_enabled`銆乣chat_pct` |
-| 濂芥劅搴﹁姘?| ai-affinity | `enabled` |
-| 浜鸿 | ai-persona | 鍚勪汉璁惧瓧娈?|
-| 涓诲姩鍙戣█ | ai-proactive | `enabled`銆佺兢鐧藉悕鍗曠瓑 |
-| LLM | ai-llm | `base_url`銆乣api_key`銆乣model`銆乣vision` |
+| 语音回复 | ai-voice | `chat_enabled`、`chat_pct` |
+| 附带表情包 | ai-sticker | `chat_enabled`、`chat_pct` |
+| 好感度语气 | ai-affinity | `enabled` |
+| 人设 | ai-persona | 各人设字段 |
+| 主动发言 | ai-proactive | `enabled`、群白名单等 |
+| LLM | ai-llm | `base_url`、`api_key`、`model`、`vision` |
 
-瑙勫垯锛?
+规则：
 
-1. 鑳藉姏鎻愪緵鏂规嫢鏈夊紑鍏炽€佹鐜囥€佽祫婧愶紱璋冪敤鏂瑰彧璋冭兘鍔?
-2. 鎻掍欢娌¤/绂佺敤鏃讹紝璋冪敤鏂归潤榛樿烦杩囷紝涓嶇暀"鍍靛案璁剧疆"
-3. 璺ㄦ彃浠跺紑鍏崇粺涓€鐢?`chat_*` 鍛藉悕锛坄chat_enabled` / `chat_pct`锛?
-4. `ai-chat` 椤甸潰鍙繚鐣欒嚜宸辩殑璁板繂銆佸垎鏉°€佹按缇ょ瓑璁剧疆锛屽苟鎻愪緵銆岀浉鍏虫彃浠惰缃€嶅叆鍙?
+1. 能力提供方拥有开关、概率、资源；调用方只调能力
+2. 插件没装/禁用时，调用方静默跳过，不留"僵尸设置"
+3. 跨插件开关统一用 `chat_*` 命名（`chat_enabled` / `chat_pct`）
+4. `ai-chat` 页面只保留自己的记忆、分条、水群等设置，并提供「相关插件设置」入口
 
-## 6.1d 瀹樻柟渚濊禆锛氳兘璋冨氨鍒嚜宸辨墦鍖?
+## 6.1d 官方依赖：能调就别自己打包
 
-涓嬮潰杩欎簺鑳藉姏鐢辨鏋舵垨瀹樻柟鎻掍欢鎻愪緵锛?*璋冪敤鍓嶅０鏄庝緷璧栵紝涓嶈鑷繁鎵撳寘瀵瑰簲鐨?SDK / 鍘熺敓妯″潡**銆?
-鎺у埗鍙般€屼緷璧栥€嶉〉锛坄/deps`锛変細瀹炴椂鍒楀嚭褰撳墠鍙敤鐨勫畼鏂逛緷璧栥€?
+下面这些能力由框架或官方插件提供，**调用前声明依赖，不要自己打包对应的 SDK / 原生模块**。
+控制台「依赖」页（`/deps`）会实时列出当前可用的官方依赖。
 
-| 渚濊禆 | 鎻愪緵鐨勮兘鍔?| 鐢ㄦ潵鍋氫粈涔?| 鍒嚜宸辨墦鍖?|
+| 依赖 | 提供的能力 | 用来做什么 | 别自己打包 |
 |---|---|---|---|
-| `ai-llm` LLM 鏈嶅姟 | `llm.chat` / `llm.info` | 瀵硅瘽銆佽瘑鍥俱€佸伐鍏疯皟鐢?| OpenAI/DeepSeek SDK銆丄PI Key |
-| `ai-life` 濂圭殑鐢熸椿 | `life.now` / `life.set` / `life.plan` | 褰撳墠鐘舵€併€佹棩绋?| 鑷繁缁存姢浣滄伅琛?|
-| `db.sqlite` 鍐呯疆 | `db.sqlite` | SQLite 鎸佷箙鍖?| `better-sqlite3` 绛夊師鐢熸ā鍧?|
+| `ai-llm` LLM 服务 | `llm.chat` / `llm.info` | 对话、识图、工具调用 | OpenAI/DeepSeek SDK、API Key |
+| `ai-life` 她的生活 | `life.now` / `life.set` / `life.plan` | 当前状态、日程 | 自己维护作息表 |
+| `db.sqlite` 内置 | `db.sqlite` | SQLite 持久化 | `better-sqlite3` 等原生模块 |
 
-澹版槑鏂瑰紡锛?
+声明方式：
 
 ```toml
 [[requires]]
 kind = "plugin"
-name = "LLM 鏈嶅姟"
+name = "LLM 服务"
 value = "ai-llm"
 ```
 
-璋冪敤鏃舵案杩滄鏌ヨ繑鍥炲€硷紝渚濊禆娌¤/绂佺敤灏遍檷绾э細
+调用时永远检查返回值，依赖没装/禁用就降级：
 
 ```js
-const r = await host.capability('llm.chat', { messages: [{ role: 'user', content: '浣犲ソ' }] })
+const r = await host.capability('llm.chat', { messages: [{ role: 'user', content: '你好' }] })
 if (!r?.ok) {
-  await host.reply(chatOf(session), 'LLM 鏈嶅姟涓嶅彲鐢紝鍏堝彂鏂囧瓧鍚?)
+  await host.reply(chatOf(session), 'LLM 服务不可用，先发文字吧')
   return { handled: true }
 }
 ```
 
-鍔熻兘鎻掍欢锛坅i-chat / ai-voice / ai-persona / ai-affinity / ai-sticker锛変箣闂寸殑渚濊禆**涓嶆槸瀹樻柟渚濊禆**锛?
-姣斿 `ai-voice` 闇€瑕?`ai-chat`锛岀己澶辨椂鐢便€屼緷璧栥€嶉〉鐨勩€屽姛鑳芥彃浠朵緷璧栥€嶆彁绀猴紝涓嶄細娣疯繘涓婇潰鐨勫簳灞備緷璧栬〃銆?
+功能插件（ai-chat / ai-voice / ai-persona / ai-affinity / ai-sticker）之间的依赖**不是官方依赖**：
+比如 `ai-voice` 需要 `ai-chat`，缺失时由「依赖」页的「功能插件依赖」提示，不会混进上面的底层依赖表。
 
-瑙勫垯锛?
+规则：
 
-1. **鑳藉姏鎻愪緵鏂圭鑷繁鐨勯厤缃?*锛圞ey銆佺敾甯冦€佽闊炽€佽〃鎯呭簱锛夛紝璋冪敤鏂逛笉澶嶅埗
-2. 渚濊禆涓嶆槸纭畨瑁咃細娌¤灏遍檷绾э紝涓嶈鎶ラ敊鍒峰睆
-3. 瀹樻柟渚濊禆鐢辨鏋?瀹樻柟鎻掍欢缁存姢锛屽崌绾ф椂璋冪敤鏂逛笉鐢ㄦ敼
-4. 鏂板瀹樻柟渚濊禆瑕佸悓鏃舵洿鏂?`/deps` 椤靛拰鏈妭琛ㄦ牸
+1. **能力提供方管自己的配置**（Key、画布、语音、表情库），调用方不复制
+2. 依赖不是硬安装：没装就降级，不要报错刷屏
+3. 官方依赖由框架/官方插件维护，升级时调用方不用改
+4. 新增官方依赖要同时更新 `/deps` 页和本节表格
 
-## 6.1e 渚濊禆锛氬厛鐪嬭繍琛屾椂锛屽埆閲嶅鎵撳寘
+## 6.1e 依赖：先看运行时，别重复打包
 
-渚濊禆鍒嗕笁灞傦紝鏌ユ壘椤哄簭**浠庢彃浠跺埌妗嗘灦**锛?
-
-```
-<鎻掍欢>/deps/python               鎻掍欢涓撳睘锛堟渶楂樹紭鍏堬級
-data/deps/python                 绠＄悊鍛樿鐨勫叡浜緷璧?
-杩愯鏃惰嚜甯︼紙Node node_modules / Python Lib/site-packages锛?
-```
-
-Node 瀵瑰簲锛?
+依赖分三层，查找顺序**从插件到框架**：
 
 ```
-<鎻掍欢>/deps/node_modules
+<插件>/deps/python               插件专属（最高优先）
+data/deps/python                 管理员装的共享依赖
+运行时自带（Node node_modules / Python Lib/site-packages）
+```
+
+Node 对应：
+
+```
+<插件>/deps/node_modules
 data/deps/node/node_modules
-杩愯鏃?node_modules
+运行时 node_modules
 ```
 
-### 杩愯鏃惰嚜甯︿緷璧栵紙鍏ㄩ噺娓呭崟锛?
+### 运行时自带依赖（全量清单）
 
-> 鍙垪**鐩存帴渚濊禆**锛涘畠浠嚜宸辩殑浼犻€掍緷璧栫敱 wheel/npm 鍖呭甫杩涙潵锛屼笉灞曞紑銆?
-> 鐗堟湰浠ヨ繍琛屾椂鍖?manifest 涓哄噯锛涘崌绾ц繍琛屾椂浼氬悓姝ユ洿鏂拌繖寮犺〃銆?
+> 只列**直接依赖**；它们自己的传递依赖由 wheel/npm 包带进来，不展开。
+> 版本以运行时包 manifest 为准；升级运行时会同步更新这张表。
 
 **Node.js 24.20.0**
 
-| 鍖?| Windows | Linux |
+| 包 | Windows | Linux |
 |---|---|---|
 | `@napi-rs/canvas` | 1.0.13 | 1.0.13 |
 | `axios` | 1.20.0 | 1.20.0 |
@@ -1497,11 +1497,11 @@ data/deps/node/node_modules
 | `qrcode` | 1.5.4 | 1.5.4 |
 | `jimp` | 1.6.1 | 1.6.1 |
 
-杩愯鏃惰繕甯?`npm`锛堢粰渚濊禆瀹夎鐢級鍜岄湠楣滄枃妤峰瓧浣擄紝涓嶇畻鎻掍欢鍙?import 鐨勫寘銆?
+运行时还带 `npm`（给依赖安装用）和霞鹜文楷字体，不算插件可 import 的包。
 
-**Python 3.12锛圵indows 3.12.10 / Linux 3.12.15锛?*
+**Python 3.12（Windows 3.12.10 / Linux 3.12.15）**
 
-| 鍖?| Windows | Linux |
+| 包 | Windows | Linux |
 |---|---|---|
 | Pillow | 13.0.0 | 12.2.0 |
 | numpy | 2.5.4 | 2.2.6 |
@@ -1523,67 +1523,67 @@ data/deps/node/node_modules
 | lxml | 6.1.3 | 6.1.3 |
 | cryptography | 50.0.2 | 50.0.2 |
 
-**琛ㄩ噷鏈夌殑锛屾彃浠堕噷涓嶈鍐嶅甫涓€浠姐€?*
+**表里有的，插件里不要再带一份。**
 
-### 鎬庝箞璋冪敤鑷甫渚濊禆
+### 怎么调用自带依赖
 
-杩愯鏃朵緷璧?*涓嶉渶瑕佸啓 `[[requires]]`**锛岀洿鎺?import / require锛?
+运行时依赖**不需要写 `[[requires]]`**，直接 import / require：
 
 ```js
-// Node 鎻掍欢
+// Node 插件
 import axios from 'axios'
 import { createCanvas } from '@napi-rs/canvas'
 ```
 
 ```python
-# Python 鎻掍欢
+# Python 插件
 from PIL import Image
 import numpy as np
 ```
 
-鐢诲浘浼樺厛鐢?SDK 灏佽锛堝瓧浣撹嚜鍔ㄦ敞鍐岋級锛?
+画图优先用 SDK 封装（字体自动注册）：
 
 ```js
 import { renderOps, probe } from '../_sdk/canvas-kit.mjs'
 ```
 
-骞冲彴宸紓锛圵indows/Linux 鐨勫師鐢熶簩杩涘埗锛夌敱杩愯鏃惰濂斤紝鎻掍欢浠ｇ爜涓嶇敤鍒ゆ柇骞冲彴銆?
+平台差异（Windows/Linux 的原生二进制）由运行时装好，插件代码不用判断平台。
 
-### 缂虹殑渚濊禆鎬庝箞澶勭悊
+### 缺的依赖怎么处理
 
-| 鎯呭喌 | 鍋氭硶 |
+| 情况 | 做法 |
 |---|---|
-| 绾?Python / 绾?JS | 鎵撹繘鎻掍欢 `deps/`锛岃 7.9 |
-| 骞冲彴鍘熺敓锛圥illow銆乶umpy銆乻harp銆乷pencv鈥︼級 | **涓嶈鎵撳寘**锛涜繍琛屾椂娌℃湁灏卞０鏄?`[[requires]]`锛岀鐞嗗憳瑁?|
-| 鎯冲畨瑁呮椂鑷姩瑁?| `[[requires]]` + `download = true`锛岃鍒版彃浠惰嚜宸辩殑 `deps/` |
+| 纯 Python / 纯 JS | 打进插件 `deps/`，见 7.9 |
+| 平台原生（Pillow、numpy、sharp、opencv…） | **不要打包**；运行时没有就声明 `[[requires]]`，管理员装 |
+| 想安装时自动装 | `[[requires]]` + `download = true`，装到插件自己的 `deps/` |
 
-鍏蜂綋鍛戒护銆佹墦鍖呯孩绾胯 **7.9 渚濊禆鎬庝箞鎵撳寘**銆?
+具体命令、打包红线见 **7.9 依赖怎么打包**。
 
-### 鎻掍欢鍖呭彧鍑嗘墦鍖呯函浠ｇ爜
+### 插件包只准打包纯代码
 
-| 绫诲瀷 | 鑳藉惁鎵撹繘鎻掍欢 | 渚嬪瓙 |
+| 类型 | 能否打进插件 | 例子 |
 |---|---|---|
-| 绾?Python `.py` / `py3-none-any` wheel | 鉁?| 鑷繁鍐欑殑灏忓伐鍏枫€佺函 Python 搴?|
-| 绾?JS锛堟棤 `.node`锛?| 鉁?| 鑷繁鍐欑殑妯″潡 |
-| 鍘熺敓鎵╁睍 / 骞冲彴 wheel | 鉂?| Pillow銆乶umpy銆乣@napi-rs/canvas`銆乻harp銆乥etter-sqlite3 |
-| 骞冲彴浜岃繘鍒?| 鉂?| `.exe`銆乣.dll`銆乣.so`銆乣.node`銆乣deps/bin/` |
+| 纯 Python `.py` / `py3-none-any` wheel | ✅ | 自己写的小工具、纯 Python 库 |
+| 纯 JS（无 `.node`） | ✅ | 自己写的模块 |
+| 原生扩展 / 平台 wheel | ❌ | Pillow、numpy、`@napi-rs/canvas`、sharp、better-sqlite3 |
+| 平台二进制 | ❌ | `.exe`、`.dll`、`.so`、`.node`、`deps/bin/` |
 
-`qixinpack pack` 浼氭鏌?`deps/`锛屽彂鐜板氨鎶ラ敊锛?
+`qixinpack pack` 会检查 `deps/`，发现就报错：
 
 ```
-涓嶈鎵撳寘骞冲彴鐩稿叧渚濊禆锛歞eps/python/PIL/_imaging.cp312-win_amd64.pyd
-鏀规垚 [[requires]]锛岀敱杩愯鏃舵垨瀹夎鏃朵笅杞芥彁渚?
+不要打包平台相关依赖：deps/python/PIL/_imaging.cp312-win_amd64.pyd
+改成 [[requires]]，由运行时或安装时下载提供
 ```
 
-鎵€浠ユ彃浠跺寘**涓€浠藉氨鑳借法骞冲彴**锛屽钩鍙板樊寮傜敱杩愯鏃跺寘/渚濊禆瀹夎瑙ｅ喅銆?
+所以插件包**一份就能跨平台**，平台差异由运行时包/依赖安装解决。
 
-### 渚濊禆澹版槑
+### 依赖声明
 
 ```toml
 [[requires]]
 kind = "python"
 name = "Pillow"
-module = "PIL"       # import 鍚嶏紱Pillow 鐨勬ā鍧楀悕鏄?PIL
+module = "PIL"       # import 名；Pillow 的模块名是 PIL
 version = ">=10,<14"
 ```
 
@@ -1594,13 +1594,13 @@ name = "sharp"
 version = "^0.34"
 ```
 
-瑙ｆ瀽椤哄簭锛?
+解析顺序：
 
-1. 鎻掍欢 `deps/` 閲屾湁 鈫?鐢ㄦ彃浠剁殑
-2. 杩愯鏃?鍏变韩閲屾湁婊¤冻鐨勭増鏈?鈫?鐩存帴鐢?
-3. 閮芥病鏈?鈫?鎻掍欢杩涘叆 `failed`锛岀鐞嗗憳鍦ㄣ€屼緷璧栥€嶉〉鎵嬪姩瑁?
+1. 插件 `deps/` 里有 → 用插件的
+2. 运行时/共享里有满足的版本 → 直接用
+3. 都没有 → 插件进入 `failed`，管理员在「依赖」页手动装
 
-`download = true` 琛ㄧず鍏佽妗嗘灦鑷姩瑁咃細
+`download = true` 表示允许框架自动装：
 
 ```toml
 [[requires]]
@@ -1611,28 +1611,28 @@ download = true
 hashes = ["sha256:..."]
 ```
 
-- 鎻掍欢鍚姩鏃跺彂鐜扮己杩欎釜鍖?鈫?鑷姩瑁呭埌**鎻掍欢鑷繁鐨?deps/**
-- 瀹夎澶辫触 鈫?鎻掍欢杩?`failed`锛岄敊璇樉绀哄湪渚濊禆椤?
-- 娌″啓 `download = true` 鈫?**涓嶈嚜鍔ㄤ笅杞?*锛岃繘銆屽畨瑁呭け璐?/ 缂轰緷璧栥€嶏紝绠＄悊鍛樻墜鍔ㄨˉ
-- 渚濊禆瀹夎鍙彂鐢熷湪鍚姩/瀹夎闃舵锛岃繍琛屼腑涓嶅啀鑱旂綉瑁呭寘
+- 插件启动时发现缺这个包 → 自动装到**插件自己的 deps/**
+- 安装失败 → 插件进 `failed`，错误显示在依赖页
+- 没写 `download = true` → **不自动下载**，进「安装失败 / 缺依赖」，管理员手动补
+- 依赖安装只发生在启动/安装阶段，运行中不再联网装包
 
-### 绠＄悊鍛樺厹搴?
+### 管理员兜底
 
-鎻掍欢娌″０鏄庛€佸惎鍔ㄦ姤锛?
+插件没声明、启动报：
 
 ```
 ModuleNotFoundError: No module named 'xxx'
 ```
 
-1. 鎻掍欢鐘舵€佸彉 `failed`锛岄敊璇樉绀哄湪銆屼緷璧栥€嶉〉
-2. 绠＄悊鍛橀€?Python/Node銆佸～鍖呭悕鍜岀増鏈紝瑁呭埌**璇ユ彃浠剁洰褰?*
-3. 閲嶈浇鎻掍欢鍗冲彲锛屼笉鐢ㄩ噸鏂版墦鍖?
+1. 插件状态变 `failed`，错误显示在「依赖」页
+2. 管理员选 Python/Node、填包名和版本，装到**该插件目录**
+3. 重载插件即可，不用重新打包
 
-鍏变韩渚濊禆缂哄け鏃朵篃鍙互鐩存帴瑁呭埌 `data/deps`锛屾墍鏈夋彃浠跺彈鐩娿€?
+共享依赖缺失时也可以直接装到 `data/deps`，所有插件受益。
 
-### 杩愯鏃跺寘
+### 运行时包
 
-杩愯鏃跺寘涔熸槸 `.anzu`锛岀敤 `kind = "runtime"` 鍖哄垎锛?
+运行时包也是 `.anzu`，用 `kind = "runtime"` 区分：
 
 ```toml
 id = "runtime-node-windows-x64"
@@ -1647,14 +1647,14 @@ version = "24.20.0"
 platform = "windows-x64"
 ```
 
-- Node 鍖呮斁 `node.exe`銆乣node_modules/`銆乣fonts/`
-- Python 鍖呮斁 `python.exe`銆乣Lib/site-packages/`銆乣fonts/`
-- 涓婁紶鍒般€屾彃浠躲€嶉〉鎴栥€屼緷璧栥€嶉〉閮戒細鑷姩璇嗗埆锛岃鍒?`data/runtimes/<kind>/<version>/<platform>/`
-- 褰撳墠骞冲彴鑷姩璁句负杩愯鏃讹紱**骞冲彴涓嶅尮閰嶇洿鎺ユ嫆缁濆畨瑁?*
-- 鍚姩鏃朵細鑷姩娓呯悊 `data/runtimes` 閲岄潪褰撳墠骞冲彴鐨勮繍琛屾椂鍜?`.tmp` 娈嬬暀锛屽垪琛ㄥ彧鐣欐湰鏈鸿兘鐢ㄧ殑
-- 涓嬭浇鎸夐挳鍙笅杞芥垜浠彂甯冪殑瀹屾暣杩愯鏃跺寘锛屼笉涓嬭浇 nodejs.org / python.org 瑁歌В閲婂櫒
+- Node 包放 `node.exe`、`node_modules/`、`fonts/`
+- Python 包放 `python.exe`、`Lib/site-packages/`、`fonts/`
+- 上传到「插件」页或「依赖」页都会自动识别，装到 `data/runtimes/<kind>/<version>/<platform>/`
+- 当前平台自动设为运行时；**平台不匹配直接拒绝安装**
+- 启动时会自动清理 `data/runtimes` 里非当前平台的运行时和 `.tmp` 残留，列表只留本机能用的
+- 下载按钮只下载我们发布的完整运行时包，不下载 nodejs.org / python.org 裸解释器
 
-褰撳墠宸叉墦鍖?4 涓細
+当前已打包 4 个：
 
 ```
 runtime-node-windows-x64.anzu     Node 24.20.0     80MB
@@ -1663,24 +1663,24 @@ runtime-python-windows-x64.anzu   Python 3.12.10   73MB
 runtime-python-linux-x64.anzu     Python 3.12.15  155MB
 ```
 
-鍙戝竷鍦板潃锛圙itea Release锛夛細
+发布地址（Gitea Release）：
 
 ```
 http://10.0.0.140:30008/anzu/QixinBot-release/releases/tag/runtimes-v1
 ```
 
-鎺у埗鍙扮殑涓嬭浇鎸夐挳鏆傛湭鎺ワ紱鍙互鎵嬪姩涓嬭浇鍚庯紝鍦ㄣ€屼緷璧栥€嶉〉涓婁紶瀹夎銆傚彧鎻愪緵杩?4 涓畬鏁村寘锛屼笉涓嬭浇瀹樻柟瑁歌В閲婂櫒銆?
+控制台的下载按钮暂未接；可以手动下载后，在「依赖」页上传安装。只提供这 4 个完整包，不下载官方裸解释器。
 
-## 6.1f 娣峰悎渚濊禆锛氬悓鏃剁敤 Node.js 鍜?Python
+## 6.1f 混合依赖：同时用 Node.js 和 Python
 
-鍙互銆?*涓€涓彃浠跺彧鏈変竴涓富杩涚▼**锛屾贩鍚堜緷璧?= 涓昏繘绋?+ 鍙︿竴绉嶈瑷€鐨勫瓙杩涚▼銆?
+可以。**一个插件只有一个主进程**，混合依赖 = 主进程 + 另一种语言的子进程。
 
 ### manifest
 
 ```toml
 exec = ["node", "app/index.js"]
 
-# 涓や釜 [[requires]] 鍙互鍚屾椂瀛樺湪
+# 两个 [[requires]] 可以同时存在
 [[requires]]
 kind = "node"
 name = "sharp"
@@ -1693,16 +1693,16 @@ module = "cv2"
 version = "4.10.*"
 ```
 
-涓よ竟渚濊禆鐩綍涔熷悇鏀惧悇鐨勶細
+两边依赖目录也各放各的：
 
 ```
-<鎻掍欢>/deps/node_modules
-<鎻掍欢>/deps/python
+<插件>/deps/node_modules
+<插件>/deps/python
 ```
 
-妗嗘灦浼氭妸涓や釜鐩綍鍒嗗埆鍔犺繘 `NODE_PATH` 鍜?`PYTHONPATH`锛屼簰涓嶅共鎵般€?
+框架会把两个目录分别加进 `NODE_PATH` 和 `PYTHONPATH`，互不干扰。
 
-### 涓昏繘绋?Node锛岃皟 Python
+### 主进程 Node，调 Python
 
 ```js
 import { spawn } from 'node:child_process'
@@ -1713,7 +1713,7 @@ function runPython(code) {
   return new Promise((resolve, reject) => {
     const p = spawn(python, ['-c', code], {
       env: process.env,
-      stdio: ['ignore', 'pipe', 'pipe'], // 涓嶈鎶婂瓙杩涚▼ stdout 鎺ュ埌鍗忚閫氶亾
+      stdio: ['ignore', 'pipe', 'pipe'], // 不要把子进程 stdout 接到协议通道
     })
     let out = ''
     let err = ''
@@ -1725,7 +1725,7 @@ function runPython(code) {
 }
 ```
 
-### 涓昏繘绋?Python锛岃皟 Node
+### 主进程 Python，调 Node
 
 ```python
 import os
@@ -1740,42 +1740,42 @@ out = subprocess.check_output(
 )
 ```
 
-### 瑙勫垯
+### 规则
 
-1. **涓嶆槸鍚屼竴杩涚▼鍚屾椂璺戜袱绉嶈瑷€**锛氫竴涓?`exec`锛屽彟涓€绉嶈瑷€閫氳繃瀛愯繘绋嬭皟鐢?
-2. 鍘熺敓渚濊禆浠嶇劧**涓嶈鎵撹繘鎻掍欢鍖?*锛涜繍琛屾椂鎻愪緵锛屾垨 `[[requires]]` 璁╃鐞嗗憳瑁?
-3. 鎻掍欢鍖呴噷鐨?`deps/node_modules`銆乣deps/python` 鍙斁绾?JS / 绾?Python
-4. 瀛愯繘绋嬬殑 stdout/stderr 鑷繁鎺ワ紝涓嶈兘姹℃煋鎻掍欢鐨?JSON-RPC stdout
-5. 鍒瘡鏉℃秷鎭兘璧锋柊杩涚▼锛氬父椹?worker锛岀敤 stdin/stdout JSON Lines 閫氫俊
-6. 鎻掍欢鍗歌浇/閲嶈浇鏃惰鏉€鎺夊瓙杩涚▼锛岄伩鍏嶅鍎胯繘绋?
+1. **不是同一进程同时跑两种语言**：一个 `exec`，另一种语言通过子进程调用
+2. 原生依赖仍然**不要打进插件包**；运行时提供，或 `[[requires]]` 让管理员装
+3. 插件包里的 `deps/node_modules`、`deps/python` 只放纯 JS / 纯 Python
+4. 子进程的 stdout/stderr 自己接，不能污染插件的 JSON-RPC stdout
+5. 别每条消息都起新进程：常驻 worker，用 stdin/stdout JSON Lines 通信
+6. 插件卸载/重载时要杀掉子进程，避免孤儿进程
 
-### 鎵撳寘
+### 打包
 
-`qixinpack pack` 浼氬悓鏃跺甫涓婁袱涓緷璧栫洰褰曪紝浣嗗師鐢熸鏌ュ涓よ竟閮界敓鏁堬細
+`qixinpack pack` 会同时带上两个依赖目录，但原生检查对两边都生效：
 
 ```
-deps/node_modules/.../*.node   鈫?鎷掔粷
-deps/python/.../*.pyd           鈫?鎷掔粷
+deps/node_modules/.../*.node   → 拒绝
+deps/python/.../*.pyd           → 拒绝
 ```
 
-鎵€浠ユ贩鍚堜緷璧栨彃浠朵粛鐒跺彲浠?*涓€浠藉寘璺ㄥ钩鍙?*锛屽钩鍙板樊寮傜敱涓よ竟鐨勮繍琛屾椂鍖呰礋璐ｃ€?
+所以混合依赖插件仍然可以**一份包跨平台**，平台差异由两边的运行时包负责。
 
-## 6.1g 鏁版嵁鏀惧摢銆佷粈涔堟椂鍊欎細涓?
+## 6.1g 数据放哪、什么时候会丢
 
-杩欐槸鎻掍欢鏈€瀹规槗韪╃殑鍧戯細**鎶婅鎸佷箙鍖栫殑涓滆タ鏀惧湪妯″潡鍙橀噺閲岋紝閲嶅惎灏辨病浜?*銆?
+这是插件最容易踩的坑：**把要持久化的东西放在模块变量里，重启就没了**。
 
-| 鏁版嵁 | 瀛樺湪鍝?| 閲嶅惎 | 鍗囩骇鎻掍欢 | 绂佺敤/閲嶈浇 | 鍒犻櫎鎻掍欢 |
+| 数据 | 存在哪 | 重启 | 升级插件 | 禁用/重载 | 删除插件 |
 |---|---|---|---|---|---|
-| `[[settings]]` | `data/plugins/<id>/data/settings.json` | 鉁?| 鉁?| 鉁?| 澶囦唤鍒?`removed-plugins` |
-| `host.storage` | 妗嗘灦瀛樺偍锛圫QLite `data/plugins.db` / JSON锛?| 鉁?| 鉁?| 鉁?| 鉁咃紙瀛樺偍閲屼繚鐣欙級 |
-| `[[shared]]` | `data/qixin.db` / `data/shared.json` | 鉁?| 鉁?| 鉁?| 鉂?|
-| 鎻掍欢鑷繁鍐欑殑 `data/` 鏂囦欢 | `data/plugins/<id>/data/` | 鉁?| 鉁?| 鉁?| 澶囦唤鍒?`removed-plugins` |
-| 妯″潡鍙橀噺 / `setInterval` | 杩涚▼鍐呭瓨 | 鉂?| 鉂?| 鉂?| 鉂?|
+| `[[settings]]` | `data/plugins/<id>/data/settings.json` | ✅ | ✅ | ✅ | 备份到 `removed-plugins` |
+| `host.storage` | 框架存储（SQLite `data/plugins.db` / JSON） | ✅ | ✅ | ✅ | ✅（存储里保留） |
+| `[[shared]]` | `data/qixin.db` / `data/shared.json` | ✅ | ✅ | ✅ | ❌ |
+| 插件自己写的 `data/` 文件 | `data/plugins/<id>/data/` | ✅ | ✅ | ✅ | 备份到 `removed-plugins` |
+| 模块变量 / `setInterval` | 进程内存 | ❌ | ❌ | ❌ | ❌ |
 
- > 鍒犻櫎鎻掍欢鏃讹紝`data/plugins/<id>/data/` 浼氱Щ鍔ㄥ埌 `data/removed-plugins/<id>-<鏃堕棿>/data/`锛屼笉浼氱洿鎺ュ垹锛?
-> 閲嶈鎻掍欢涓嶄細鑷姩鎭㈠锛岄渶瑕佹墜鍔ㄦ妸澶囦唤鎷峰洖銆備唬鐮併€佷緷璧栥€乣[[shared]]` 浼氭竻鎺夈€?
+ > 删除插件时，`data/plugins/<id>/data/` 会移动到 `data/removed-plugins/<id>-<时间>/data/`，不会直接删；
+> 重装插件不会自动恢复，需要手动把备份拷回。代码、依赖、`[[shared]]` 会清掉。
 
-### 姝ｇ‘鍒濆鍖?
+### 正确初始化
 
 ```js
 let settings = {}
@@ -1783,8 +1783,8 @@ let state = null
 
 async function initialize({ settings: s }) {
   settings = s || {}
-  state = await host.storage.get('state')      // 鍏堣
-  if (!state) {                                 // 鍙湁涓嶅瓨鍦ㄦ墠鍐欓粯璁?
+  state = await host.storage.get('state')      // 先读
+  if (!state) {                                 // 只有不存在才写默认
     state = { nextAt: 0 }
     await host.storage.set('state', state)
   }
@@ -1792,69 +1792,69 @@ async function initialize({ settings: s }) {
 }
 ```
 
-**涓嶈**鍦?`initialize` 閲屾棤鏉′欢 `set` 榛樿鍊尖€斺€旈偅浼氭妸鐢ㄦ埛涓婃淇濆瓨鐨勭姸鎬佸啿鎺夈€?
+**不要**在 `initialize` 里无条件 `set` 默认值——那会把用户上次保存的状态冲掉。
 
-### 鐢熷懡鍛ㄦ湡
+### 生命周期
 
-- `initialize`锛氳璁剧疆銆佽鐘舵€併€佽捣瀹氭椂鍣?
-- `set_settings`锛氬悎骞舵柊鍊硷紱闇€瑕佹椂閲嶆帓瀹氭椂鍣?
-- `shutdown`锛氭竻 `setInterval`銆佹潃瀛愯繘绋嬨€佽惤鐩?
-- 绂佺敤/閲嶈浇锛氳繘绋嬪仠姝紱`host.storage`銆乣data/`銆乣[[shared]]` 閮戒繚鐣?
-- 鍒犻櫎锛氫唬鐮?渚濊禆/鍏变韩 key 娓呯悊锛沗data/` 绉诲埌 `data/removed-plugins/<id>-<鏃堕棿>/`
+- `initialize`：读设置、读状态、起定时器
+- `set_settings`：合并新值；需要时重排定时器
+- `shutdown`：清 `setInterval`、杀子进程、落盘
+- 禁用/重载：进程停止；`host.storage`、`data/`、`[[shared]]` 都保留
+- 删除：代码/依赖/共享 key 清理；`data/` 移到 `data/removed-plugins/<id>-<时间>/`
 
-### 鍏变韩鏁版嵁
+### 共享数据
 
-鍏变韩鍊煎彧鍦?*鍒犻櫎鎻掍欢**鏃舵竻锛涢噸鍚€侀噸杞姐€佺鐢ㄩ兘涓嶄細涓€?
-涓嶈鎶?姣忎釜缇ょ嫭绔?鐨勪笢瑗垮杩涗竴涓叡浜瓧绗︿覆鐒跺悗瑕嗙洊鏁翠釜瀵硅薄鈥斺€旂敤甯?chat key 鐨?JSON锛屾垨鐩存帴鐢?`host.storage`銆?
+共享值只在**删除插件**时清；重启、重载、禁用都不会丢。
+不要把"每个群独立"的东西塞进一个共享字符串然后覆盖整个对象——用带 chat key 的 JSON，或直接用 `host.storage`。
 
-## 6.2 鍏变韩鏁版嵁
+## 6.2 共享数据
 
-鎻掍欢鍙互鎶婅嚜宸辩殑涓€閮ㄥ垎鏁版嵁鎵樼缁欐鏋讹紝鍏朵粬鎻掍欢璇汇€?
+插件可以把自己的一部分数据托管给框架，其他插件读。
 
 ```toml
 [[shared]]
 key = "persona"
-description = "褰撳墠浜鸿"
-default = "灏忛哺楸?
+description = "当前人设"
+default = "小鲸鱼"
 ```
 
-- key 鑷姩鍔?`<鎻掍欢id>.` 鍓嶇紑 鈫?`ai-chat.persona`锛屼笉浼氭挒
-- **鍙湁澹版槑鑰呰兘鍐?*锛屽叾浠栨彃浠跺彧璇?
-- **娌″０鏄庡氨鍐欎笉杩涘幓**锛歚host.sharedSet` / `host.shared_set` 浼氭姤
-  銆屽彧鑳藉啓鑷繁鍦?manifest 鐨?[[shared]] 閲屽０鏄庤繃鐨?key銆嶃€?
-  鍐欑殑鏃跺€欑敤瀹屾暣 key锛坄<鎻掍欢id>.<key>`锛夛紝鍒彧鍐?`key`
-- 瀛樺湪妗嗘灦缁熶竴瀛樺偍锛歋QLite 妯″紡鏄?`data/qixin.db`锛孞SON 妯″紡鏄?`data/shared.json`
-- **閲嶅惎銆侀噸杞姐€佺鐢ㄦ彃浠堕兘涓嶄細涓?*锛涘彧鏈夊垹闄ゆ彃浠舵墠娓呮帀瀹冪殑鍏变韩 key
-- 鍏变韩鍊煎啓鍏ヤ細鍚屾椂钀界洏鍒板綋鍓嶅瓨鍌ㄥ悗绔紝涓嶆槸鍙啓鍐呭瓨
+- key 自动加 `<插件id>.` 前缀 → `ai-chat.persona`，不会撞
+- **只有声明者能写**，其他插件只读
+- **没声明就写不进去**：`host.sharedSet` / `host.shared_set` 会报
+  「只能写自己在 manifest 的 [[shared]] 里声明过的 key」。
+  写的时候用完整 key（`<插件id>.<key>`），别只写 `key`
+- 存在框架统一存储：SQLite 模式是 `data/qixin.db`，JSON 模式是 `data/shared.json`
+- **重启、重载、禁用插件都不会丢**；只有删除插件才清掉它的共享 key
+- 共享值写入会同时落盘到当前存储后端，不是只写内存
 
 ```js
-// AI 鎻掍欢锛氳鑷繁鐨?
+// AI 插件：读自己的
 const persona = await host.sharedGet('ai-chat.persona')
 
-// 浜鸿鎻掍欢锛氳鍒汉鐨勶紙鍙锛?
+// 人设插件：读别人的（只读）
 const cur = await host.sharedGet('ai-chat.persona')
 ```
 
-鍐欒鍥炶嚜宸辩殑鎻掍欢閲屽仛銆傚鏋滀汉璁炬彃浠惰鏀逛汉璁撅紝姝ｇ‘鍋氭硶鏄細
+写要回自己的插件里做。如果人设插件要改人设，正确做法是：
 
-1. AI 鎻掍欢鎻愪緵鑳藉姏 `ai.persona`锛屾毚闇?`set` 鏂规硶
-2. 浜鸿鎻掍欢 `host.capability('ai.persona', {action:'set', name:'鍌插▏'})`
+1. AI 插件提供能力 `ai.persona`，暴露 `set` 方法
+2. 人设插件 `host.capability('ai.persona', {action:'set', name:'傲娇'})`
 
-**鑳藉姏璐熻矗"鏀?锛屽叡浜暟鎹礋璐?璇?銆?* 鍓嶈€呮湁閫昏緫鍜屾潈闄愶紝鍚庤€呭彧鏄€笺€?
+**能力负责"改"，共享数据负责"读"。** 前者有逻辑和权限，后者只是值。
 
-### 鑳藉姏 vs 鍏变韩鏁版嵁
+### 能力 vs 共享数据
 
-| | 鍏变韩鏁版嵁 | 鑳藉姏 |
+| | 共享数据 | 能力 |
 |---|---|---|
-| 璇箟 | 璇讳竴涓€?| 璋冧竴涓柟娉?|
-| 鍐欏叆 | 鍙湁 owner | 鐢辨彁渚涜€呴€昏緫鍐冲畾 |
-| 閫傚悎 | 浜鸿鍚嶃€佸紑鍏崇姸鎬?| 鏀逛汉璁俱€佺敓鎴愯闊?|
+| 语义 | 读一个值 | 调一个方法 |
+| 写入 | 只有 owner | 由提供者逻辑决定 |
+| 适合 | 人设名、开关状态 | 改人设、生成语音 |
 
 ---
 
-## 6.3 鍛ㄦ湡浠诲姟
+## 6.3 周期任务
 
-**鍙戣鐗?*閲屾彃浠跺父椹伙紝鍛ㄦ湡浠诲姟鑷繁璧疯鏃跺櫒锛?
+**发行版**里插件常驻，周期任务自己起计时器：
 
 ```js
 serve({
@@ -1865,143 +1865,143 @@ serve({
 })
 ```
 
-娉ㄦ剰锛?
+注意：
 
-- 鍒湪妯″潡椤跺眰鐩存帴 `setInterval`锛屾斁鍦?`initialize` 閲岋紝鏂逛究鎷垮埌璁剧疆
-- 鍑洪敊瑕?catch锛屼笉鐒朵竴涓紓甯稿彲鑳藉甫璧板畾鏃跺櫒
-- 闇€瑕侀噸鍚悗涓嶉噸缃紝灏辨妸"涓婃鎵ц鏃堕棿"瀛?`host.storage`锛屽惎鍔ㄦ椂琛ヤ竴娆?
+- 别在模块顶层直接 `setInterval`，放在 `initialize` 里，方便拿到设置
+- 出错要 catch，不然一个异常可能带走定时器
+- 需要重启后不重置，就把"上次执行时间"存 `host.storage`，启动时补一次
 
-## 6.4 杩愯鐜
+## 6.4 运行环境
 
-妗嗘灦浼氳嚜鍔ㄦ娴嬫彃浠堕渶瑕佷粈涔堣繍琛屾椂锛?*缂轰簡涓嶄細绛夊埌 fork 鎵嶆姤閿?*锛學ebUI 涓婄洿鎺ユ樉绀猴細
+框架会自动检测插件需要什么运行时，**缺了不会等到 fork 才报错**，WebUI 上直接显示：
 
 ```
 id    : weather
 state : missing_runtime
-error : PATH 閲屾壘涓嶅埌 node銆傝瀹夎 Node.js锛堝缓璁?18+锛夛紝
-        鎴栧湪 config.toml 鐨?[plugin.env] 閲岃缃?PATH锛?
-        涔熷彲浠ユ妸 node 鏀捐繘鎻掍欢鍖呯殑 deps/ 骞舵妸 exec 鏀规垚 ["./deps/node", ...]
+error : PATH 里找不到 node。请安装 Node.js（建议 18+），
+        或在 config.toml 的 [plugin.env] 里设置 PATH；
+        也可以把 node 放进插件包的 deps/ 并把 exec 改成 ["./deps/node", ...]
 ```
 
-### 鑷姩鎺ㄦ柇
+### 自动推断
 
-| `exec[0]` | 鎺ㄦ柇鐨勮繍琛屾椂 |
+| `exec[0]` | 推断的运行时 |
 |---|---|
 | `node` / `node.exe` | Node |
 | `python` / `python3` | Python |
 | `deno` / `bun` | Deno / Bun |
-| 鍏朵粬 | 浜岃繘鍒讹紙鍙鏌ユ枃浠跺湪涓嶅湪锛?|
+| 其他 | 二进制（只检查文件在不在） |
 
-### 鏄惧紡澹版槑锛堟帹鑽愶級
+### 显式声明（推荐）
 
 ```toml
 [runtime]
 kind = "node"
 version = ">=18"
-platform = "windows"   # 鍙€夛細闄愬埗鍙湪鏌愪釜绯荤粺鍔犺浇
+platform = "windows"   # 可选：限制只在某个系统加载
 ```
 
-`version` 鏀寔 `>=` `<=` `>` `<` `=`锛屼笉鍐欏氨鏄笉妫€鏌ョ増鏈€?
+`version` 支持 `>=` `<=` `>` `<` `=`，不写就是不检查版本。
 
-### 骞冲彴闄愬埗锛坄platform`锛?
+### 平台限制（`platform`）
 
-甯?*鍘熺敓妯″潡**鐨勬彃浠讹紙`.node` / `.so` / 缂栬瘧濂界殑浜岃繘鍒讹級蹇呴』鍐?`platform`锛?
-鍚﹀垯鎹㈢郴缁熶細鍚姩澶辫触锛?
+带**原生模块**的插件（`.node` / `.so` / 编译好的二进制）必须写 `platform`，
+否则换系统会启动失败：
 
 ```toml
 [runtime]
 kind = "node"
 version = ">=18"
-platform = "windows"        # 鍙湪 Windows 鍔犺浇
-# platform = "linux"        # 鍙湪 Linux
-# platform = "windows|linux" # 閮借
+platform = "windows"        # 只在 Windows 加载
+# platform = "linux"        # 只在 Linux
+# platform = "windows|linux" # 都行
 # platform = "darwin"       # macOS
 ```
 
-涓嶅尮閰嶆椂鎻掍欢鐘舵€佹槸 `wrong_platform`锛學ebUI 鏄剧ず锛?
+不匹配时插件状态是 `wrong_platform`，WebUI 显示：
 
 ```
-杩欎釜鎻掍欢鍙敮鎸?windows锛屽綋鍓嶆槸 linux
+这个插件只支持 windows，当前是 linux
 ```
 
-**涓轰粈涔堥渶瑕佸畠**锛歚@napi-rs/canvas` 杩欑被鍖呯殑 `.node` 鏄寜骞冲彴缂栬瘧鐨勶紝
-鍖呴噷甯?Windows 鐗堝氨鍙兘 Windows 鐢ㄣ€備竴涓寘濉炰袱涓钩鍙颁細缈诲€嶏紙27MB 脳 2锛夛紝
-鎵€浠ユ帹鑽?*鎸夊钩鍙板垎鍒彂鍖?*銆?
+**为什么需要它**：`@napi-rs/canvas` 这类包的 `.node` 是按平台编译的，
+包里带 Windows 版就只能 Windows 用。一个包塞两个平台会翻倍（27MB × 2），
+所以推荐**按平台分别发包**。
 
-涓嶆弧瓒虫椂鍚屾牱鏄?`missing_runtime`锛?
+不满足时同样是 `missing_runtime`：
 
 ```
-妫€娴嬪埌 node 16.20.0锛屼絾鎻掍欢瑕佹眰 >=18
+检测到 node 16.20.0，但插件要求 >=18
 ```
 
-**涓轰粈涔堟帹鑽愬０鏄?*锛氳嚜鍔ㄦ帹鏂潬 `exec[0]` 鐨勫瓧闈㈠悕瀛楋紝鍝ぉ浣犳妸鍛戒护鏀逛釜鍚嶅氨澶辨晥浜嗐€傚０鏄庝簡鏇寸ǔ锛屼篃鏂逛究绠＄悊鍛樹竴鐪肩湅鍑鸿瑁呬粈涔堛€?
+**为什么推荐声明**：自动推断靠 `exec[0]` 的字面名字，哪天你把命令改个名就失效了。声明了更稳，也方便管理员一眼看出要装什么。
 
-### 澶栭儴渚濊禆澹版槑
+### 外部依赖声明
 
-`[runtime]` 绠¤В閲婂櫒锛宍[[requires]]` 绠℃彃浠惰璋冪敤鐨?*绯荤粺鍛戒护**锛?
+`[runtime]` 管解释器，`[[requires]]` 管插件要调用的**系统命令**：
 
 ```toml
 [[requires]]
 name = "ffmpeg"
-kind = "binary"          # binary锛堥粯璁わ級| env | file
+kind = "binary"          # binary（默认）| env | file
 value = "ffmpeg"
 hint = "apt install ffmpeg  /  brew install ffmpeg"
 ```
 
-缂哄け鏃剁姸鎬佹槸 `missing_dependency`锛屾彁绀洪噷甯︿笂 `hint`锛?
+缺失时状态是 `missing_dependency`，提示里带上 `hint`：
 
 ```
-缂哄皯渚濊禆 ffmpeg锛歛pt install ffmpeg  /  brew install ffmpeg
+缺少依赖 ffmpeg：apt install ffmpeg  /  brew install ffmpeg
 ```
 
-涓夌 kind锛?
+三种 kind：
 
-| kind | value 鏄粈涔?| 妫€鏌ユ柟寮?|
+| kind | value 是什么 | 检查方式 |
 |---|---|---|
-| `binary` | 鍛戒护鍚?| `PATH` 閲屾壘 |
-| `env` | 鐜鍙橀噺鍚?| 鍊奸潪绌?|
-| `file` | 璺緞 | 鏂囦欢瀛樺湪 |
-| `plugin` | 鎻掍欢 id | 瑁呮病瑁咃紙鐪嬫竻鍗曢噷鏈夋病鏈夛級 |
+| `binary` | 命令名 | `PATH` 里找 |
+| `env` | 环境变量名 | 值非空 |
+| `file` | 路径 | 文件存在 |
+| `plugin` | 插件 id | 装没装（看清单里有没有） |
 
-**`kind = "plugin"`** 鐢ㄦ潵渚濊禆鍙︿竴涓彃浠讹紝姣斿 SQLite 鏈嶅姟锛?
+**`kind = "plugin"`** 用来依赖另一个插件，比如 SQLite 服务：
 
 ```toml
 [[requires]]
-name = "SQLite 瀛樺偍"
+name = "SQLite 存储"
 kind = "plugin"
 value = "sqlite"
 ```
 
-瑁呬簡 `sqlite.anzu` 灏辫兘鐢紝娌¤鏃剁姸鎬佹槸 `missing_dependency`锛?
+装了 `sqlite.anzu` 就能用，没装时状态是 `missing_dependency`：
 
 ```
-缂哄皯渚濊禆 SQLite 瀛樺偍锛氶渶瑕佸厛瀹夎鎻掍欢 sqlite锛堝搴旂殑 .anzu 鍖咃級锛岃濂藉悗鍚敤鏈彃浠跺嵆鍙?
+缺少依赖 SQLite 存储：需要先安装插件 sqlite（对应的 .anzu 包），装好后启用本插件即可
 ```
 
-> 杩欐槸銆岀郴缁熺粍浠躲€嶇殑瀹炵幇鏂瑰紡锛?*缁勪欢鏄彃浠讹紝浣嗚鍒殑鎻掍欢褰撴垚鍩虹璁炬柦**銆?
-> 瑁呬簡灏辩敓鏁堬紝鍗镐簡灏辨姤缂轰緷璧栵紝涓嶉渶瑕佹敼妗嗘灦銆?
+> 这是「系统组件」的实现方式：**组件是插件，但被别的插件当成基础设施**。
+> 装了就生效，卸了就报缺依赖，不需要改框架。
 
-### 涓夌鐘舵€?
+### 三种状态
 
-| state | 鍚箟 |
+| state | 含义 |
 |---|---|
-| `ready` | 姝ｅ父 |
-| `missing_runtime` | 杩愯鐜涓嶆弧瓒筹紝**涓嶆槸鎻掍欢鐨勯棶棰?* |
-| `failed` | 鎻掍欢鑷韩鍚姩澶辫触 |
+| `ready` | 正常 |
+| `missing_runtime` | 运行环境不满足，**不是插件的问题** |
+| `failed` | 插件自身启动失败 |
 
-`missing_runtime` 鍜?`failed` 鍒嗗紑锛屾槸涓轰簡璁╀汉涓€鐪肩湅鍑?璇ヨ鐜"杩樻槸"鎻掍欢鏈?bug"銆?
+`missing_runtime` 和 `failed` 分开，是为了让人一眼看出"该装环境"还是"插件有 bug"。
 
 ---
 
-## 6.5 澶栭儴渚濊禆锛坒fmpeg 涔嬬被锛?
+## 6.5 外部依赖（ffmpeg 之类）
 
-鎻掍欢瑕佺敤澶栭儴鍛戒护鏃讹紝**鎸夎繖涓『搴忔壘**锛?
+插件要用外部命令时，**按这个顺序找**：
 
-1. 璁剧疆椤癸紙绠＄悊鍛樺湪璁剧疆椤靛～鐨勮矾寰勶紝鏈€楂樹紭鍏堬級
-2. 鐜鍙橀噺锛坄FFMPEG_PATH`锛?
+1. 设置项（管理员在设置页填的路径，最高优先）
+2. 环境变量（`FFMPEG_PATH`）
 3. `PATH`
 
-妗嗘灦浼氭妸 `[plugin] env` 娉ㄥ叆鍒版瘡涓彃浠惰繘绋嬶紝绯荤粺鐜鍙橀噺涔熼粯璁ょ户鎵匡細
+框架会把 `[plugin] env` 注入到每个插件进程，系统环境变量也默认继承：
 
 ```toml
 # config.toml
@@ -2009,69 +2009,69 @@ value = "sqlite"
 env = { FFMPEG_PATH = "C:\\tools\\ffmpeg.exe" }
 ```
 
-鎻掍欢閲岋細
+插件里：
 
 ```js
 const ffmpeg = settings.ffmpegPath || process.env.FFMPEG_PATH || 'ffmpeg'
 ```
 
-**缁濆涓嶈鍐欐璺緞**銆俉indows 鏄?`ffmpeg.exe`锛孡inux 鏄?`ffmpeg`锛屽啓姝诲氨璺ㄤ笉浜嗗钩鍙般€?
+**绝对不要写死路径**。Windows 是 `ffmpeg.exe`，Linux 是 `ffmpeg`，写死就跨不了平台。
 
-### ffmpeg 鏈韩鎬庝箞鍒嗗彂
+### ffmpeg 本身怎么分发
 
-| 鏂瑰紡 | 閫傚悎 | 浠ｄ环 |
+| 方式 | 适合 | 代价 |
 |---|---|---|
-| 濉炶繘 `.anzu` 鐨?`deps/` | 鎯冲仛鍒板紑绠卞嵆鐢?| 鍖呬綋 +30~80MB |
-| 瑕佹眰绯荤粺瀹夎 + 璁剧疆椤垫彁绀?| 鑷敤銆佹湇鍔″櫒 | 鐢ㄦ埛瑕佹墜鍔ㄨ |
-| 棣栨杩愯涓嬭浇 | 鐜颁唬鎻掍欢鐨勫父瑙佸仛娉?| 瑕佸鐞嗕笅杞藉け璐?|
+| 塞进 `.anzu` 的 `deps/` | 想做到开箱即用 | 包体 +30~80MB |
+| 要求系统安装 + 设置页提示 | 自用、服务器 | 用户要手动装 |
+| 首次运行下载 | 现代插件的常见做法 | 要处理下载失败 |
 
-涓夌閮借锛?*framework 涓嶄粙鍏?*鈥斺€旀彃浠跺湪鑷繁杩涚▼閲?spawn 浠€涔堬紝瀹夸富鏈潵灏辩涓嶇潃銆傝繘绋嬭竟鐣屽氨鏄潈闄愯竟鐣屻€?
+三种都行，**framework 不介入**——插件在自己进程里 spawn 什么，宿主本来就管不着。进程边界就是权限边界。
 
 ---
 
-## 6.6 宸ュ叿闈㈡澘锛圓I 绫绘彃浠讹級
+## 6.6 工具面板（AI 类插件）
 
-妗嗘灦瀵艰埅閲?*娌℃湁**銆屽伐鍏枫€嶉〉銆傚伐鍏峰彧瀵?AI 绫绘彃浠舵湁鎰忎箟锛屾墍浠ュ畠鍑虹幇鍦ㄨ嚜宸辩殑璁剧疆椤甸噷銆?
+框架导航里**没有**「工具」页。工具只对 AI 类插件有意义，所以它出现在自己的设置页里。
 
-鎻掍欢澹版槑锛?
+插件声明：
 
 ```toml
 use_tools = true
 ```
 
-鏁堟灉锛氭彃浠惰鎯呴〉锛坄/plugin/<id>/`锛夊鍑恒€屽彲鐢ㄥ伐鍏枫€嶅尯鍧楋紝**鍙垪鏈彃浠跺０鏄庣殑宸ュ叿**鍜屽弬鏁帮紱鍏ㄩ儴鎻掍欢鐨勫伐鍏峰湪 `/tools`锛堜笉鍦ㄥ鑸噷锛岀粰 AI 绫绘彃浠舵帓鏌ョ敤锛夈€?
+效果：插件详情页（`/plugin/<id>/`）多出「可用工具」区块，**只列本插件声明的工具**和参数；全部插件的工具在 `/tools`（不在导航里，给 AI 类插件排查用）。
 
-**浠€涔堟椂鍊欏姞**锛氳繖涓彃浠朵細璋?`host.listTools()`銆佹妸宸ュ叿鍒楄〃濉炵粰妯″瀷锛圓I 鑱婂ぉ绫伙級銆?
+**什么时候加**：这个插件会调 `host.listTools()`、把工具列表塞给模型（AI 聊天类）。
 
-**浠€涔堟椂鍊欎笉鍔?*锛氭櫘閫氭寚浠ゆ彃浠躲€備笉鍔犲氨鐪嬩笉鍒板伐鍏烽潰鏉匡紝椤甸潰鏇村共鍑€銆?
-
----
-
-### 鍔犺浇椤哄簭
-
-妗嗘灦**鍒嗕袱杞?*鍔犺浇鎻掍欢锛?
-
-1. **绗竴杞?*锛歚kind = "service"` 鐨勬彃浠?+ 琚叾浠栨彃浠?`[[requires]] kind="plugin"` 鐐瑰悕鐨勬彃浠?
-2. **绗簩杞?*锛氬叾浣欐櫘閫氭彃浠?
-
-鎵€浠ュ０鏄庝簡鎻掍欢渚濊禆鏄畨鍏ㄧ殑锛屼笉浼氬洜涓哄瓧姣嶅簭锛坄ai-chat` < `sqlite`锛夎€岃鎶ョ己渚濊禆銆?
-
-鏃ュ織閲岃兘鐪嬪埌锛?
-
-```
-绗竴杞姞杞界郴缁熺粍浠?plugins=[sqlite llm]
-```
+**什么时候不加**：普通指令插件。不加就看不到工具面板，页面更干净。
 
 ---
 
-## 6.7 鏈嶅姟鎻掍欢锛堝熀纭€璁炬柦锛?
+### 加载顺序
 
-濡傛灉鏌愪釜鍔熻兘**澶氫釜鎻掍欢閮借鐢?*锛圠LM 璋冪敤銆乀TS銆佺粯鍥撅級锛屼笉瑕佹瘡涓彃浠跺悇鍐欎竴閬嶏紝鍋氫竴涓湇鍔℃彃浠讹細
+框架**分两轮**加载插件：
+
+1. **第一轮**：`kind = "service"` 的插件 + 被其他插件 `[[requires]] kind="plugin"` 点名的插件
+2. **第二轮**：其余普通插件
+
+所以声明了插件依赖是安全的，不会因为字母序（`ai-chat` < `sqlite`）而误报缺依赖。
+
+日志里能看到：
+
+```
+第一轮加载系统组件 plugins=[sqlite llm]
+```
+
+---
+
+## 6.7 服务插件（基础设施）
+
+如果某个功能**多个插件都要用**（LLM 调用、TTS、绘图），不要每个插件各写一遍，做一个服务插件：
 
 ```toml
 id = "llm"
-name = "LLM 鏈嶅姟"
-kind = "service"          # 涓嶆帴娑堟伅锛屽彧鎻愪緵鑳藉姏
+name = "LLM 服务"
+kind = "service"          # 不接消息，只提供能力
 provides = ["llm.chat@1"]
 
 [[capability]]
@@ -2082,196 +2082,196 @@ type = "object"
 required = ["messages"]
 ```
 
-鍏朵粬鎻掍欢锛?
+其他插件：
 
 ```js
 const r = await host.capability('llm.chat', { messages, model: 'fast' })
 ```
 
-**`kind = "service"` 鐨勪綔鐢?*锛?
+**`kind = "service"` 的作用**：
 
-- 鍒嗗彂娑堟伅鏃剁洿鎺ヨ烦杩囷紙涓嶇敤姣忔璋?`handle_message` 杩斿洖 false锛?
-- WebUI 閲屽崟鐙綊绫伙紝鍜屼笟鍔℃彃浠跺尯鍒嗗紑
-- 璇箟鏄庣‘锛氳繖鏄熀纭€璁炬柦锛屼笉鏄笟鍔?
+- 分发消息时直接跳过（不用每次调 `handle_message` 返回 false）
+- WebUI 里单独归类，和业务插件区分开
+- 语义明确：这是基础设施，不是业务
 
-### 瀹屾暣绀轰緥
+### 完整示例
 
-`dist/llm/` 鏄竴涓兘鐩存帴鐢ㄧ殑 LLM 鏈嶅姟鎻掍欢锛屾紨绀轰簡杩欐潯閾剧殑瀹屾暣鍐欐硶锛?
+`dist/llm/` 是一个能直接用的 LLM 服务插件，演示了这条链的完整写法：
 
-- `kind = "service"` 鈥斺€?涓嶆帴娑堟伅
-- `provides` + `[[capability]]` 鈥斺€?鑳藉姏澹版槑鍜屽弬鏁?schema
-- `[[settings]]` 鈥斺€?鍥涚被鎺т欢锛坰tring / password / number锛?
-- 璋冨閮?API + 閿欒鍒嗙被锛坄retryable`锛?
+- `kind = "service"` —— 不接消息
+- `provides` + `[[capability]]` —— 能力声明和参数 schema
+- `[[settings]]` —— 四类控件（string / password / number）
+- 调外部 API + 错误分类（`retryable`）
 
-楠岃瘉杩囩殑涓夌缁撴灉锛?
+验证过的三种结果：
 
 ```
-鏈厤 key      鈫?{"ok":false,"error":"LLM 鏈厤缃?API Key锛岃鍦ㄦ彃浠惰缃噷濉啓"}
-閰嶄簡鍋?key    鈫?{"ok":false,"error":"璇锋眰澶辫触: fetch failed","retryable":true}
-閰嶇湡 key      鈫?{"ok":true,"data":{"text":"...","usage":{...}}}
+未配 key      → {"ok":false,"error":"LLM 未配置 API Key，请在插件设置里填写"}
+配了假 key    → {"ok":false,"error":"请求失败: fetch failed","retryable":true}
+配真 key      → {"ok":true,"data":{"text":"...","usage":{...}}}
 ```
 
-鍏朵粬鎻掍欢杩欐牱鐢細
+其他插件这样用：
 
 ```js
 const r = await host.capability('llm.chat', {
-  messages: [{ role: 'user', content: '浣犲ソ' }],
+  messages: [{ role: 'user', content: '你好' }],
 })
 if (r?.ok) reply(r.data.text)
 ```
 
-**杩欏氨鏄€屼竾鐗╃殕鎻掍欢銆嶇殑鏍锋澘**锛歀LM 杩欑涓滆タ涓嶅杩涙鏋讹紝鍋氭垚涓€涓湇鍔℃彃浠讹紝鍑洪棶棰樻敼瀹冨氨琛屻€?
+**这就是「万物皆插件」的样板**：LLM 这种东西不塞进框架，做成一个服务插件，出问题改它就行。
 
-### 浠€涔堣鍋氭垚鏈嶅姟鎻掍欢
+### 什么该做成服务插件
 
-| 璇ュ仛鎴愭湇鍔℃彃浠?| 璇ュ悇鑷疄鐜?|
+| 该做成服务插件 | 该各自实现 |
 |---|---|
-| 闇€瑕侀泦涓厤缃紙API key锛?| 绾伐鍏峰簱锛堝瓧绗︿覆澶勭悊锛?|
-| 闇€瑕侀檺娴?閲嶈瘯/缁熻 | 鏃犵姸鎬佽绠?|
-| 澶氫釜鎻掍欢閮借璋?| 鍙湁鑷繁鐢?|
+| 需要集中配置（API key） | 纯工具库（字符串处理） |
+| 需要限流/重试/统计 | 无状态计算 |
+| 多个插件都要调 | 只有自己用 |
 
-**涓€涓粡楠屾硶鍒?*锛氬鏋滀袱涓彃浠堕兘瑕併€岄厤缃悓涓€涓?key銆嶏紝灏辫鎶芥垚鏈嶅姟鎻掍欢銆?
+**一个经验法则**：如果两个插件都要「配置同一个 key」，就该抽成服务插件。
 
 ---
 
-## 6.8 鐢诲浘锛氱敤 `_sdk/canvas-kit.mjs`锛屽埆鑷繁甯﹀師鐢熸ā鍧?
+## 6.8 画图：用 `_sdk/canvas-kit.mjs`，别自己带原生模块
 
-`@napi-rs/canvas` 鐢?*杩愯鏃跺叡浜緷璧?*鎻愪緵锛屾彃浠跺寘涓嶆墦鍖呭師鐢熸ā鍧椼€?
-SDK 閲屽甫浜嗕竴涓杽灏佽 `_sdk/canvas-kit.mjs`锛?
+`@napi-rs/canvas` 由**运行时共享依赖**提供，插件包不打包原生模块。
+SDK 里带了一个薄封装 `_sdk/canvas-kit.mjs`：
 
 ```js
 import { renderOps, probe } from '../_sdk/canvas-kit.mjs'
 ```
 
 ```js
-// 鐢讳竴寮?480脳480 鐨勫崱鐗?
+// 画一张 480×480 的卡片
 const buffer = await renderOps({
   width: 480,
   height: 480,
   background: '#f6f5f2',
   ops: [
     { type: 'rect', x: 20, y: 20, w: 440, h: 440, fill: '#fff', radius: 16 },
-    { type: 'text', text: '鍗婂悏', x: 240, y: 120, size: 56, font: 'Mamelon', align: 'center', color: '#b4453a' },
-    { type: 'text', text: '鍦ㄦ椂灏氫笂鑺遍挶', x: 240, y: 200, size: 28, font: 'sakura', align: 'center' },
+    { type: 'text', text: '半吉', x: 240, y: 120, size: 56, font: 'Mamelon', align: 'center', color: '#b4453a' },
+    { type: 'text', text: '在时尚上花钱', x: 240, y: 200, size: 28, font: 'sakura', align: 'center' },
   ],
 })
-// buffer 鈫?鍙戦€佹椂 `base64://${buffer.toString('base64')}`
+// buffer → 发送时 `base64://${buffer.toString('base64')}`
 ```
 
-### 鏀寔鐨?op
+### 支持的 op
 
-| type | 鍙傛暟 | 璇存槑 |
+| type | 参数 | 说明 |
 |---|---|---|
-| `image` | `src x y w h round?` | `src` 鏀寔 http / `base64://` / `data:` / 鏈湴缁濆璺緞 |
+| `image` | `src x y w h round?` | `src` 支持 http / `base64://` / `data:` / 本地绝对路径 |
 | `rect` | `x y w h fill? stroke? radius? lineWidth?` | |
-| `text` | `x y text size font color bold? align? baseline?` | 鍩虹鏂囧瓧 |
-| `text` + `wrap` | 涓婇潰鐨?+ `wrap maxLines? lineHeight?` | 鑷姩鎶樿 |
-| `text` + `vertical` | 涓婇潰鐨?+ `gap` | 绔栨帓 |
-| `ellipsis` | `x y text wrap size font color` | 瓒呭鎴柇鍔?`鈥 |
+| `text` | `x y text size font color bold? align? baseline?` | 基础文字 |
+| `text` + `wrap` | 上面的 + `wrap maxLines? lineHeight?` | 自动折行 |
+| `text` + `vertical` | 上面的 + `gap` | 竖排 |
+| `ellipsis` | `x y text wrap size font color` | 超宽截断加 `…` |
 
-### 閲忓浘鐗囧昂瀵?
+### 量图片尺寸
 
 ```js
 const sizes = await probe(['https://...', 'https://...'])
 // [{url, width, height}]
 ```
 
-### 杩樹笉澶熺敤锛熺洿鎺ユ嬁搴曞眰鑳藉姏
+### 还不够用？直接拿底层能力
 
-`canvas-kit` 闄や簡 `renderOps` / `probe`锛岃繕瀵煎嚭
-`ensureFonts()` / `createCanvas` / `loadImage` / `GlobalFonts`锛?
+`canvas-kit` 除了 `renderOps` / `probe`，还导出
+`ensureFonts()` / `createCanvas` / `loadImage` / `GlobalFonts`：
 
 ```js
 import { ensureFonts, createCanvas, loadImage } from '../_sdk/canvas-kit.mjs'
 ensureFonts()
-const img = await loadImage('D:/pics/a.webp')   // 涔熸帴鍙?Buffer
+const img = await loadImage('D:/pics/a.webp')   // 也接受 Buffer
 const canvas = createCanvas(400, 600)
-canvas.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, 400, 600) // 婧愮煩褰㈣鍓?
+canvas.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, 400, 600) // 源矩形裁剪
 ```
 
-闇€瑕?*婧愮煩褰㈣鍓€侀€愬儚绱犲鐞?*锛堜緥濡傛极鐢荤珫鍒囨墦涔辫繕鍘熴€佺缉鐣ュ浘瑁佸垏锛夋椂鐢ㄨ繖濂楋紱
-`loadImage` 鏀寔鏈湴璺緞 / http / `data:` / `base64://` / Buffer銆?
+需要**源矩形裁剪、逐像素处理**（例如漫画竖切打乱还原、缩略图裁切）时用这套；
+`loadImage` 支持本地路径 / http / `data:` / `base64://` / Buffer。
 
-### 瀛椾綋
+### 字体
 
-- 杩愯鏃跺叡浜洰褰?`data/deps/fonts/` 閲岀殑瀛椾綋鑷姩娉ㄥ唽锛堥粯璁ら湠楣滄枃妤凤級
-- 鎻掍欢鑷繁鐨?`assets/fonts/` 涔熶細娉ㄥ唽锛屽埆鍚?= 鏂囦欢鍚嶅幓鎵╁睍鍚?
-- 涓嶆寚瀹?`font` 鏃剁敤闇為箿鏂囨シ锛屼腑鏂囦笉浼氬彉鏂瑰潡
+- 运行时共享目录 `data/deps/fonts/` 里的字体自动注册（默认霞鹜文楷）
+- 插件自己的 `assets/fonts/` 也会注册，别名 = 文件名去扩展名
+- 不指定 `font` 时用霞鹜文楷，中文不会变方块
 
-### 杩愯鏃朵緷璧?
+### 运行时依赖
 
-`@napi-rs/canvas` 鐢辫繍琛屾椂鍖呮彁渚涳紱**涓嶈**鍦ㄦ彃浠?`deps/` 閲屾斁 `.node` 鏂囦欢锛坬ixinpack 浼氭嫤鎴級銆?
-鍏变韩渚濊禆缂哄け鏃讹紝鍘绘帶鍒跺彴銆屼緷璧栥€嶉〉瀹夎锛屾垨璁╃鐞嗗憳琛ャ€?
+`@napi-rs/canvas` 由运行时包提供；**不要**在插件 `deps/` 里放 `.node` 文件（qixinpack 会拦截）。
+共享依赖缺失时，去控制台「依赖」页安装，或让管理员补。
 
-## 6.9 骞跺彂锛堥€熸煡锛?
+## 6.9 并发（速查）
 
 ```toml
-concurrency = "session"   # 涓嶅悓缇ゅ苟琛岋紱涓嶅啓 = 鏁翠釜鎻掍欢涓茶
+concurrency = "session"   # 不同群并行；不写 = 整个插件串行
 ```
 
-| 鎻掍欢鍋氫粈涔?| 閫変粈涔?|
+| 插件做什么 | 选什么 |
 |---|---|
-| 鏌ヨ绫伙紙澶╂皵銆佽繍鍔匡級 | `session` |
-| 鏈夊叡浜姸鎬?| 涓嶅啓锛堥粯璁や覆琛岋級 |
-| 闀夸氦浜掞紙`host.ask`锛?| `session` |
+| 查询类（天气、运势） | `session` |
+| 有共享状态 | 不写（默认串行） |
+| 长交互（`host.ask`） | `session` |
 
-**璇︾粏璇存槑銆佸疄娴嬫暟鎹€佸拰鍐峰嵈鐨勫叧绯昏 搂6.20銆?*
+**详细说明、实测数据、和冷却的关系见 §6.20。**
 
 
-## 6.10 绱犳潗鐩綍锛氱粺涓€鏀?`assets/`
+## 6.10 素材目录：统一放 `assets/`
 
-### 灏变竴涓害瀹氾紝鍒悶鑺辨牱
-
-```
-<鎻掍欢>/
-鈹溾攢鈹€ manifest.toml
-鈹溾攢鈹€ app/
-鈹?  鈹斺攢鈹€ index.js          鈫?浠ｇ爜
-鈹斺攢鈹€ assets/               鈫?鎵€鏈夌礌鏉愶紝鍏ㄦ斁杩欓噷
-    鈹溾攢鈹€ img/              鈫?鍥剧墖
-    鈹溾攢鈹€ audio/            鈫?闊抽
-    鈹溾攢鈹€ video/            鈫?瑙嗛
-    鈹斺攢鈹€ fonts/            鈫?瀛椾綋
-```
-
-**娌℃湁 `app/assets`锛屾病鏈?`app/fonts`**鈥斺€斾互鍓嶇殑鍐欐硶妗嗘灦杩樿锛堝悜鍚庡吋瀹癸級锛?
-浣嗘柊鎻掍欢涓€寰嬬敤鍖呮牴鐨?`assets/`銆?
-
-### 鏍囧噯瀛愮洰褰?vs 鑷畾涔夊瓙鐩綍
-
-**杩欏洓涓槸鏍囧噯鐩綍锛屼笉鐢ㄥ０鏄?*锛?
+### 就一个约定，别搞花样
 
 ```
-assets/img/     鍥剧墖
-assets/audio/   闊抽
-assets/video/   瑙嗛
-assets/fonts/   瀛椾綋锛坈anvas 鑷姩娉ㄥ唽鎴愬叏灞€瀛椾綋锛?
+<插件>/
+├── manifest.toml
+├── app/
+│   └── index.js          ← 代码
+└── assets/               ← 所有素材，全放这里
+    ├── img/              ← 图片
+    ├── audio/            ← 音频
+    ├── video/            ← 视频
+    └── fonts/            ← 字体
 ```
 
-**鑷繁鍙﹀紑鐨勫瓙鐩綍锛岃鍦?manifest 閲屽０鏄?*锛?
+**没有 `app/assets`，没有 `app/fonts`**——以前的写法框架还认（向后兼容），
+但新插件一律用包根的 `assets/`。
+
+### 标准子目录 vs 自定义子目录
+
+**这四个是标准目录，不用声明**：
+
+```
+assets/img/     图片
+assets/audio/   音频
+assets/video/   视频
+assets/fonts/   字体（canvas 自动注册成全局字体）
+```
+
+**自己另开的子目录，要在 manifest 里声明**：
 
 ```toml
 [assets]
 dirs = ["templates", "data"]
 ```
 
-妗嗘灦鍔犺浇鏃舵牎楠?`assets/templates` 鍜?`assets/data` 瀛樺湪锛屼笉瀛樺湪鎵撹鍛婏紙涓嶉樆姝㈠姞杞斤級銆?
+框架加载时校验 `assets/templates` 和 `assets/data` 存在，不存在打警告（不阻止加载）。
 
-**涓轰粈涔堝０鏄?*锛氳妗嗘灦鍜屽叾浠栦汉涓€鐪肩煡閬撹繖涓彃浠朵細璇诲啓鍝簺绱犳潗鐩綍锛?
-涔熻鎵撳寘宸ュ叿鑳芥鏌ユ湁娌℃湁婕忔墦鏂囦欢銆?
+**为什么声明**：让框架和其他人一眼知道这个插件会读写哪些素材目录，
+也让打包工具能检查有没有漏打文件。
 
-**鏍囧噯鐩綍涓嶇敤鍐?*锛屽啓浜嗗弽鑰屼細璀﹀憡銆屾爣鍑嗙礌鏉愮洰褰曚笉鐢ㄥ０鏄庛€嶃€?
+**标准目录不用写**，写了反而会警告「标准素材目录不用声明」。
 
-### 鎻掍欢鎬庝箞鎷垮埌璺緞
+### 插件怎么拿到路径
 
-妗嗘灦娉ㄥ叆鐜鍙橀噺锛屼笉鐢ㄨ嚜宸辩畻鐩稿璺緞锛?
+框架注入环境变量，不用自己算相对路径：
 
 ```js
-process.env.QIXIN_ASSETS_DIR    // assets/ 鐨勭粷瀵硅矾寰?
-process.env.QIXIN_PLUGIN_DIR    // 杩愯鍖烘牴鐩綍
-process.env.QIXIN_DATA_DIR      // 鎸佷箙鏁版嵁鐩綍
-process.env.QIXIN_PLUGIN_ID     // 鎻掍欢 id
-process.env.QIXIN_OWNER         // 涓讳汉 QQ锛堝垪琛紱鎸?| 瑙ｆ瀽锛屾棫閫楀彿鍏煎锛屾潵鑷潈闄愰〉銆屼富浜?QQ銆嶏級锛涙病閰嶅氨娌℃湁杩欎釜鍙橀噺
+process.env.QIXIN_ASSETS_DIR    // assets/ 的绝对路径
+process.env.QIXIN_PLUGIN_DIR    // 运行区根目录
+process.env.QIXIN_DATA_DIR      // 持久数据目录
+process.env.QIXIN_PLUGIN_ID     // 插件 id
+process.env.QIXIN_OWNER         // 主人 QQ（列表；按 | 解析，旧逗号兼容，来自权限页「主人 QQ」）；没配就没有这个变量
 ```
 
 ```js
@@ -2280,160 +2280,160 @@ const file = path.join(process.env.QIXIN_ASSETS_DIR, 'img', 'cat.png')
 await host.reply(chat, [{ type: 'image', data: { file } }])
 ```
 
-### 妗嗘灦杩愯鏃剁幆澧冿紙Node / Python 璺緞锛?
+### 框架运行时环境（Node / Python 路径）
 
-绠＄悊鍛樺湪鎺у埗鍙般€岃繍琛屾椂鐜銆嶉噷鎸囧畾 Node.js / Python 璺緞锛屼繚瀛樺湪 `data/runtime.json`銆?
-妗嗘灦鍚姩鎻掍欢鏃讹紝濡傛灉 `exec[0]` 鏄?`node` / `node.exe` / `python` / `python3`锛屼細鑷姩鎹㈡垚杩欎釜璺緞锛?
-**涓嶄緷璧栫郴缁?PATH 閲岀殑榛樿鐗堟湰**銆傛敼瀹岃矾寰勯渶瑕侀噸杞?閲嶅惎鎻掍欢鎵嶇敓鏁堛€?
+管理员在控制台「运行时环境」里指定 Node.js / Python 路径，保存在 `data/runtime.json`。
+框架启动插件时，如果 `exec[0]` 是 `node` / `node.exe` / `python` / `python3`，会自动换成这个路径，
+**不依赖系统 PATH 里的默认版本**。改完路径需要重载/重启插件才生效。
 
-鎻掍欢杩涚▼閲屽彲浠ョ洿鎺ヨ锛?
+插件进程里可以直接读：
 
 ```js
-process.env.QIXIN_NODE        // 绠＄悊鍛橀厤缃殑 Node 璺緞锛堟病閰嶇疆灏辨病鏈夛級
-process.env.QIXIN_PYTHON      // 绠＄悊鍛橀厤缃殑 Python 璺緞锛堟病閰嶇疆灏辨病鏈夛級
-process.env.QIXIN_PLUGIN_ID   // 鎻掍欢 id
-process.env.QIXIN_PLUGIN_DIR  // 杩愯鍖烘牴鐩綍
-process.env.QIXIN_DATA_DIR    // 鎸佷箙鏁版嵁鐩綍
-process.env.QIXIN_ASSETS_DIR  // 绱犳潗鐩綍
+process.env.QIXIN_NODE        // 管理员配置的 Node 路径（没配置就没有）
+process.env.QIXIN_PYTHON      // 管理员配置的 Python 路径（没配置就没有）
+process.env.QIXIN_PLUGIN_ID   // 插件 id
+process.env.QIXIN_PLUGIN_DIR  // 运行区根目录
+process.env.QIXIN_DATA_DIR    // 持久数据目录
+process.env.QIXIN_ASSETS_DIR  // 素材目录
 ```
 
-渚濊禆鐩綍涔熶細鑷姩娉ㄥ叆锛?
+依赖目录也会自动注入：
 
 ```
-deps/node_modules 鈫?NODE_PATH
-deps/python       鈫?PYTHONPATH
-deps/bin          鈫?PATH 鏈熬
+deps/node_modules → NODE_PATH
+deps/python       → PYTHONPATH
+deps/bin          → PATH 末尾
 ```
 
-`initialize` 杩樹細鏀跺埌锛?
+`initialize` 还会收到：
 
 ```js
 async initialize({ plugin_id, data_dir, host_version, settings }) { ... }
 ```
 
-### 鎬庝箞鐢ㄦ鏋剁殑瑙ｉ噴鍣ㄨ捣瀛愯繘绋?
+### 怎么用框架的解释器起子进程
 
-涓嶈鍐欐 `node` / `python` 鎴?`C:\...`锛岀敤褰撳墠杩涚▼锛?
+不要写死 `node` / `python` 或 `C:\...`，用当前进程：
 
 ```js
-// Node 鎻掍欢
+// Node 插件
 const node = process.execPath
 spawn(node, ['worker.js'])
 
-// 鎴栬€呮鏋堕厤缃殑璺緞锛堝彲鑳戒负绌猴級
+// 或者框架配置的路径（可能为空）
 const node2 = process.env.QIXIN_NODE || process.execPath
 ```
 
 ```python
-# Python 鎻掍欢
+# Python 插件
 import sys, subprocess
 subprocess.run([sys.executable, 'worker.py'])
 ```
 
-鍙﹀ `config.toml` 鐨?`[plugin] env` 鍙互缁?*鎵€鏈夋彃浠?*娉ㄥ叆棰濆鐜鍙橀噺锛?
+另外 `config.toml` 的 `[plugin] env` 可以给**所有插件**注入额外环境变量：
 
 ```toml
 [plugin]
 env = { MY_API = "xxx" }
 ```
 
-### 鍙戞湰鍦扮礌鏉?
+### 发本地素材
 
-**缁濆璺緞**锛屽繀椤诲湪 `data/` 涓嬶紙瀹夊叏闄愬埗锛夛紝**鍗曟枃浠?20MB 涓婇檺**銆?
+**绝对路径**，必须在 `data/` 下（安全限制），**单文件 20MB 上限**。
 
 ```js
-// 鏂瑰紡涓€锛氱粰璺緞锛屾鏋惰鐩樿浆 base64
+// 方式一：给路径，框架读盘转 base64
 { type: 'image', data: { file: '/abs/data/plugins/x/assets/img/a.png' } }
 
-// 鏂瑰紡浜岋細鑷繁杞?base64
+// 方式二：自己转 base64
 { type: 'image', data: { file: `base64://${b64}` } }
 ```
 
-| 鏂瑰紡 | 閫傚悎 | 浠ｄ环 |
+| 方式 | 适合 | 代价 |
 |---|---|---|
-| 缁濆璺緞 | 灏忓浘銆侀绻佸彂 | 姣忔璇荤洏 |
-| base64 | 澶у浘銆佽缂撳瓨 | 鍐呭瓨澶氫竴浠?|
+| 绝对路径 | 小图、频繁发 | 每次读盘 |
+| base64 | 大图、要缓存 | 内存多一份 |
 
-### 瀛椾綋锛氭鏋舵湁鍏滃簳
+### 字体：框架有兜底
 
-**鐢诲浘涓嶇敤甯﹀瓧浣撲篃琛?*鈥斺€旇繍琛屾椂鍏变韩瀛椾綋鐩綍 `data/deps/fonts/` 鑷甫**闇為箿鏂囨シ**锛圤FL-1.1 寮€婧愬崗璁級銆?
+**画图不用带字体也行**——运行时共享字体目录 `data/deps/fonts/` 自带**霞鹜文楷**（OFL-1.1 开源协议）。
 
 ```js
-// 涓嶆寚瀹?font锛屽氨鐢ㄦ鏋剁殑闇為箿鏂囨シ
-{ type: 'text', text: '涓枃', x: 100, y: 100, size: 24 }
+// 不指定 font，就用框架的霞鹜文楷
+{ type: 'text', text: '中文', x: 100, y: 100, size: 24 }
 ```
 
-瑕佽嚜宸辩殑瀛椾綋锛?
+要自己的字体：
 
 ```
-<鎻掍欢>/assets/fonts/MyFont.ttf
+<插件>/assets/fonts/MyFont.ttf
 ```
 
-`canvas-kit` 鍚姩鏃舵壂鎻?*鎵€鏈夋彃浠?*鐨?`assets/fonts/` 鍜屽叡浜瓧浣撶洰褰曪紝鍒悕 = 鏂囦欢鍚嶃€傜劧鍚庯細
+`canvas-kit` 启动时扫描**所有插件**的 `assets/fonts/` 和共享字体目录，别名 = 文件名。然后：
 
 ```js
-{ type: 'text', text: '涓枃', font: 'MyFont', ... }
+{ type: 'text', text: '中文', font: 'MyFont', ... }
 ```
 
-**鎵弿椤哄簭**锛堝悓鍚嶆椂鍚庨潰鐨勮鐩栧墠闈㈢殑锛夛細
+**扫描顺序**（同名时后面的覆盖前面的）：
 
 ```
-<鎻掍欢>/assets/fonts/
-<鎻掍欢>/assets/font/
-<鎻掍欢>/app/fonts/     鈫?鏃х殑锛屽吋瀹?
-<鎻掍欢>/fonts/         鈫?鏃х殑锛屽吋瀹?
+<插件>/assets/fonts/
+<插件>/assets/font/
+<插件>/app/fonts/     ← 旧的，兼容
+<插件>/fonts/         ← 旧的，兼容
 ```
 
-鐪熷疄渚嬪瓙锛?
+真实例子：
 
-| 鎻掍欢 | 鐢ㄤ粈涔堝瓧浣?|
+| 插件 | 用什么字体 |
 |---|---|
-| `cngal` | 涓嶆寚瀹?鈫?妗嗘灦鐨勯湠楣滄枃妤?|
-| `fortune` | 鑷甫 `Mamelon.otf`锛堟爣棰橈級+ `sakura.ttf`锛堢鏂囷級锛屼笉鐢ㄦ鏋剁殑 |
+| `cngal` | 不指定 → 框架的霞鹜文楷 |
+| `fortune` | 自带 `Mamelon.otf`（标题）+ `sakura.ttf`（签文），不用框架的 |
 
-### 鑳藉拰鍒殑鎻掍欢鍏变韩绱犳潗鍚?
+### 能和别的插件共享素材吗
 
-**鎶€鏈笂鑳?*锛堣矾寰勫彲绠楋級锛?*浣嗕笉鎺ㄨ崘**鈥斺€旇€﹀悎澶揣銆?
+**技术上能**（路径可算），**但不推荐**——耦合太紧。
 
-涓変釜鏇寸ǔ鐨勫姙娉曪細
+三个更稳的办法：
 
-1. **澶嶅埗涓€浠?*鍒拌嚜宸辩殑 `assets/`锛堢礌鏉愪笉澶ф椂鏈€绠€鍗曪級
-2. **鐢ㄨ兘鍔?*锛氳瀵规柟鎻愪緵 `xxx.asset` 鑳藉姏
-3. **鐢ㄥ叡浜暟鎹?*锛歚host.sharedSet('my-plugin.icon', base64)`锛坘ey 瑕佸厛鍦?`[[shared]]` 澹版槑锛屽彧閫傚悎鍑犲崄 KB锛?
+1. **复制一份**到自己的 `assets/`（素材不大时最简单）
+2. **用能力**：让对方提供 `xxx.asset` 能力
+3. **用共享数据**：`host.sharedSet('my-plugin.icon', base64)`（key 要先在 `[[shared]]` 声明，只适合几十 KB）
 
-### 澶у皬闄愬埗
+### 大小限制
 
-| 椤?| 闄愬埗 |
+| 项 | 限制 |
 |---|---|
-| 鍗曟枃浠跺彂鍑哄幓 | 20 MB |
-| 鍖呭唴鍗曟枃浠?| 32 MB |
-| 鍖呭唴鎬昏 | 鏃犵‖闄愬埗锛屼絾鍑犲崄 MB 閮ㄧ讲寰堟參 |
+| 单文件发出去 | 20 MB |
+| 包内单文件 | 32 MB |
+| 包内总计 | 无硬限制，但几十 MB 部署很慢 |
 
-**澶х礌鏉?*锛氬浘鐗囧帇 JPEG 璐ㄩ噺 80锛涢煶棰?mp3 128kbps锛涜棰戝埆鎵撳寘锛岀敤 URL銆?
+**大素材**：图片压 JPEG 质量 80；音频 mp3 128kbps；视频别打包，用 URL。
 
-## 6.11 鐢?Python 鍐欐彃浠?
+## 6.11 用 Python 写插件
 
-**Python SDK 鍜?Node SDK 鎺ュ彛瀵归綈**锛坄sdk/python/qixin.py`锛?8 涓柟娉曪級锛?
-`qixinpack pack` 浼氳嚜鍔ㄦ妸涓や釜 SDK 娉ㄥ叆鍖呴噷鐨?`_sdk/`锛堟簮鐮佷笉鐢ㄥ甫锛?
-閲嶆墦涓€娆℃棫鍖呭嵆鍙幏寰楁柊 SDK锛夛紱妗嗘灦杩愯鏃跺彧鍦?`_sdk` 缂哄け鏃舵墠澶嶅埗鑷繁鐨勫壇鏈€?
-婧愮爜閲屽甫浜?`_sdk/` 鐨勮瘽浠ュ寘閲岀殑涓哄噯銆?
+**Python SDK 和 Node SDK 接口对齐**（`sdk/python/qixin.py`，18 个方法）：
+`qixinpack pack` 会自动把两个 SDK 注入包里的 `_sdk/`（源码不用带，
+重打一次旧包即可获得新 SDK）；框架运行时只在 `_sdk` 缺失时才复制自己的副本。
+源码里带了 `_sdk/` 的话以包里的为准。
 
-| 鑳藉姏 | Python | Node |
+| 能力 | Python | Node |
 |---|---|---|
-| 鍙戦€?| `host.reply(chat, segs)` | 鍚屽悕 |
-| 浜や簰绛夊緟 | `host.ask(chat, text, timeout_sec=60)` | `host.ask(chat, text, opts)` |
-| 鍚庡彴浠诲姟 | `host.background(session, name, fn)` | 鍚屽悕 |
-| 鑳藉姏璋冪敤 | `host.capability(name, args)` | 鍚屽悕 |
-| 绉佹湁瀛樺偍 | `host.storage_get/set/delete/list` | `host.storage.get/set/delete/list` |
-| 鍏变韩鏁版嵁 | `host.shared_get/set/list` | `host.sharedGet/Set/List` |
-| 宸ュ叿 | `host.list_tools(session)` | `host.listTools(session)` |
-| 鏉冮檺 | `host.check_permission(plugin, session)` | `host.checkPermission(...)` |
-| OneBot 鍘熷璋冪敤 | `host.call_onebot(action, params)` | `host.callOnebot(...)` |
-| 鏃ュ織 | `host.log(msg, level)` | `host.log(level, msg)` |
+| 发送 | `host.reply(chat, segs)` | 同名 |
+| 交互等待 | `host.ask(chat, text, timeout_sec=60)` | `host.ask(chat, text, opts)` |
+| 后台任务 | `host.background(session, name, fn)` | 同名 |
+| 能力调用 | `host.capability(name, args)` | 同名 |
+| 私有存储 | `host.storage_get/set/delete/list` | `host.storage.get/set/delete/list` |
+| 共享数据 | `host.shared_get/set/list` | `host.sharedGet/Set/List` |
+| 工具 | `host.list_tools(session)` | `host.listTools(session)` |
+| 权限 | `host.check_permission(plugin, session)` | `host.checkPermission(...)` |
+| OneBot 原始调用 | `host.call_onebot(action, params)` | `host.callOnebot(...)` |
+| 日志 | `host.log(msg, level)` | `host.log(level, msg)` |
 
-**鏈€鍚庝竴琛屽弬鏁伴『搴忎笉鍚?*锛歅ython 蹇呭～鍙傛暟鍦ㄥ墠锛孨ode 鏄?`(level, message)`銆?
+**最后一行参数顺序不同**：Python 必填参数在前，Node 是 `(level, message)`。
 
-### 鏈€灏忎緥瀛?
+### 最小例子
 
 ```python
 from qixin import serve, host, chat_of
@@ -2446,13 +2446,13 @@ def handle_message(params):
     text = (s.get("text") or "").strip()
     if not text.startswith("hi"):
         return {"handled": False}
-    host.reply(chat_of(s), "浣犲ソ")
+    host.reply(chat_of(s), "你好")
     return {"handled": True}
 
 serve(initialize=initialize, handle_message=handle_message)
 ```
 
-### 涓夋浜や簰锛堝拰 Node 涓€鏍风殑鍐欐硶锛?
+### 三步交互（和 Node 一样的写法）
 
 ```python
 def handle_message(params):
@@ -2462,380 +2462,380 @@ def handle_message(params):
 
     chat = chat_of(s)
     chat["user_id"] = s["user_id"]
-    name = host.ask(chat, "璇疯緭鍏ュ悕瀛楋紙30 绉掑唴锛夛細", timeout_sec=30)
+    name = host.ask(chat, "请输入名字（30 秒内）：", timeout_sec=30)
     if not name:
-        host.reply(chat, "瓒呮椂")
+        host.reply(chat, "超时")
         return {"handled": True}
-    host.reply(chat, "缁戝畾鎴愬姛锛? + name)
+    host.reply(chat, "绑定成功：" + name)
     return {"handled": True}
 ```
 
-### 骞跺彂娉ㄦ剰
+### 并发注意
 
-**璇诲惊鐜湪鐙珛绾跨▼**锛屾墍浠ワ細
+**读循环在独立线程**，所以：
 
-- `host.ask` 闃诲**褰撳墠澶勭悊绾跨▼**锛屼笉褰卞搷鍏朵粬缇わ紙妗嗘灦閭ｈ竟鏈変細璇濇睜锛?
-- `host.background` 璧?*鐙珛绾跨▼**锛屼笉闃诲 `handle_message`
-- **涓や釜绾跨▼鍚屾椂璋冨涓绘槸瀹夊叏鐨?*锛圫DK 鍐呴儴鏈夐攣锛?
+- `host.ask` 阻塞**当前处理线程**，不影响其他群（框架那边有会话池）
+- `host.background` 起**独立线程**，不阻塞 `handle_message`
+- **两个线程同时调宿主是安全的**（SDK 内部有锁）
 
-**浣?GIL 鎰忓懗鐫€鐪熸骞惰鍙湪 I/O 涓?*鈥斺€擟PU 瀵嗛泦浠诲姟鐢?`multiprocessing` 鎴栧閮ㄨ繘绋嬨€?
+**但 GIL 意味着真正并行只在 I/O 上**——CPU 密集任务用 `multiprocessing` 或外部进程。
 
-**鏃х増鐨勫潙锛堝凡淇級**锛氫互鍓?`call()` 鐩存帴璇?stdin锛?
-濡傛灉瀹夸富鍚屾椂鍙戞潵 `plugin.ping`锛岄偅琛屼細琚悶鎺夈€傜幇鍦ㄨ绾跨▼缁熶竴鏀躲€佹寜 id 鎶曢€掋€?
+**旧版的坑（已修）**：以前 `call()` 直接读 stdin，
+如果宿主同时发来 `plugin.ping`，那行会被吞掉。现在读线程统一收、按 id 投递。
 
-### 涓€鑷存€ф鏌?
+### 一致性检查
 
 ```bash
 python tools/sdk-conformance.py
 ```
 
-鐢ㄥ悓涓€浠界敤渚嬮獙璇佷袱杈?SDK 鐨?RPC 甯у拰瑙ｆ瀽缁撴灉涓€鑷淬€侰I 浼氳嚜鍔ㄨ窇銆?
+用同一份用例验证两边 SDK 的 RPC 帧和解析结果一致。CI 会自动跑。
 
 
-## 6.12 瀛樺偍锛歋QLite 鏄粯璁わ紝鎻掍欢涓嶈兘鏇挎崲瀹?
+## 6.12 存储：SQLite 是默认，插件不能替换它
 
-### 涓轰粈涔堥粯璁?SQLite
+### 为什么默认 SQLite
 
-妗嗘灦鐨勬寔涔呭寲鎺ュ彛鏄?*鍚屾**鐨勶紙`Get` / `Set` / `List` 绔嬪嵆杩斿洖锛夈€?
+框架的持久化接口是**同步**的（`Get` / `Set` / `List` 立即返回）。
 
-JSON 鍚庣鐨勫啓璺緞鏄€屽簭鍒楀寲鍏ㄩ儴 + 鍏ㄩ噺鍐欑洏銆嶏細
+JSON 后端的写路径是「序列化全部 + 全量写盘」：
 
 ```
-姣忔鏀逛竴涓?key 鈫?閲嶅啓鏁翠釜鏂囦欢
-10 涓兢    ~10 KB
-100 涓兢   ~100 KB
-1000 涓兢  ~1 MB   鈫?姣忕 10 鏉℃秷鎭氨鏄?10MB 纾佺洏鍐欏叆
+每次改一个 key → 重写整个文件
+10 个群    ~10 KB
+100 个群   ~100 KB
+1000 个群  ~1 MB   ← 每秒 10 条消息就是 10MB 磁盘写入
 ```
 
-SQLite 鏄€岀储寮曞畾浣?+ 鍙敼杩欎竴琛屻€嶏細
+SQLite 是「索引定位 + 只改这一行」：
 
 ```sql
 UPDATE kv SET value=? WHERE bucket=? AND key=?
 ```
 
-鎵€浠?*榛樿 `driver = "sqlite"`**銆侸SON 鐣欏湪閭ｉ噷鍙槸缁欐湰鍦拌皟璇曠敤锛堟柟渚跨洿鎺ョ湅鏂囦欢锛夈€?
+所以**默认 `driver = "sqlite"`**。JSON 留在那里只是给本地调试用（方便直接看文件）。
 
-### 涓轰粈涔堜笉璁╂彃浠舵浛鎹㈡牳蹇冨瓨鍌?
+### 为什么不让插件替换核心存储
 
-**纭害鏉燂細妗嗘灦鐨勫瓨鍌ㄨ皟鐢ㄦ槸鍚屾鐨勶紝鎻掍欢璋冪敤鏄?RPC锛堝紓姝ワ級**銆?
+**硬约束：框架的存储调用是同步的，插件调用是 RPC（异步）**。
 
-濡傛灉妗嗘灦姣忔 `shared.get('x')` 閮借璧颁竴娆¤法杩涚▼ RPC锛?
+如果框架每次 `shared.get('x')` 都要走一次跨进程 RPC：
 
-| 鎿嶄綔 | 鏈湴 SQLite | 璧版彃浠?RPC |
+| 操作 | 本地 SQLite | 走插件 RPC |
 |---|---|---|
-| 璇讳竴涓?key | ~10碌s | ~1-3ms锛?00-300 鍊嶏級 |
-| 涓€娆℃秷鎭垎鍙戦噷鐨勫娆¤鍐?| 寰绾х疮璁?| 姣绾х疮璁★紝娑堟伅涓€澶氬氨鍫?|
+| 读一个 key | ~10µs | ~1-3ms（100-300 倍） |
+| 一次消息分发里的多次读写 | 微秒级累计 | 毫秒级累计，消息一多就堵 |
 
-**娑堟伅鍒嗗彂閾捐矾涓婁笉鍏佽杩欑寤惰繜**銆?
+**消息分发链路上不允许这种延迟**。
 
-鎵€浠ワ細
+所以：
 
-- 鉂?`driver = "plugin"` 杩欑璁捐**涓嶅仛**
-- 鉁?妗嗘灦鑷繁鐨勫瓨鍌ㄥ彧鍦ㄥ唴缃殑 JSON / SQLite 涔嬮棿閫?
-- 鉁?鎻掍欢涔嬮棿鍏变韩**涓氬姟鏁版嵁**鐢ㄨ兘鍔涳紙`db.sqlite` 灏辨槸骞茶繖涓殑锛?
+- ❌ `driver = "plugin"` 这种设计**不做**
+- ✅ 框架自己的存储只在内置的 JSON / SQLite 之间选
+- ✅ 插件之间共享**业务数据**用能力（`db.sqlite` 就是干这个的）
 
-### 閭ｆ彃浠舵兂鐢ㄨ嚜宸辩殑鏁版嵁搴撴€庝箞鍔?
+### 那插件想用自己的数据库怎么办
 
-**涓ょ鍦烘櫙锛屽垎寮€澶勭悊**锛?
+**两种场景，分开处理**：
 
-**鈶?鎻掍欢瑕佸瓨鑷繁鐨勪笟鍔℃暟鎹?*锛堣鍗曘€佽闃呭垪琛ㄣ€佹娊绛捐褰曪級
+**① 插件要存自己的业务数据**（订单、订阅列表、抽签记录）
 
-鐢?`host.storage`锛?
+用 `host.storage`：
 
 ```js
 await host.storage.set('orders', [...])
 ```
 
-**瀹冪殑瀛樺偍浣嶇疆**锛歚data/plugins/<id>/data/storage.json`锛堟瘡鎻掍欢涓€涓?JSON 鏂囦欢锛夈€?
+**它的存储位置**：`data/plugins/<id>/data/storage.json`（每插件一个 JSON 文件）。
 
-**涓轰粈涔堜笉鏄?SQLite**锛氳繖鏄?*鎻掍欢绉佹湁鐨勫皬鏁版嵁**鈥斺€斿嚑 KB銆佸彧鍦ㄧ敤鎴锋敼璁剧疆鎴栨洿鏂颁笟鍔℃暟鎹椂鍐欍€?
-鏀?JSON 鍙嶈€屾柟渚夸綘鐩存帴鎵撳紑鐪嬨€佹柟渚垮浠姐€傛鏋跺唴閮ㄧ殑楂橀鏁版嵁鍜屽叡浜暟鎹墠璧?SQLite
-锛坄data/qixin.db`锛夈€?
+**为什么不是 SQLite**：这是**插件私有的小数据**——几 KB、只在用户改设置或更新业务数据时写。
+放 JSON 反而方便你直接打开看、方便备份。框架内部的高频数据和共享数据才走 SQLite
+（`data/qixin.db`）。
 
-**鈶?鎻掍欢瑕佺粰鍒汉鎻愪緵鏁版嵁搴撹兘鍔?*锛堝涓彃浠跺叡浜竴寮犺〃锛?
+**② 插件要给别人提供数据库能力**（多个插件共享一张表）
 
-**`db.sqlite` 鐜板湪鏄鏋跺唴缃兘鍔?*锛屼笉鐢ㄨ鎻掍欢銆?
+**`db.sqlite` 现在是框架内置能力**，不用装插件。
 
-**瀹冩槸鐙珛鐨勬暟鎹簱**锛坄data/plugins.db`锛夛紝鍜屾鏋跺唴閮ㄧ殑 KV锛坄data/qixin.db`锛?*鐗╃悊鍒嗗紑**鈥斺€?
-鎻掍欢鎵ц浠绘剰 SQL 涔熻涓嶅埌 `kv` 琛ㄣ€傝繖鏄埢鎰忕殑锛?
+**它是独立的数据库**（`data/plugins.db`），和框架内部的 KV（`data/qixin.db`）**物理分开**——
+插件执行任意 SQL 也读不到 `kv` 表。这是刻意的：
 
 ```js
-// 鎻掍欢鑳界湅鍒扮殑绌洪棿锛堣嚜宸卞缓琛級
+// 插件能看到的空间（自己建表）
 await host.capability('db.sqlite', { op: 'exec', sql: 'CREATE TABLE orders (...)' })
 
-// 妗嗘灦鐨?KV 琛ㄤ笉鍦ㄨ繖閲岋紝SELECT * FROM kv 浼氭姤 "no such table"
+// 框架的 KV 表不在这里，SELECT * FROM kv 会报 "no such table"
 ```
 
 
 ```js
-// 鐩存帴璋冿紝妗嗘灦鑷繁灏卞甫 SQLite
+// 直接调，框架自己就带 SQLite
 const r = await host.capability('db.sqlite', {
   op: 'all',                                    // exec | all | get
   sql: 'SELECT * FROM users WHERE id = ?',
   params: [123],
 })
-// r.data.rows / r.data.count锛坅ll锛?
-// r.data.affected / r.data.last_id锛坋xec锛?
-// r.data.row锛坓et锛屾煡涓嶅埌鏄?null锛?
+// r.data.rows / r.data.count（all）
+// r.data.affected / r.data.last_id（exec）
+// r.data.row（get，查不到是 null）
 ```
 
-**涓夌 op**锛?
+**三种 op**：
 
-| op | 鐢ㄩ€?| 杩斿洖 |
+| op | 用途 | 返回 |
 |---|---|---|
 | `exec` | INSERT / UPDATE / DELETE / DDL | `{affected, last_id}` |
-| `all` | 鏌ュ琛岋紙榛樿锛?| `{rows: [...], count}` |
-| `get` | **鏌ヤ竴琛?*锛堟寜涓婚敭/鍞竴閿級 | `{row: {...}}` 鎴?`{row: null}` |
+| `all` | 查多行（默认） | `{rows: [...], count}` |
+| `get` | **查一行**（按主键/唯一键） | `{row: {...}}` 或 `{row: null}` |
 
-**`get` 鏌ヤ笉鍒颁笉鎶ラ敊**鈥斺€旇繑鍥?`{row: null}`銆傝繖鏍?璇婚厤缃€佹病鏈夊氨鐢ㄩ粯璁ゅ€?
-涓嶇敤濂?try/catch锛?
+**`get` 查不到不报错**——返回 `{row: null}`。这样"读配置、没有就用默认值"
+不用套 try/catch：
 
 ```js
 const r = await host.capability('db.sqlite', {
   op: 'get',
   sql: 'SELECT content FROM persona WHERE name = ?',
-  params: ['绉佽亰'],
+  params: ['私聊'],
 })
-const content = r.data.row?.content || '榛樿浜鸿'
+const content = r.data.row?.content || '默认人设'
 ```
 
-**杩斿洖鏍煎紡**锛?
+**返回格式**：
 
 ```json
-{"rows": [{"id": 1, "name": "娴嬭瘯"}], "count": 1}
+{"rows": [{"id": 1, "name": "测试"}], "count": 1}
 ```
 
-**杩欐潯璺病鏈?RPC 寰€杩?*鈥斺€旀鏋惰嚜宸辨墽琛?SQL锛屽拰鎻掍欢鍦ㄥ悓涓€鍙版満鍣ㄤ笂銆?
+**这条路没有 RPC 往返**——框架自己执行 SQL，和插件在同一台机器上。
 
-**鎯虫崲鎴?MySQL/PostgreSQL**锛熼偅鎵嶉渶瑕佽嚜宸卞啓鏈嶅姟鎻掍欢鎻愪緵鑳藉姏銆?
+**想换成 MySQL/PostgreSQL**？那才需要自己写服务插件提供能力。
 
-### 杩佺Щ
+### 迁移
 
-浠?`json` 鍒囧埌 `sqlite` 鏃讹紝棣栨鍚姩鑷姩杩侊細
+从 `json` 切到 `sqlite` 时，首次启动自动迁：
 
 ```
-1. 璇?data/store.json锛堟垨 data/shared.json锛?
-2. 鐩爣 bucket 涓虹┖鎵嶅啓
-3. 鍐欏畬鏍囪锛屼笅娆′笉閲嶅杩?
+1. 读 data/store.json（或 data/shared.json）
+2. 目标 bucket 为空才写
+3. 写完标记，下次不重复迁
 ```
 
-**涓嶄細瑕嗙洊鏂版暟鎹?*鈥斺€斿鏋滀綘宸茬粡鐢?SQLite 璺戜簡涓€娈垫椂闂村啀鍒囧洖 JSON 鍙堝垏鍥炴潵锛屾棫鏁版嵁涓嶄細鎶婃柊鐨勫啿鎺夈€?
+**不会覆盖新数据**——如果你已经用 SQLite 跑了一段时间再切回 JSON 又切回来，旧数据不会把新的冲掉。
 
-### 澶囦唤
+### 备份
 
 ```powershell
-# SQLite锛氱洿鎺ユ嫹涓変釜鏂囦欢锛圵AL 妯″紡锛?
+# SQLite：直接拷三个文件（WAL 模式）
 Copy-Item data\qixin.db* backup\
 ```
 
-**娉ㄦ剰 `-wal` 鍜?`-shm` 涓€璧锋嫹**锛屽惁鍒欏彲鑳戒涪鏈€杩戠殑浜嬪姟銆?
+**注意 `-wal` 和 `-shm` 一起拷**，否则可能丢最近的事务。
 
-## 6.13 鍦ㄨ櫄鎷熺兢閲岃皟鎻掍欢
+## 6.13 在虚拟群里调插件
 
-鎺у埗鍙?`/chat` 椤甸潰宸﹁竟鏈変釜 **馃И 铏氭嫙缇?*銆傜偣杩涘幓锛屼綘灏辨槸涓櫘閫氱兢鍛橈細
+控制台 `/chat` 页面左边有个 **🧪 虚拟群**。点进去，你就是个普通群员：
 
 ```
-浣狅紙铏氭嫙缇ゅ憳锛?
-  /echo 浣犲ソ
+你（虚拟群员）
+  /echo 你好
 
-鏈哄櫒浜?
-  浣犲ソ
-  锛堜綘宸?echo 1 娆★級
+机器人
+  你好
+  （你已 echo 1 次）
 
-  鍒嗗彂鑰楁椂 22ms 路 鍥炲０
+  分发耗时 22ms · 回声
 ```
 
-**瀹冭蛋鐨勬槸瀹屾暣鍒嗗彂閾捐矾**锛氬墠缂€鍓ョ 鈫?鏉冮檺鍒ゅ畾 鈫?鎻掍欢鍒嗗彂 鈫?鑳藉姏璋冪敤 鈫?鍥炲銆?
+**它走的是完整分发链路**：前缀剥离 → 权限判定 → 插件分发 → 能力调用 → 回复。
 
-**鍜岀湡瀹炴秷鎭殑鍖哄埆鍙湁涓や釜**锛?
+**和真实消息的区别只有两个**：
 
-| | 鐪熷疄娑堟伅 | 铏氭嫙缇?|
+| | 真实消息 | 虚拟群 |
 |---|---|---|
-| 鏉ユ簮 | OneBot 鎺ㄩ€?| 鎺у埗鍙版敞鍏?|
-| 鍥炲鍘诲悜 | 鐪熷疄 QQ 缇?| 鍙樉绀哄湪缃戦〉涓?|
+| 来源 | OneBot 推送 | 控制台注入 |
+| 回复去向 | 真实 QQ 群 | 只显示在网页上 |
 
-**涓夊眰淇濇姢纭繚涓嶅彂閿欏湴鏂?*锛?
+**三层保护确保不发错地方**：
 
-1. 鍏ㄥ眬闈欓煶锛坄Queue.Mute`锛夆€斺€旀祴璇曟湡闂存墍鏈夊彂閫佷涪寮?
-2. 鎹曡幏锛坄Queue.BeginCapture`锛夆€斺€旀妸鎯冲彂鐨勬秷鎭敹涓嬫潵娓叉煋
-3. 鍋囪处鍙凤紙`__inject_test__`锛夆€斺€旀壘涓嶅埌鐪熷疄杩炴帴
+1. 全局静音（`Queue.Mute`）——测试期间所有发送丢弃
+2. 捕获（`Queue.BeginCapture`）——把想发的消息收下来渲染
+3. 假账号（`__inject_test__`）——找不到真实连接
 
-**鍓綔鐢ㄦ槸鐪熷疄鐨?*锛氭彃浠跺啓鐨勬枃浠躲€佽皟鐨勫閮?API 閮戒細鐪熺殑鎵ц銆?
-鍙湁"鍙戞秷鎭埌 QQ"杩欎竴姝ヨ鎷︿綇銆?
+**副作用是真实的**：插件写的文件、调的外部 API 都会真的执行。
+只有"发消息到 QQ"这一步被拦住。
 
-**韬唤鍙互鍒囨崲**锛氳緭鍏ユ涓婃柟鏈変笅鎷夐€夋嫨鈥斺€?
+**身份可以切换**：输入框上方有下拉选择——
 
-| 韬唤 | `user_id` | `role` | 鐢ㄦ潵娴?|
+| 身份 | `user_id` | `role` | 用来测 |
 |---|---|---|---|
-| 涓讳汉 | config 鐨?`[owner].users[0]` | `owner` | 鍛戒护鑳界敤 |
-| 缇ょ鐞?| 20001 | `admin` | `require_role = "admin"` |
-| 绾矾浜?| 30001 | `member` | 鐧藉悕鍗曟嫆缁濄€侀潤榛樻嫆缁?|
+| 主人 | config 的 `[owner].users[0]` | `owner` | 命令能用 |
+| 群管理 | 20001 | `admin` | `require_role = "admin"` |
+| 纯路人 | 30001 | `member` | 白名单拒绝、静默拒绝 |
 
-**涓讳汉 QQ 鍦ㄥ摢閰?*锛氭帶鍒跺彴銆屾潈闄愩€嶉〉椤堕儴鐨勩€屼富浜?QQ銆嶈〃鍗曪紝
-鏀瑰畬绔嬪嵆鐢熸晥锛堥噸寤烘潈闄愬垽瀹氬櫒锛屼笉鐢ㄩ噸鍚級銆?
+**主人 QQ 在哪配**：控制台「权限」页顶部的「主人 QQ」表单，
+改完立即生效（重建权限判定器，不用重启）。
 
-**鎬庝箞鐢?*锛?
+**怎么用**：
 
-1. 鏀规彃浠朵唬鐮侊紙`dist/<id>/app/index.js`锛?
-2. `qixinpack pack` + 涓㈣繘 `plugins/`锛堟垨鑰呯敤鎻掍欢椤电殑"閲嶈浇"锛?
-3. `/chat` 閲岀偣铏氭嫙缇わ紝閫変釜韬唤锛屽彂涓€鍙ヨ瘽
-4. 鐪嬪洖澶嶅拰鑰楁椂锛屼笉婊℃剰灏卞洖鍘绘敼
+1. 改插件代码（`dist/<id>/app/index.js`）
+2. `qixinpack pack` + 丢进 `plugins/`（或者用插件页的"重载"）
+3. `/chat` 里点虚拟群，选个身份，发一句话
+4. 看回复和耗时，不满意就回去改
 
-**涓嶇敤杩?QQ銆佷笉鐢ㄥ埛缇ゃ€佷笉鐢ㄧ炕鏃ュ織**銆?
+**不用连 QQ、不用刷群、不用翻日志**。
 
-## 6.14 闈炴枃鏈秷鎭殑鏄剧ず
+## 6.14 非文本消息的显示
 
-鎺у埗鍙拌亰澶╅潰鏉垮**娌℃湁鏂囧瓧鐨勬秷鎭?*浼氱敤鏂规嫭鍙锋爣绫诲瀷锛?
+控制台聊天面板对**没有文字的消息**会用方括号标类型：
 
-| 娑堟伅娈?| 鏄剧ず |
+| 消息段 | 显示 |
 |---|---|
-| `forward` | `[鑱婂ぉ璁板綍]` |
-| `image` | `[鍥剧墖]` |
-| `record` | `[璇煶]` |
-| `video` | `[瑙嗛]` |
-| `file` | `[鏂囦欢]` |
-| `json` / `xml` | `[鍗＄墖娑堟伅]` |
-| `reply` | `[鍥炲]` |
-| `poke` | `[鎴充竴鎴砞` |
-| `face` | `[琛ㄦ儏]` |
-| `at` | `@QQ鍙穈 |
-| 鍏跺畠 | `[娈电被鍨媇` |
+| `forward` | `[聊天记录]` |
+| `image` | `[图片]` |
+| `record` | `[语音]` |
+| `video` | `[视频]` |
+| `file` | `[文件]` |
+| `json` / `xml` | `[卡片消息]` |
+| `reply` | `[回复]` |
+| `poke` | `[戳一戳]` |
+| `face` | `[表情]` |
+| `at` | `@QQ号` |
+| 其它 | `[段类型]` |
 
-**涓轰粈涔堣杩欐牱**锛歚session.raw_text` 鍙惈 `text` 娈碉紝绾浘鐗?鑱婂ぉ璁板綍鐨勬秷鎭槸绌虹殑銆?
-妗嗘灦浼氬厛鐢?`segmentsText` 鍏滃簳锛屽墠绔啀鍏滀竴灞?`[娑堟伅]`锛屾墍浠ラ潰鏉夸笂涓嶄細鍑虹幇绌虹櫧琛屻€?
+**为什么要这样**：`session.raw_text` 只含 `text` 段，纯图片/聊天记录的消息是空的。
+框架会先用 `segmentsText` 兜底，前端再兜一层 `[消息]`，所以面板上不会出现空白行。
 
-**鎻掍欢渚?*锛氬鏋滀綘瑕佸鐞嗚繖浜涙秷鎭紝璇?`session.segments`锛堝師濮嬫鏁扮粍锛夛紝鍒寚鏈?`session.text`銆?
+**插件侧**：如果你要处理这些消息，读 `session.segments`（原始段数组），别指望 `session.text`。
 
-### 寮曠敤/鍥炲涓婁笅鏂?
+### 引用/回复上下文
 
-缇ら噷"鍥炲鏌愭潯娑堟伅鍐嶈璇?鏄?AI 鎻掍欢鏈€甯歌鐨勮緭鍏ュ舰鎬侊紝session 閲屾湁鐜版垚鐨勶細
+群里"回复某条消息再说话"是 AI 插件最常见的输入形态，session 里有现成的：
 
 ```js
 async handle_message({ session }) {
   if (session.reply_id) {
-    // reply 鏄涓昏皟 get_msg 鎹㈠洖鐨勮寮曠敤鍐呭锛涙嬁涓嶅埌鏃跺瓧娈垫暣涓渷鐣ワ紙娑堟伅宸叉挙閿€/鍗忚绔笉鏀寔锛?
-    const who = session.reply?.nickname || session.reply?.user_id || '鏌愪汉'
-    console.log(`浠栧湪鍥炲 ${who} 鐨勶細${session.reply?.text || '(鎷夸笉鍒板師鏂?'}`)
+    // reply 是宿主调 get_msg 换回的被引用内容；拿不到时字段整个省略（消息已撤销/协议端不支持）
+    const who = session.reply?.nickname || session.reply?.user_id || '某人'
+    console.log(`他在回复 ${who} 的：${session.reply?.text || '(拿不到原文)'}`)
   }
-  // 鍙嬁鍒?ID銆佸唴瀹硅嚜宸卞洖鏌ヤ篃琛岋細
+  // 只拿到 ID、内容自己回查也行：
   // await host.callOnebot('get_msg', { message_id: session.reply_id })
 }
 ```
 
-- `session.reply_id`锛氳寮曠敤娑堟伅鐨?ID锛屽彧瑕?reply 娈靛甫浜?id 灏辫兘瑙ｆ瀽锛堝崗璁鏃犲叧锛?
-- `session.reply`锛歚{user_id, nickname, text, segments}`锛屾嬁涓嶅埌鏃?*瀛楁鏁翠釜鐪佺暐**锛坲ndefined锛屼笉鏄?null锛夈€?
-  `text` 鏄寮曠敤娑堟伅閲岀殑绾枃鏈嫾鎺ワ紙绾浘/琛ㄦ儏鐨勫紩鐢ㄦ病鏈?text 瀛楁锛夛紱鍥?琛ㄦ儏绛夊師濮嬫鍦?`segments` 閲?
-- 瀹屾暣瀛楁璇存槑瑙?`API.md 搂4.1`
+- `session.reply_id`：被引用消息的 ID，只要 reply 段带了 id 就能解析（协议端无关）
+- `session.reply`：`{user_id, nickname, text, segments}`，拿不到时**字段整个省略**（undefined，不是 null）。
+  `text` 是被引用消息里的纯文本拼接（纯图/表情的引用没有 text 字段）；图/表情等原始段在 `segments` 里
+- 完整字段说明见 `API.md §4.1`
 
-## 6.15 鍗曟娑堟伅杩借釜
+## 6.15 单次消息追踪
 
-铏氭嫙缇ら噷姣忔潯鍥炲涓嬮潰鏈変釜鍙互灞曞紑鐨勩€岃拷韪€嶏細
-
-```
-鍒嗗彂鑰楁椂 22ms 路 鍥炲０
-鈻?杩借釜 t3-1a2b 路 澶勭悊瀹屾垚 路 22ms
-    路 鏀跺埌 鈥?浠庢帶鍒跺彴娉ㄥ叆
-    路 鍒嗗彂 鈥?寮€濮?
-    路 鎻掍欢銆孊绔欒闃呫€嶁€?鏈棰?
-    路 鎻掍欢銆屽浗 G 鍛ㄦ姤銆嶁€?鏈棰?
-    路 鎻掍欢銆屽洖澹般€嶁€?璁ら
-    路 瀹屾垚
-    路 鍙戦€?鈥?鎹曡幏 1 鏉?
-```
-
-**琚潈闄愭嫤浣忕殑鏃跺€?*锛?
+虚拟群里每条回复下面有个可以展开的「追踪」：
 
 ```
-鈻?杩借釜 t4-3c4d 路 鏉冮檺锛堟櫤鑳藉灞咃級锛氭潈闄愪笉瓒?路 21ms
-    路 鏀跺埌 鈥?浠庢帶鍒跺彴娉ㄥ叆
-    路 鍒嗗彂 鈥?寮€濮?
-    路 鎻掍欢銆屽洖澹般€嶁€?鏈棰?
-    鉁?鏉冮檺銆屾櫤鑳藉灞呫€嶁€?鏉冮檺涓嶈冻     鈫?绾㈣壊
-    路 鎻掍欢銆屽叧閿瘝鍥炲銆嶁€?鏈棰?
-    路 鍙戦€?鈥?娌℃湁鍥炲
+分发耗时 22ms · 回声
+▸ 追踪 t3-1a2b · 处理完成 · 22ms
+    · 收到 — 从控制台注入
+    · 分发 — 开始
+    · 插件「B站订阅」— 未认领
+    · 插件「国 G 周报」— 未认领
+    · 插件「回声」— 认领
+    · 完成
+    · 发送 — 捕获 1 条
 ```
 
-**涓€鐪肩湅鍑烘槸"娌″尮閰嶄笂"杩樻槸"琚潈闄愭嫤浜?**鈥斺€斾笉鐢ㄧ炕鏃ュ織銆?
+**被权限拦住的时候**：
 
-**杩斿洖缁撴瀯**锛坄/api/chat/inject`锛夛細
+```
+▸ 追踪 t4-3c4d · 权限（智能家居）：权限不足 · 21ms
+    · 收到 — 从控制台注入
+    · 分发 — 开始
+    · 插件「回声」— 未认领
+    ✗ 权限「智能家居」— 权限不足     ← 红色
+    · 插件「关键词回复」— 未认领
+    · 发送 — 没有回复
+```
+
+**一眼看出是"没匹配上"还是"被权限拦了"**——不用翻日志。
+
+**返回结构**（`/api/chat/inject`）：
 
 ```json
 "trace": {
   "id": "t4-3c4d",
-  "verdict": "鏉冮檺锛堟櫤鑳藉灞咃級锛氭潈闄愪笉瓒?,
+  "verdict": "权限（智能家居）：权限不足",
   "total_ms": 21,
   "stages": [
-    {"name": "鏉冮檺", "plugin": "home-assistant", "ok": false, "reason": "鏉冮檺涓嶈冻"}
+    {"name": "权限", "plugin": "home-assistant", "ok": false, "reason": "权限不足"}
   ]
 }
 ```
 
-**`verdict` 浼樺厛鎶ュ師鍥?*锛氭潈闄?鈫?鎻掍欢鎶ラ敊 鈫?鍙戦€佸け璐ワ紝浠庡墠寰€鍚庢壘绗竴涓兘瑙ｉ噴"涓轰粈涔堟病鎴?鐨勩€?
+**`verdict` 优先报原因**：权限 → 插件报错 → 发送失败，从前往后找第一个能解释"为什么没成"的。
 
-**浠ｇ爜閲屾€庝箞鐢?*锛?
+**代码里怎么用**：
 
 ```go
 sess.Trace = trace.New(sess.Text)
-sess.Trace.Add("鏀跺埌", "", true, "浠庢帶鍒跺彴娉ㄥ叆")
-mgr.Dispatch(ctx, sess)      // 鍐呴儴鑷姩鍔?鍒嗗彂""鏉冮檺""鎻掍欢"闃舵
+sess.Trace.Add("收到", "", true, "从控制台注入")
+mgr.Dispatch(ctx, sess)      // 内部自动加"分发""权限""插件"阶段
 fmt.Println(sess.Trace.Verdict())
 ```
 
-**娉ㄦ剰**锛歵race 鍙湪**鎺у埗鍙版敞鍏?*鏃剁敓鎴愩€?
-鐪熷疄娑堟伅涔熻蛋 `Dispatch`锛屼絾 trace 涓嶈惤搴擄紙閬垮厤姣忔潯娑堟伅閮藉瓨涓€浠斤級銆?
+**注意**：trace 只在**控制台注入**时生成。
+真实消息也走 `Dispatch`，但 trace 不落库（避免每条消息都存一份）。
 
-## 6.16 涓ゆ浜や簰锛氱瓑鐢ㄦ埛涓嬩竴鏉℃秷鎭?
+## 6.16 两步交互：等用户下一条消息
 
-缁戝畾璐﹀彿銆佸垎姝ヨ缃€佸皬娓告垙杩欑被娴佺▼锛屼笉鐢ㄨ嚜宸卞瓨"鎴戝湪绛夎皝"锛?
+绑定账号、分步设置、小游戏这类流程，不用自己存"我在等谁"：
 
 ```js
 async handle_message({ session }) {
   const text = (session.text ?? '').trim()
   if (text !== 'bind') return { handled: false }
 
-  const chat = chatOf(session)   // 宸插寘鍚?user_id锛屽涓绘寜"璋佸洖绛?鎶曢€?
+  const chat = chatOf(session)   // 已包含 user_id，宿主按"谁回答"投递
 
-  const name = await host.ask(chat, '璇疯緭鍏ヨ缁戝畾鐨勫悕瀛楋紙30 绉掑唴锛夛細', { timeout_sec: 30 })
+  const name = await host.ask(chat, '请输入要绑定的名字（30 秒内）：', { timeout_sec: 30 })
   if (!name) {
-    await host.reply(chat, '瓒呮椂锛屽凡鍙栨秷')
+    await host.reply(chat, '超时，已取消')
     return { handled: true }
   }
-  await host.reply(chat, `缁戝畾鎴愬姛锛?{name}`)
+  await host.reply(chat, `绑定成功：${name}`)
   return { handled: true }
 }
 ```
 
-**娴佺▼**锛?
+**流程**：
 
 ```
-鐢ㄦ埛: /bind
-鏈哄櫒浜? 璇疯緭鍏ヨ缁戝畾鐨勫悕瀛楋紙30 绉掑唴锛夛細
-鐢ㄦ埛: 灏忔槑
-鏈哄櫒浜? 缁戝畾鎴愬姛锛氬皬鏄?
+用户: /bind
+机器人: 请输入要绑定的名字（30 秒内）：
+用户: 小明
+机器人: 绑定成功：小明
 ```
 
-**涓棿閭ｆ潯"灏忔槑"涓嶄細瑙﹀彂浠讳綍鎻掍欢**鈥斺€斿涓荤洿鎺ユ妸瀹冧氦缁欑瓑寰呬腑鐨?`ask`銆?
+**中间那条"小明"不会触发任何插件**——宿主直接把它交给等待中的 `ask`。
 
-**鍑犱釜缁嗚妭**锛?
+**几个细节**：
 
-| 闂 | 绛旀 |
+| 问题 | 答案 |
 |---|---|
-| 瓒呮椂鎬庝箞鍔烇紵 | 杩斿洖绌哄瓧绗︿覆锛宍if (!name)` 灏辫兘澶勭悊 |
-| 鍒汉鎻掕瘽浼氭€庢牱锛?| 鍙 `user_id` 鍖归厤鐨勯偅涓汉锛屽叾瀹冩秷鎭甯稿垎鍙?|
-| 澶氳处鍙蜂細涓插悧锛?| 涓嶄覆銆傜瓑寰呴敭鏄?璐﹀彿+浼氳瘽+鐢ㄦ埛锛屽悓涓€缇ゅ彿鍦ㄤ袱涓处鍙蜂笅鏄袱涓嫭绔嬬瓑寰?|
-| 绛夌殑鏃跺€欒兘鏀跺埌鍒殑鍛戒护鍚楋紵 | 閭ｄ釜浜哄彂鍒殑涔熺畻"鍥炵瓟"锛堢畝鍗曠矖鏆达紝浣嗗彲棰勬湡锛?|
-| 鑳界瓑鍑犺疆锛?| 鎯崇瓑鍑犺疆灏辫皟鍑犳 `host.ask` |
-| 瓒呮椂涓婇檺锛?| 鍒秴杩?5 鍒嗛挓鈥斺€斿畠浼氶樆濉炶繖涓彃浠剁殑 `handle_message` |
-| 浼氭嫋绱埆鐨勭兢鍚楋紵 | **鐪?`concurrency`**锛岃涓?|
+| 超时怎么办？ | 返回空字符串，`if (!name)` 就能处理 |
+| 别人插话会怎样？ | 只认 `user_id` 匹配的那个人，其它消息正常分发 |
+| 多账号会串吗？ | 不串。等待键是 账号+会话+用户，同一群号在两个账号下是两个独立等待 |
+| 等的时候能收到别的命令吗？ | 那个人发别的也算"回答"（简单粗暴，但可预期） |
+| 能等几轮？ | 想等几轮就调几次 `host.ask` |
+| 超时上限？ | 别超过 5 分钟——它会阻塞这个插件的 `handle_message` |
+| 会拖累别的群吗？ | **看 `concurrency`**，见下 |
 
-### `host.ask` 鏈熼棿浼氬崰浣忎粈涔?
+### `host.ask` 期间会占住什么
 
-| `concurrency` | 绛夊洖绛旀椂锛屽埆鐨勭兢鑳界敤杩欎釜鎻掍欢鍚?|
+| `concurrency` | 等回答时，别的群能用这个插件吗 |
 |---|---|
-| 榛樿锛坄plugin`锛?| 鉂?涓嶈兘锛屾墍鏈夌兢鎺掗槦 |
-| `"session"` | 鉁?鑳斤紝鍙崰浣?*閭ｄ釜缇?* |
+| 默认（`plugin`） | ❌ 不能，所有群排队 |
+| `"session"` | ✅ 能，只占住**那个群** |
 
-**鍋氶暱浜や簰鐨勬彃浠讹紙缁戝畾銆佸悜瀵笺€佸皬娓告垙锛夎閰?`session`**锛?
+**做长交互的插件（绑定、向导、小游戏）请配 `session`**：
 
 ```toml
 concurrency = "session"
@@ -2845,89 +2845,89 @@ id = "myplugin.bind"
 usage = "bind"
 ```
 
-瀹炴祴锛堟彃浠剁瓑 30 绉掑洖绛旓紝涓や釜缇ゅ悓鏃惰繘鏉ワ級锛?
+实测（插件等 30 秒回答，两个群同时进来）：
 
 ```
-plugin 妯″紡锛? 缇 杩涘叆绛夊緟锛岀兢B 骞茬瓑 30 绉?
-session 妯″紡锛?缇銆佺兢B 鍚屾椂杩涘叆绛夊緟锛屽悇绛斿悇鐨?
+plugin 模式：  群A 进入等待，群B 干等 30 秒
+session 模式： 群A、群B 同时进入等待，各答各的
 ```
 
-**鍚屼竴涓兢閲?*杩樻槸瑕佹帓闃熲€斺€旈槻姝㈠悓涓€缇よ繛鍙戜袱鏉℃墦涔变氦浜掓祦绋嬨€?
+**同一个群里**还是要排队——防止同一群连发两条打乱交互流程。
 
-**瓒呮椂璁惧お闀夸細涓€鐩村崰鐫€**锛歚session` 鍙崰涓€涓兢锛宍plugin` 鍗犳暣涓彃浠躲€?
-鎵€浠ヨ秴杩?5 鍒嗛挓鐨勪氦浜掑缓璁媶鎴愬杞煭绛夊緟銆?
+**超时设太长会一直占着**：`session` 只占一个群，`plugin` 占整个插件。
+所以超过 5 分钟的交互建议拆成多轮短等待。
 
-**铏氭嫙缇ら噷娴嬭瘯**锛氱涓€姝ュ拰绗簩姝ヨ**鐢ㄥ悓涓€涓韩浠?*锛坄user_id` 瑕佷竴鑷达級銆?
-榛樿鐨勩€屼富浜恒€嶈韩浠芥槸 config 閲岀殑 owner锛屼袱姝ラ兘鏄悓涓€涓?QQ锛岃兘瀵逛笂銆?
+**虚拟群里测试**：第一步和第二步要**用同一个身份**（`user_id` 要一致）。
+默认的「主人」身份是 config 里的 owner，两步都是同一个 QQ，能对上。
 
-**鎺у埗鍙版樉绀?*锛氱浜屾鐨?trace 浼氭樉绀?
+**控制台显示**：第二步的 trace 会显示
 
 ```
-路 浜や簰 鈥?琚?host.ask 娑堣垂
+· 交互 — 被 host.ask 消费
 ```
 
-**娉ㄦ剰**锛氳櫄鎷熺兢閲岀浜屾鐨?缁戝畾鎴愬姛"鍙兘鏄剧ず涓嶅嚭鏉モ€斺€?
-鍥犱负 `ask` 璺ㄤ簡涓ゆ璇锋眰锛岀浜屾鐨勫洖澶嶅湪绗竴娆＄殑鎹曡幏绐楀彛涔嬪銆?
+**注意**：虚拟群里第二步的"绑定成功"可能显示不出来——
+因为 `ask` 跨了两次请求，第二次的回复在第一次的捕获窗口之外。
 
-**鐪熷疄娑堟伅璺緞鐜板湪鏄甯哥殑**锛氭鏋跺湪娑堟伅鍏ュ彛灏辨煡 ask锛?
-鍥炵瓟涓嶄細鎺掑湪绛夊緟涓殑閭ｆ潯娑堟伅鍚庨潰锛堣 `ARCHITECTURE.md` 搂3.5锛夈€?
+**真实消息路径现在是正常的**：框架在消息入口就查 ask，
+回答不会排在等待中的那条消息后面（见 `ARCHITECTURE.md` §3.5）。
 
-## 6.17 闀夸换鍔★細鍒牭浣忔秷鎭鐞?
+## 6.17 长任务：别堵住消息处理
 
-`handle_message` 鏈?30 绉掕秴鏃躲€?*鍋氶暱娲荤殑姝ｇ‘濮垮娍**锛?
+`handle_message` 有 30 秒超时。**做长活的正确姿势**：
 
 ```js
 async handle_message({ session }) {
   if (session.text.trim() !== 'report') return { handled: false }
 
-  host.background(session, '鐢熸垚鏃ユ姤', async () => {
-    const data = await slowFetch()             // 60 绉掍篃鏃犳墍璋?
+  host.background(session, '生成日报', async () => {
+    const data = await slowFetch()             // 60 秒也无所谓
     await host.reply(chatOf(session), data)
   })
 
-  await host.reply(chatOf(session), '鍦ㄧ敓鎴愪簡锛岀◢绛?)
-  return { handled: true }                      // 绔嬪埢杩斿洖锛屼笉鍗犱細璇?
+  await host.reply(chatOf(session), '在生成了，稍等')
+  return { handled: true }                      // 立刻返回，不占会话
 }
 ```
 
-**鐢ㄦ埛鐪嬪埌**锛?
+**用户看到**：
 
 ```
-鐢ㄦ埛: /report
-鏈哄櫒浜? 鍦ㄧ敓鎴愪簡锛岀◢绛?     鈫?绔嬪埢鍥?
-锛?0 绉掑悗锛?
-鏈哄櫒浜? [鏃ユ姤鍐呭]          鈫?鍚庡彴浠诲姟鍙戠殑
+用户: /report
+机器人: 在生成了，稍等      ← 立刻回
+（60 秒后）
+机器人: [日报内容]          ← 后台任务发的
 ```
 
-**瀵规瘮**锛?
+**对比**：
 
-| 鍐欐硶 | 0-30 绉?| 30 绉掑悗 |
+| 写法 | 0-30 秒 | 30 秒后 |
 |---|---|---|
-| 鐩存帴鍦?`handle_message` 閲?await | 浼氳瘽琚崰浣?| **瓒呮椂澶辫触** |
-| `host.background` | 绔嬪埢杩斿洖 | 浠诲姟缁х画璺?|
+| 直接在 `handle_message` 里 await | 会话被占住 | **超时失败** |
+| `host.background` | 立刻返回 | 任务继续跑 |
 
-**涓変釜娉ㄦ剰鐐?*锛?
+**三个注意点**：
 
-1. **瀹冧笉娲昏繃閲嶅惎**鈥斺€旀彃浠惰繘绋嬫浜嗕换鍔″氨娌′簡锛涜缁窇灏辨妸杩涘害/涓婃鏃堕棿瀛?`host.storage`锛屽惎鍔ㄦ椂琛ヤ竴娆°€?
-2. **鎺у埗鍙板彲瑙?*鈥斺€斻€屽伐鍏枫€嶉〉鏈夊悗鍙颁换鍔¤〃锛岃兘鐪嬪埌鍝簺杩樺湪璺戙€?
-3. **澶辫触鍙鏃ュ織**鈥斺€斿悗鍙颁换鍔＄殑寮傚父涓嶄細鍙戝埌缇ら噷锛堥伩鍏嶅埛灞忥級锛?
-   鎻掍欢鑷繁鍐冲畾瑕佷笉瑕侀€氱煡鐢ㄦ埛銆?
+1. **它不活过重启**——插件进程死了任务就没了；要续跑就把进度/上次时间存 `host.storage`，启动时补一次。
+2. **控制台可见**——「工具」页有后台任务表，能看到哪些还在跑。
+3. **失败只记日志**——后台任务的异常不会发到群里（避免刷屏），
+   插件自己决定要不要通知用户。
 
-**浠€涔堟椂鍊欒鐢ㄥ畾鏃朵换鍔¤€屼笉鏄悗鍙颁换鍔?*锛?
+**什么时候该用定时任务而不是后台任务**：
 
-| 闇€姹?| 鐢ㄤ粈涔?|
+| 需求 | 用什么 |
 |---|---|
-| 鐢ㄦ埛瑙﹀彂銆佽窇涓€娆?| `host.background` |
-| 姣忓ぉ 9 鐐硅窇 | 鎻掍欢鍐?`setTimeout` 绠楀埌 9 鐐?|
-| 姣?20 绉掕疆璇?| 鎻掍欢鍐?`setInterval` |
-| 鐢ㄦ埛瑙﹀彂浣嗗彲鑳借璺?5 鍒嗛挓 | `host.background` |
-| 闇€瑕侀噸鍚悗缁х画 | 杩涘害瀛?`host.storage`锛屽惎鍔ㄦ椂缁窇 |
+| 用户触发、跑一次 | `host.background` |
+| 每天 9 点跑 | 插件内 `setTimeout` 算到 9 点 |
+| 每 20 秒轮询 | 插件内 `setInterval` |
+| 用户触发但可能要跑 5 分钟 | `host.background` |
+| 需要重启后继续 | 进度存 `host.storage`，启动时续跑 |
 
-## 6.18 瀹氭椂浠诲姟锛堝彂琛岀増锛?
+## 6.18 定时任务（发行版）
 
-鍙戣鐗堟病鏈夋鏋惰皟搴︼紝鎻掍欢甯搁┗锛岃嚜宸辫捣璁℃椂鍣ㄣ€?
+发行版没有框架调度，插件常驻，自己起计时器。
 
-### 鍥哄畾闂撮殧
+### 固定间隔
 
 ```js
 serve({
@@ -2938,7 +2938,7 @@ serve({
 })
 ```
 
-### 姣忓ぉ鍥哄畾鏃堕棿
+### 每天固定时间
 
 ```js
 function scheduleDaily(hour, minute, fn) {
@@ -2953,16 +2953,16 @@ function scheduleDaily(hour, minute, fn) {
 }
 ```
 
-### 娉ㄦ剰
+### 注意
 
-1. 璁℃椂鍣ㄦ斁鍦?`initialize`锛岃兘鎷垮埌璁剧疆
-2. 瀹氭椂鍣ㄥ洖璋冨繀椤?`catch`锛屽惁鍒欎竴娆″紓甯稿彲鑳戒腑鏂?
-3. 閲嶅惎浼氶噸鏂拌鏃讹紱闇€瑕佷笉閲嶇疆灏辨妸涓婃鎵ц鏃堕棿/杩涘害瀛?`host.storage`
-4. 瀹氭椂浠诲姟鍑洪敊鍙湪鏃ュ織閲岋紝鏄惁閫氱煡鐢ㄦ埛鐢辨彃浠跺喅瀹?
+1. 计时器放在 `initialize`，能拿到设置
+2. 定时器回调必须 `catch`，否则一次异常可能中断
+3. 重启会重新计时；需要不重置就把上次执行时间/进度存 `host.storage`
+4. 定时任务出错只在日志里，是否通知用户由插件决定
 
-## 6.19 缁撴瀯鍖栧懡浠わ細璁╁涓诲府浣犺В鏋愬弬鏁?
+## 6.19 结构化命令：让宿主帮你解析参数
 
-浠ュ墠鎻掍欢寰楄嚜宸卞共杩欎簺锛?
+以前插件得自己干这些：
 
 ```js
 async handle_message({ session }) {
@@ -2970,32 +2970,32 @@ async handle_message({ session }) {
   if (!text.startsWith('weather ')) return { handled: false }
   const city = text.slice(8).trim()
   if (!city) {
-    await host.reply(chatOf(session), '鐢ㄦ硶锛?weather <鍩庡競>')
+    await host.reply(chatOf(session), '用法：/weather <城市>')
     return { handled: true }
   }
-  // 缁堜簬鎷垮埌 city 浜?
+  // 终于拿到 city 了
 }
 ```
 
-**鐜板湪鍙互鍦?manifest 閲屽０鏄庯紝瀹夸富瑙ｆ瀽濂藉缁欎綘**锛?
+**现在可以在 manifest 里声明，宿主解析好塞给你**：
 
 ```toml
 [[commands]]
 id = "weather.current"
 usage = "weather <city>"
-description = "鏌ュぉ姘?
-args = { city = { type = "string", required = true, help = "鍩庡競鍚? } }
+description = "查天气"
+args = { city = { type = "string", required = true, help = "城市名" } }
 ```
 
-鎻掍欢鏀跺埌鐨?`session`锛?
+插件收到的 `session`：
 
 ```json
 {
-  "text": "weather 涓婃捣",
+  "text": "weather 上海",
   "command": {
     "id": "weather.current",
     "name": "weather",
-    "args": { "city": "涓婃捣" },
+    "args": { "city": "上海" },
     "missing": []
   }
 }
@@ -3003,23 +3003,23 @@ args = { city = { type = "string", required = true, help = "鍩庡競鍚? } }
 
 ```js
 async handle_message({ session }) {
-  if (!session.command) return { handled: false }   // 涓嶆槸鎴戠殑鍛戒护
+  if (!session.command) return { handled: false }   // 不是我的命令
   const { city } = session.command.args
   if (session.command.missing.length > 0) {
-    // 缂哄繀濉弬鏁帮細鎻愮ず鐢ㄦ硶锛屽埆鎷?undefined 寰€涓嬭蛋
+    // 缺必填参数：提示用法，别拿 undefined 往下走
   }
 }
 ```
 
-### 鍙傛暟绫诲瀷
+### 参数类型
 
-| `type` | 琛屼负 |
+| `type` | 行为 |
 |---|---|
-| `string` | 鍙栦竴涓瘝锛堥粯璁わ級 |
-| `int` | 鍙栦竴涓瘝锛屾彃浠惰嚜宸?`parseInt`锛堝涓讳笉鏍￠獙锛岄伩鍏嶆柟瑷€宸紓锛?|
-| `rest` | **鍚冩帀鍓╀綑鍏ㄩ儴**锛堝彲浠ュ甫绌烘牸锛夛紝閫傚悎"鍐呭""鐞嗙敱"杩欑被 |
+| `string` | 取一个词（默认） |
+| `int` | 取一个词，插件自己 `parseInt`（宿主不校验，避免方言差异） |
+| `rest` | **吃掉剩余全部**（可以带空格），适合"内容""理由"这类 |
 
-**`rest` 鐨勪緥瀛?*锛?
+**`rest` 的例子**：
 
 ```toml
 [[commands]]
@@ -3028,154 +3028,154 @@ usage = "echo <content>"
 args = { content = { type = "rest", required = true } }
 ```
 
-鍙?`/echo 浣犲ソ 涓栫晫` 鈫?`args.content = "浣犲ソ 涓栫晫"`銆?
+发 `/echo 你好 世界` → `args.content = "你好 世界"`。
 
-### 蹇呭～鍜岀己澶?
+### 必填和缺失
 
 ```toml
 args = { city = { type = "string", required = true } }
 ```
 
-鍙?`/weather`锛堟病缁欏煄甯傦級鈫?
+发 `/weather`（没给城市）→
 
 ```json
 "command": { "id": "weather.current", "args": {}, "missing": ["city"] }
 ```
 
-**鎻掍欢鑷繁鍐冲畾鎬庝箞鍥?*锛堝洖鐢ㄦ硶銆佹垨鑰呯敤榛樿鍩庡競閮借锛夛細
+**插件自己决定怎么回**（回用法、或者用默认城市都行）：
 
 ```js
 if (session.command.missing.length) {
-  await host.reply(chatOf(session), '鐢ㄦ硶锛?weather <鍩庡競>')
+  await host.reply(chatOf(session), '用法：/weather <城市>')
   return { handled: true }
 }
 ```
 
-### 涓夋潯绾︽潫
+### 三条约束
 
-**鈶?鍙傛暟鍚嶅繀椤绘槸鑻辨枃**
+**① 参数名必须是英文**
 
-TOML 鐨勫唴鑱旇〃閿笉鏀寔涓枃锛?
-
-```toml
-args = { 鍩庡競 = {...} }   # 鉂?瑙ｆ瀽澶辫触
-args = { city = {...} }   # 鉁?
-```
-
-涓枃鏀?`help` 閲岋細
+TOML 的内联表键不支持中文：
 
 ```toml
-args = { city = { type = "string", help = "鍩庡競鍚嶏紝濡?涓婃捣" } }
+args = { 城市 = {...} }   # ❌ 解析失败
+args = { city = {...} }   # ✅
 ```
 
-**鈶?鍗犱綅绗﹁鍜?args 鐨勯敭瀵逛笂**
+中文放 `help` 里：
 
 ```toml
-usage = "weather <city>"          # 鍗犱綅绗?city
-args = { city = {...} }            # 閿篃鏄?city 鉁?
+args = { city = { type = "string", help = "城市名，如 上海" } }
 ```
 
-瀵逛笉涓婃椂鎸?`type = "string"` 澶勭悊锛堜笉浼氬穿锛屼絾绫诲瀷澹版槑澶辨晥锛夈€?
+**② 占位符要和 args 的键对上**
 
-**鍒悕涔熻兘瑙﹀彂缁撴瀯鍖栬В鏋?*锛?
+```toml
+usage = "weather <city>"          # 占位符 city
+args = { city = {...} }            # 键也是 city ✓
+```
+
+对不上时按 `type = "string"` 处理（不会崩，但类型声明失效）。
+
+**别名也能触发结构化解析**：
 
 ```toml
 [[commands]]
 id = "weather.current"
 usage = "weather <city>"
-aliases = ["w", "澶╂皵"]
+aliases = ["w", "天气"]
 args = { city = { type = "string", required = true } }
 ```
 
-`/w 涓婃捣` 鍜?`/澶╂皵 涓婃捣` 閮戒細寰楀埌 `command.id = "weather.current"`锛?
-`command.name` 鏄?*瀹為檯鍖归厤鍒扮殑璇?*锛坄w` 鎴?`澶╂皵`锛夈€?
+`/w 上海` 和 `/天气 上海` 都会得到 `command.id = "weather.current"`，
+`command.name` 是**实际匹配到的词**（`w` 或 `天气`）。
 
-**鈶?鍙互涓嶅０鏄?*
+**③ 可以不声明**
 
-**瀹屽叏鍚戝悗鍏煎**锛歮anifest 閲屾病鏈?`args`锛宍session.command` 灏卞彧鏈?`id`/`name`锛?
-`args` 鏄┖鐨勨€斺€旀彃浠剁収鏃ц嚜宸辫В鏋?`session.text`銆?
+**完全向后兼容**：manifest 里没有 `args`，`session.command` 就只有 `id`/`name`，
+`args` 是空的——插件照旧自己解析 `session.text`。
 
-**杩佺Щ鏄笎杩涚殑**锛氳€佹彃浠朵竴琛屼笉鐢ㄦ敼銆?
+**迁移是渐进的**：老插件一行不用改。
 
-### 瀹夸富鎬庝箞鍖归厤
+### 宿主怎么匹配
 
-1. 鍙?`usage` 鐨勭涓€涓瘝褰撳懡浠ゅ悕锛坄weather <city>` 鈫?`weather`锛?
-2. 鍜屾秷鎭枃鏈殑绗竴涓瘝姣旓紙**澶у皬鍐欎笉鏁忔劅**锛?
-3. 鍖归厤涓婂氨鎸?`<鍗犱綅绗?` 鐨勯『搴忎粠鍚庨潰鍙栬瘝
+1. 取 `usage` 的第一个词当命令名（`weather <city>` → `weather`）
+2. 和消息文本的第一个词比（**大小写不敏感**）
+3. 匹配上就按 `<占位符>` 的顺序从后面取词
 
-**鍙敮鎸佷綅缃弬鏁?*锛屼笉鏀寔 `--flag`銆傞渶瑕佸鏉傚弬鏁板氨鑷繁瑙ｆ瀽銆?
+**只支持位置参数**，不支持 `--flag`。需要复杂参数就自己解析。
 
 ---
 
-## 6.19a 瓒呮椂鍙厤缃細閲嶄緷璧栫殑鏈嶅姟鎻掍欢
+## 6.19a 超时可配置：重依赖的服务插件
 
-榛樿瓒呮椂锛?
+默认超时：
 
-| 闃舵 | 榛樿 | 鍙厤 |
+| 阶段 | 默认 | 可配 |
 |---|---|---|
-| 鍚姩鎻℃墜锛坄initialize`锛?| 10 绉?| `[timeouts] init` |
-| 鑳藉姏璋冪敤锛坄call_tool`锛?| 15 绉?| `[timeouts] capability` |
-| 鍗曟潯娑堟伅锛坄handle_message`锛?| 30 绉?| `[timeouts] message` |
-| **鍗曟瀹夸富璋冪敤鍏滃簳** | **30 鍒嗛挓** | `[timeouts] call` |
+| 启动握手（`initialize`） | 10 秒 | `[timeouts] init` |
+| 能力调用（`call_tool`） | 15 秒 | `[timeouts] capability` |
+| 单条消息（`handle_message`） | 30 秒 | `[timeouts] message` |
+| **单次宿主调用兜底** | **30 分钟** | `[timeouts] call` |
 
-**`init` 鍙鍚姩鎻℃墜**锛屼笉浼氭埅鏂?`host.ask`锛堝畠鏈夎嚜宸辩殑 `timeout_sec`锛夋垨鎱㈣兘鍔涜皟鐢ㄣ€?
-`call` 鍙槸闃叉鏌愪釜鏂规硶鎸傛鐨勫厹搴曪紝涓嶆槸涓氬姟瓒呮椂銆?
+**`init` 只管启动握手**，不会截断 `host.ask`（它有自己的 `timeout_sec`）或慢能力调用。
+`call` 只是防止某个方法挂死的兜底，不是业务超时。
 
-**閲嶄緷璧栫殑鏈嶅姟鎻掍欢**锛堝姞杞芥ā鍨嬨€佽繛鎱㈤€熷悗绔級鍙互鏀惧锛?
+**重依赖的服务插件**（加载模型、连慢速后端）可以放宽：
 
 ```toml
 [timeouts]
-init = "60s"          # 鍔犺浇妯″瀷瑕?40 绉?
-capability = "60s"    # 鎺ㄧ悊鍙兘瑕?50 绉?
+init = "60s"          # 加载模型要 40 秒
+capability = "60s"    # 推理可能要 50 秒
 message = "120s"
 ```
 
-**鍒皟澶ぇ**锛?
+**别调太大**：
 
-- `init` 澶暱 鈫?鍚姩鏃剁湅鐫€鍍忓崱姝?
-- `capability` 澶暱 鈫?璋冪敤鏂癸紙鍙︿竴涓彃浠讹級涓€鐩寸瓑锛屽彲鑳借繛甯﹁秴鏃?
-- `message` 澶暱 鈫?杩欎釜浼氳瘽琚崰浣忕殑鏃堕棿鍙橀暱
+- `init` 太长 → 启动时看着像卡死
+- `capability` 太长 → 调用方（另一个插件）一直等，可能连带超时
+- `message` 太长 → 这个会话被占住的时间变长
 
-**鏇村ソ鐨勫仛娉曟槸鍒鍒濆鍖栧彉閲?*锛?
+**更好的做法是别让初始化变重**：
 
 ```js
-// 鉂?鍚姩鏃跺姞杞藉叏閮ㄦā鍨?
+// ❌ 启动时加载全部模型
 async initialize() {
-  await loadAllModels()     // 40 绉掞紝瀹规槗瓒呮椂
+  await loadAllModels()     // 40 秒，容易超时
 }
 
-// 鉁?鎸夐渶鍔犺浇
+// ✅ 按需加载
 async initialize() {
-  return { api_version: '1.0' }    // 绉掑洖
+  return { api_version: '1.0' }    // 秒回
 }
 async call_tool({ name, args }) {
-  if (!cache.model) cache.model = await loadModel()   // 绗竴娆¤皟鐢ㄦ墠鍔犺浇
+  if (!cache.model) cache.model = await loadModel()   // 第一次调用才加载
 }
 ```
 
-**绗竴娆¤皟鐢ㄤ細鎱?*锛屼絾鍙互鐢?`host.background` 棰勭儹锛?
+**第一次调用会慢**，但可以用 `host.background` 预热：
 
 ```js
 async initialize() {
-  host.background(null, '棰勭儹妯″瀷', async () => {
+  host.background(null, '预热模型', async () => {
     cache.model = await loadModel()
-    host.log('info', '妯″瀷棰勭儹瀹屾垚')
+    host.log('info', '模型预热完成')
   })
   return { api_version: '1.0' }
 }
 ```
 
-## 6.19b 鍔犺浇椤哄簭锛歚load_order`
+## 6.19b 加载顺序：`load_order`
 
-**闂**锛氭湇鍔?B 鐨?`initialize` 瑕佽皟鏈嶅姟 A锛屼絾鎸?id 瀛楁瘝搴?B 鍙兘鍏堣捣鏉ャ€?
+**问题**：服务 B 的 `initialize` 要调服务 A，但按 id 字母序 B 可能先起来。
 
-**瑙ｆ硶**锛氱粰 A 璁句竴涓洿灏忕殑 `load_order`銆?
+**解法**：给 A 设一个更小的 `load_order`。
 
 ```toml
 # ai-llm/manifest.toml
 id = "ai-llm"
 kind = "service"
-load_order = 10      # 鏁板瓧灏忕殑鍏堝姞杞?
+load_order = 10      # 数字小的先加载
 provides = ["llm.chat@1"]
 ```
 
@@ -3183,71 +3183,71 @@ provides = ["llm.chat@1"]
 # ai-life/manifest.toml
 id = "ai-life"
 kind = "service"
-load_order = 20      # 姣?ai-llm 鏅?
+load_order = 20      # 比 ai-llm 晚
 provides = ["life.now@1"]
 ```
 
-**瑙勫垯**锛?
+**规则**：
 
-| 鎯呭喌 | 椤哄簭 |
+| 情况 | 顺序 |
 |---|---|
-| 閮芥湁 `load_order` | 灏忕殑鍏?|
-| 閮芥病鍐?| 榛樿 `0`锛屾寜 id 瀛楁瘝搴?|
-| 鎯虫瘮榛樿鏇存棭 | **鐢ㄨ礋鏁?* |
-| 鍊肩浉鍚?| 鎸?id 瀛楁瘝搴?|
+| 都有 `load_order` | 小的先 |
+| 都没写 | 默认 `0`，按 id 字母序 |
+| 想比默认更早 | **用负数** |
+| 值相同 | 按 id 字母序 |
 
-**鈿狅笍 鍧?*锛氶粯璁ゆ槸 `0`銆傛兂璁╂煇涓湇鍔?*姣旀櫘閫氭彃浠舵洿鏃?*璧锋潵锛屽緱璁?*璐熸暟**锛?
+**⚠️ 坑**：默认是 `0`。想让某个服务**比普通插件更早**起来，得设**负数**：
 
 ```toml
-load_order = -20     # 鉁?姣旈粯璁ょ殑 0 鏃?
-load_order = 10      # 鉂?姣旈粯璁ょ殑 0 鏅氾紝鍙嶈€屾洿鍚?
+load_order = -20     # ✅ 比默认的 0 早
+load_order = 10      # ❌ 比默认的 0 晚，反而更后
 ```
 
-**妗嗘灦閲岀殑绾﹀畾**锛堢湅鐜版湁鎻掍欢灏辩煡閬擄級锛?
+**框架里的约定**（看现有插件就知道）：
 
-| 鍊?| 鍚箟 |
+| 值 | 含义 |
 |---|---|
-| `-20` | 鏈€鍩虹锛坈anvas锛氬瓧浣?+ 娓叉煋锛?|
-| `-10` | 渚濊禆鍓嶈€呯殑锛坙lm锛?|
-| `0` | 榛樿锛堟櫘閫氭彃浠讹級 |
-| `>0` | 鏄庣‘鎯虫櫄璧风殑 |
+| `-20` | 最基础（canvas：字体 + 渲染） |
+| `-10` | 依赖前者的（llm） |
+| `0` | 默认（普通插件） |
+| `>0` | 明确想晚起的 |
 
-**涓よ疆鍔犺浇浠嶇劧浼樺厛**锛歴ervice 鍜?琚?requires 鐐瑰悕鐨勬彃浠?杩樻槸绗竴鎵癸紝
-鏅€氭彃浠剁浜屾壒銆俙load_order` **鍙湪鍚屼竴鎵瑰唴璧蜂綔鐢?*銆?
+**两轮加载仍然优先**：service 和"被 requires 点名的插件"还是第一批，
+普通插件第二批。`load_order` **只在同一批内起作用**。
 
-**浠€涔堟椂鍊欑湡鐨勯渶瑕?*锛?
+**什么时候真的需要**：
 
 ```js
-// B 鐨?initialize 閲屽氨瑕佽皟 A
+// B 的 initialize 里就要调 A
 async initialize() {
-  const r = await host.capability('a.thing', {})   // 杩欐椂 A 蹇呴』宸茬粡璧锋潵浜?
+  const r = await host.capability('a.thing', {})   // 这时 A 必须已经起来了
 }
 ```
 
-濡傛灉 B 鏄?*杩愯鏃舵墠璋?*锛堝ぇ澶氭暟鎯呭喌锛夛細
+如果 B 是**运行时才调**（大多数情况）：
 
 ```js
 async handle_message() {
-  const r = await host.capability('a.thing', {})   // 杩欐椂鏃╁氨閮借捣鏉ヤ簡
+  const r = await host.capability('a.thing', {})   // 这时早就都起来了
 }
 ```
 
-**灏变笉闇€瑕佽**銆?
+**就不需要设**。
 
-**鍜?`[[commands]].priority` 鐨勫尯鍒?*锛?
+**和 `[[commands]].priority` 的区别**：
 
-| 閰嶇疆 | 浣滅敤 |
+| 配置 | 作用 |
 |---|---|
-| `load_order` | **鍚姩椤哄簭**锛堣皝鍏?initialize锛?|
-| `priority` | **鍒嗗彂椤哄簭**锛堟秷鎭厛缁欒皝锛?|
+| `load_order` | **启动顺序**（谁先 initialize） |
+| `priority` | **分发顺序**（消息先给谁） |
 
-## 6.19c 鏈嶅姟骞跺彂闄愭祦
+## 6.19c 服务并发限流
 
-**闂**锛氬涓彃浠跺悓鏃惰皟鍚屼竴涓湇鍔℃椂锛岃姹傚叏鎵撹繃鍘汇€?
-Python SDK 鏄?*鍚屾閫愭潯澶勭悊**鐨勶紝鎱㈣姹備細鎶婂悗闈㈢殑鍏ㄦ帓浣忥紝璋冪敤鏂?15 绉掑悗瓒呮椂鈥斺€?
-鎶ョ殑鏄?瓒呮椂"锛屽疄闄呮槸"鎻愪緵鑰呭繖涓嶈繃鏉?銆?
+**问题**：多个插件同时调同一个服务时，请求全打过去。
+Python SDK 是**同步逐条处理**的，慢请求会把后面的全排住，调用方 15 秒后超时——
+报的是"超时"，实际是"提供者忙不过来"。
 
-**瑙ｆ硶**锛氭彁渚涜€呭湪 manifest 閲屽０鏄庡苟鍙戜笂闄愩€?
+**解法**：提供者在 manifest 里声明并发上限。
 
 ```toml
 id = "my-service"
@@ -3256,308 +3256,308 @@ provides = ["my.thing@1"]
 
 [[capability]]
 name = "my.thing"
-max_concurrent = 2      # 鏈€澶氬悓鏃?2 涓皟鐢紝澶氱殑鎺掗槦
+max_concurrent = 2      # 最多同时 2 个调用，多的排队
 ```
 
-**琛屼负**锛?
+**行为**：
 
-| 鎯呭喌 | 缁撴灉 |
+| 情况 | 结果 |
 |---|---|
-| 鏈夌┖浣?| 绔嬪埢杩涘叆 |
-| 婊′簡 | **鎺掗槦绛夊緟**锛堝彈璋冪敤鏂硅秴鏃舵帶鍒讹級 |
-| 绛夊埌瓒呮椂 | 杩斿洖 `CodeRateLimited`锛堜笉鏄?`CodeTimeout`锛?|
+| 有空位 | 立刻进入 |
+| 满了 | **排队等待**（受调用方超时控制） |
+| 等到超时 | 返回 `CodeRateLimited`（不是 `CodeTimeout`） |
 
-**閿欒鐮佸垎寮€鐨勬剰涔?*锛氳皟鐢ㄦ柟鐪嬪埌 `RateLimited` 鐭ラ亾鏄?蹇?锛屽彲浠ョ◢鍚庨噸璇曪紱
-鐪嬪埌 `Timeout` 浼氫互涓烘槸"鏈嶅姟鍧忎簡"銆?
+**错误码分开的意义**：调用方看到 `RateLimited` 知道是"忙"，可以稍后重试；
+看到 `Timeout` 会以为是"服务坏了"。
 
-**鎬庝箞瀹氫笂闄?*锛?
+**怎么定上限**：
 
-| 鏈嶅姟绫诲瀷 | 寤鸿 |
+| 服务类型 | 建议 |
 |---|---|
-| **Python 鏈嶅姟** | `1`锛堝畠鏄悓姝ラ€愭潯澶勭悊鐨勶級 |
-| Node 鏈嶅姟锛屾棤鍏变韩鐘舵€?| `4` ~ `8` |
-| Node 鏈嶅姟锛屾湁鍏变韩鐘舵€?| `1` 鎴栧姞閿佸悗鍐嶆斁寮€ |
-| 璋冨閮?API 鏈夐檺閫?| 鎸夊鏂圭殑闄愬埗璁?|
-| 鍔犺浇妯″瀷鎺ㄧ悊 | `1`锛堟樉瀛樻湁闄愶級 |
+| **Python 服务** | `1`（它是同步逐条处理的） |
+| Node 服务，无共享状态 | `4` ~ `8` |
+| Node 服务，有共享状态 | `1` 或加锁后再放开 |
+| 调外部 API 有限速 | 按对方的限制设 |
+| 加载模型推理 | `1`（显存有限） |
 
-**涓嶅啓 `max_concurrent`** = 涓嶉檺鍒讹紙榛樿琛屼负锛屽悜鍚庡吋瀹癸級銆?
+**不写 `max_concurrent`** = 不限制（默认行为，向后兼容）。
 
-**鍚屼竴涓湇鍔＄殑涓嶅悓鑳藉姏鍚勬湁鍚勭殑鍚嶉**锛歚max_concurrent` 鎸?`鑳藉姏鍚峘 鍖哄垎锛?
-涓嶆槸鏁翠釜鏈嶅姟鍏辩敤涓€鎶婇攣銆?
+**同一个服务的不同能力各有各的名额**：`max_concurrent` 按 `能力名` 区分，
+不是整个服务共用一把锁。
 
-**鍜屾彃浠剁骇 `concurrency` 鐨勫尯鍒?*锛?
+**和插件级 `concurrency` 的区别**：
 
-| 閰嶇疆 | 闄愬埗璋?|
+| 配置 | 限制谁 |
 |---|---|
-| `concurrency = "session"` | **鍏ョ珯**锛氬嚑涓兢鐨?*娑堟伅**鑳藉悓鏃惰繘杩欎釜鎻掍欢 |
-| `max_concurrent` | **鍑虹珯**锛氬嚑涓?*璋冪敤**鑳藉悓鏃舵墦鍚戣繖涓湇鍔?|
+| `concurrency = "session"` | **入站**：几个群的**消息**能同时进这个插件 |
+| `max_concurrent` | **出站**：几个**调用**能同时打向这个服务 |
 
-## 6.20 骞跺彂锛氳皝鍜岃皝浼氭帓闃?
+## 6.20 并发：谁和谁会排队
 
-### 涓€鍙ヨ瘽缁撹
+### 一句话结论
 
-**涓嶅悓鎻掍欢涔嬮棿姘歌繙涓嶆帓闃?*锛涘悓涓€鎻掍欢鍐呴儴瑕佷笉瑕佹帓闃燂紝鐪?`concurrency`銆?
+**不同插件之间永远不排队**；同一插件内部要不要排队，看 `concurrency`。
 
-### 榛樿锛氭暣涓彃浠朵覆琛?
+### 默认：整个插件串行
 
 ```toml
-# 涓嶅啓 concurrency 灏辨槸杩欎釜
+# 不写 concurrency 就是这个
 ```
 
-**琛屼负**锛氳繖涓彃浠剁殑 `handle_message` 涓€娆″彧璺戜竴涓€?
+**行为**：这个插件的 `handle_message` 一次只跑一个。
 
-**涓轰粈涔堥粯璁や覆琛?*锛氭彃浠朵綔鑰呴€氬父涓嶅鐞嗗苟鍙戯紝涓や釜娑堟伅鍚屾椂杩涙潵鏀瑰悓涓€涓彉閲忥紝
-鐘舵€佸氨涔变簡銆備覆琛屾槸鏈€瀹夊叏鐨勯粯璁ゃ€?
+**为什么默认串行**：插件作者通常不处理并发，两个消息同时进来改同一个变量，
+状态就乱了。串行是最安全的默认。
 
-**浠ｄ环**锛氫袱涓兢鍚屾椂璋冨畠锛?*绗簩涓绛夌涓€涓窇瀹?*銆?
+**代价**：两个群同时调它，**第二个要等第一个跑完**。
 
-**瀹炴祴**锛堜竴涓?`sleep 2000` 鐨勬彃浠讹紝涓や釜缇ゅ悓鏃惰皟锛夛細
+**实测**（一个 `sleep 2000` 的插件，两个群同时调）：
 
 ```
-plugin 妯″紡锛? 缇 2070ms + 缇 2730ms锛屾€?5549ms   鈫?鎺掗槦
+plugin 模式：  群A 2070ms + 群B 2730ms，总 5549ms   ← 排队
 ```
 
-### 鎸変細璇濆苟琛岋細`session`
+### 按会话并行：`session`
 
 ```toml
 concurrency = "session"
 ```
 
-**琛屼负**锛氬悓涓€涓兢锛堟垨绉佽亰锛夊唴閮ㄤ覆琛岋紝**涓嶅悓缇や箣闂村苟琛?*銆?
+**行为**：同一个群（或私聊）内部串行，**不同群之间并行**。
 
-**浠€涔堟椂鍊欑敤**锛氭彃浠舵槸"姣忎釜缇ょ嫭绔嬪仛浜?鐨勨€斺€旀瘮濡傛瘡缇や竴涓娊绛俱€佹瘡缇や竴涓彁閱掑垪琛ㄣ€?
+**什么时候用**：插件是"每个群独立做事"的——比如每群一个抽签、每群一个提醒列表。
 
-**瀹炴祴**锛堝悓鏍蜂袱涓兢鍚屾椂璋冿級锛?
-
-```
-session 妯″紡锛?缇 2038ms + 缇 2039ms锛屾€?3118ms   鈫?骞惰
-```
-
-**娉ㄦ剰**锛氫笉鍚岀兢骞惰鎰忓懗鐫€**鍚屼竴涓彃浠惰繘绋嬩細鍚屾椂澶勭悊澶氭潯娑堟伅**銆?
-濡傛灉鎻掍欢閲屾湁鍏变韩鐘舵€侊紙妯″潡绾у彉閲忋€佸啓鍚屼竴涓枃浠讹級锛岃涔堝姞閿侊紝瑕佷箞鍒紑杩欎釜妯″紡銆?
-
-### 鍝妯″紡骞跺彂琛ㄧ幇鏇村ソ
-
-**`session` 鏇村ソ**锛屽疄娴嬶紙涓や釜缇ゅ悓鏃惰皟涓€涓潯 2 绉掔殑鎻掍欢锛夛細
+**实测**（同样两个群同时调）：
 
 ```
-plugin 妯″紡锛? 5549ms   鈫?涓€涓瓑涓€涓?
-session 妯″紡锛?3118ms   鈫?鍚屾椂璺?
+session 模式： 群A 2038ms + 群B 2039ms，总 3118ms   ← 并行
 ```
 
-**浣?`session` 鏈夊墠鎻?*锛氭彃浠跺繀椤?*涓嶄緷璧栬法浼氳瘽鐨勫叡浜姸鎬?*銆?
-濡傛灉浣犳湁妯″潡绾у彉閲忋€佸啓鍚屼竴涓枃浠躲€佹垨鑰呰皟澶栭儴 API 鏈夐€熺巼闄愬埗锛屽氨鐢ㄩ粯璁ょ殑 `plugin`銆?
+**注意**：不同群并行意味着**同一个插件进程会同时处理多条消息**。
+如果插件里有共享状态（模块级变量、写同一个文件），要么加锁，要么别开这个模式。
 
-**涓€鍙ヨ瘽**锛?
+### 哪种模式并发表现更好
 
-| 浣犵殑鎻掍欢 | 閫変粈涔?| 骞跺彂琛ㄧ幇 |
+**`session` 更好**，实测（两个群同时调一个睡 2 秒的插件）：
+
+```
+plugin 模式：  5549ms   ← 一个等一个
+session 模式： 3118ms   ← 同时跑
+```
+
+**但 `session` 有前提**：插件必须**不依赖跨会话的共享状态**。
+如果你有模块级变量、写同一个文件、或者调外部 API 有速率限制，就用默认的 `plugin`。
+
+**一句话**：
+
+| 你的插件 | 选什么 | 并发表现 |
 |---|---|---|
-| 绾煡璇€佹棤鍏变韩鐘舵€?| `session` | **鏈€濂?*锛堜笉鍚岀兢骞惰锛?|
-| 鏈夊叡浜姸鎬?/ 鏈夊閮ㄩ檺閫?| `plugin`锛堥粯璁わ級 | 涓茶锛屼絾涓嶄細閿欎贡 |
-| 闀夸氦浜掞紙`host.ask`锛?| `session` | 绛夊緟鏃朵笉鎷栫疮鍒殑缇?|
+| 纯查询、无共享状态 | `session` | **最好**（不同群并行） |
+| 有共享状态 / 有外部限速 | `plugin`（默认） | 串行，但不会错乱 |
+| 长交互（`host.ask`） | `session` | 等待时不拖累别的群 |
 
-**鍒负浜嗚拷姹傚苟鍙戜贡寮€ `session`**鈥斺€旀彃浠堕噷涓や釜缇ゅ悓鏃舵敼鍚屼竴涓彉閲忚€屾病鍔犻攣锛?
-浼氬嚭鐜?鏀圭潃鏀圭潃鏁版嵁鍙樹簡涓€鍗?鐨勬€棶棰橈紝寰堥毦鏌ャ€?
+**别为了追求并发乱开 `session`**——插件里两个群同时改同一个变量而没加锁，
+会出现"改着改着数据变了一半"的怪问题，很难查。
 
-### 鎬庝箞閫?
+### 怎么选
 
-| 鎻掍欢鍋氫粈涔?| 寤鸿 |
+| 插件做什么 | 建议 |
 |---|---|
-| 鏌ヨ绫伙紙澶╂皵銆佽繍鍔裤€佺炕璇戯級 | `session`锛堜笉鍚岀兢浜掍笉褰卞搷锛?|
-| 鏈夊叡浜姸鎬侊紙璁℃暟鍣ㄣ€佸叏灞€閰嶇疆锛?| **榛樿** `plugin`锛堟渶瀹夊叏锛?|
-| 姣忕兢鐙珛鐘舵€侊紙姣忕兢涓€涓娊濂栵級 | `session` |
-| 璋冨閮?API 涓斿鏂规湁閫熺巼闄愬埗 | `plugin`锛堝ぉ鐒堕檺娴侊級 |
+| 查询类（天气、运势、翻译） | `session`（不同群互不影响） |
+| 有共享状态（计数器、全局配置） | **默认** `plugin`（最安全） |
+| 每群独立状态（每群一个抽奖） | `session` |
+| 调外部 API 且对方有速率限制 | `plugin`（天然限流） |
 
-### 鍜屽喎鍗寸殑鍏崇郴
+### 和冷却的关系
 
-**鍐峰嵈**锛坄[cooldown]`锛夋槸"鍚屼竴涓敤鎴?缇ゅ湪 N 绉掑唴鍙鐞嗕竴娆?銆?
-**骞跺彂**鏄?涓嶅悓缇よ兘涓嶈兘鍚屾椂璺?銆?
+**冷却**（`[cooldown]`）是"同一个用户/群在 N 秒内只处理一次"。
+**并发**是"不同群能不能同时跑"。
 
-涓よ€呯嫭绔嬶細
-
-```toml
-concurrency = "session"    # 涓嶅悓缇ゅ彲骞惰
-
-[cooldown]
-per_user = "3s"            # 浣嗗悓涓€涓敤鎴?3 绉掍竴娆?
-per_group = "1s"           # 鍚屼竴涓兢 1 绉掍竴娆?
-```
-
-## 6.21 鍐峰嵈銆佸彇娑堝拰澶辫触鍙嶉
-
-杩欎笁浠朵簨閮芥槸**瀹夸富缁熶竴鍋氱殑**锛屾彃浠朵笉鐢ㄨ嚜宸卞啓銆?
-
-### 鍐峰嵈锛氬埆璁╃敤鎴峰埛灞?
-
-鍦?manifest 閲屽０鏄庯細
+两者独立：
 
 ```toml
+concurrency = "session"    # 不同群可并行
+
 [cooldown]
-per_user   = "3s"    # 鍚屼竴鐢ㄦ埛瀵瑰悓涓€鎻掍欢锛? 绉掍竴娆?
-per_group  = "1s"    # 鍚屼竴缇ゅ鍚屼竴鎻掍欢锛? 绉掍竴娆?
-per_plugin = "0s"    # 鏁翠釜鎻掍欢鍏ㄥ眬锛? 鎴栦笉鍐?= 涓嶉檺鍒讹級
+per_user = "3s"            # 但同一个用户 3 秒一次
+per_group = "1s"           # 同一个群 1 秒一次
 ```
 
-**涓変釜缁村害鍙互鍙犲姞**锛屼换浣曚竴鏉℃病鍒版椂闂村氨璺宠繃銆?
+## 6.21 冷却、取消和失败反馈
 
-**鍐峰嵈鏈熸槸闈欓粯鐨?*鈥斺€斾笉鍙?鎱㈢偣"锛屽洜涓哄埛灞忔椂姣忔潯閮藉洖涓€鍙ユ洿鍚点€?
+这三件事都是**宿主统一做的**，插件不用自己写。
 
-**涓轰粈涔堟斁瀹夸富**锛?
-- 姣忎釜鎻掍欢鑷繁鍐欙紝鍐欐硶涓嶇粺涓€
-- 鐢ㄦ埛鍙互闈犳崲鎻掍欢缁曡繃鍗曟彃浠剁殑闄愬埗
-- 瀹夸富缁熶竴鍚庯紝涓€涓厤缃鎵€鏈?
+### 冷却：别让用户刷屏
 
-**鎺у埗鍙拌兘鐪嬪埌**锛氳櫄鎷熺兢鐨勮拷韪噷浼氭樉绀?
+在 manifest 里声明：
 
-```
-鉁?鍐峰嵈銆屽洖澹般€嶁€?杩橀渶 2 绉?
-```
-
-### 浜や簰鑳藉彇娑?
-
-`host.ask` 绛夊緟鏃讹紝鐢ㄦ埛鍙戣繖浜涜瘝浼?*鍙栨秷绛夊緟**锛?
-
-```
-鍙栨秷 / cancel / 閫€鍑?/ 绠椾簡 / 涓嶅紕浜?
+```toml
+[cooldown]
+per_user   = "3s"    # 同一用户对同一插件，3 秒一次
+per_group  = "1s"    # 同一群对同一插件，1 秒一次
+per_plugin = "0s"    # 整个插件全局（0 或不写 = 不限制）
 ```
 
-鍙栨秷鍚?`ask` 杩斿洖绌哄瓧绗︿覆锛屾彃浠舵寜"娌″洖绛?澶勭悊锛?
+**三个维度可以叠加**，任何一条没到时间就跳过。
+
+**冷却期是静默的**——不发"慢点"，因为刷屏时每条都回一句更吵。
+
+**为什么放宿主**：
+- 每个插件自己写，写法不统一
+- 用户可以靠换插件绕过单插件的限制
+- 宿主统一后，一个配置管所有
+
+**控制台能看到**：虚拟群的追踪里会显示
+
+```
+✗ 冷却「回声」— 还需 2 秒
+```
+
+### 交互能取消
+
+`host.ask` 等待时，用户发这些词会**取消等待**：
+
+```
+取消 / cancel / 退出 / 算了 / 不弄了
+```
+
+取消后 `ask` 返回空字符串，插件按"没回答"处理：
 
 ```js
-const name = await host.ask(chat, '璇疯緭鍏ュ悕瀛楋細', { timeout_sec: 30 })
+const name = await host.ask(chat, '请输入名字：', { timeout_sec: 30 })
 if (!name) {
-  await host.reply(chat, '宸插彇娑?)
+  await host.reply(chat, '已取消')
   return { handled: true }
 }
 ```
 
-**鍙栨秷浼樺厛浜庝竴鍒?*鈥斺€斿嵆浣挎湁鎻掍欢鑳藉鐞?鍙栨秷"涓や釜瀛楋紝浜や簰绛夊緟涓殑鐢ㄦ埛浼樺厛銆?
+**取消优先于一切**——即使有插件能处理"取消"两个字，交互等待中的用户优先。
 
-**娉ㄦ剰**锛氬彇娑堣瘝鏄?*绮剧‘鍖归厤**锛坄鍙栨秷璁㈠崟` 涓嶇畻鍙栨秷锛夈€?
+**注意**：取消词是**精确匹配**（`取消订单` 不算取消）。
 
-### 澶辫触鏃剁粰鐢ㄦ埛涓€鍙ヤ汉璇?
+### 失败时给用户一句人话
 
-浠ュ墠鎻掍欢涓嶈棰嗗氨**瀹屽叏闈欓粯**锛岀敤鎴蜂笉鐭ラ亾鏄?娌¤繖涓懡浠?杩樻槸"娌℃潈闄?杩樻槸"鏈哄櫒浜烘寕浜?銆?
+以前插件不认领就**完全静默**，用户不知道是"没这个命令"还是"没权限"还是"机器人挂了"。
 
-鐜板湪甯﹀墠缂€鐨勫懡浠ゅけ璐ユ椂锛屽涓讳細鍥炰竴鍙ワ細
+现在带前缀的命令失败时，宿主会回一句：
 
-| 鎯呭喌 | 鐢ㄦ埛鐪嬪埌 |
+| 情况 | 用户看到 |
 |---|---|
-| 鏉冮檺涓嶅 | `浣犳病鏈夋潈闄愪娇鐢ㄨ繖涓懡浠 |
-| 鎻掍欢瓒呮椂 | `澶勭悊瓒呮椂浜嗭紝绋嶅悗鍐嶈瘯` |
-| 娌℃湁杩欎釜鍛戒护 | `娌℃湁杩欎釜鍛戒护锛屽彂 /help 鏌ョ湅鍏ㄩ儴鎸囦护` |
+| 权限不够 | `你没有权限使用这个命令` |
+| 插件超时 | `处理超时了，稍后再试` |
+| 没有这个命令 | `没有这个命令，发 /help 查看全部指令` |
 
-**娌″甫鍓嶇紑鐨勬櫘閫氳亰澶╀笉浼氳鎵撴壈**鈥斺€斾笉鐒剁兢閲屾瘡鍙ラ棽鑱婇兘鍥炰竴鍙?娌℃湁杩欎釜鍛戒护"灏卞お鐑︿簡銆?
+**没带前缀的普通聊天不会被打扰**——不然群里每句闲聊都回一句"没有这个命令"就太烦了。
 
-**鎻掍欢鎶ラ敊涓嶅埛鍒扮兢閲?*锛氭彃浠舵姏寮傚父鏃讹紝瀹夸富鍙鏃ュ織鍜屾帶鍒跺彴锛?*涓嶄細鎶婂紓甯稿爢鏍堝彂鍒扮兢閲?*銆?
+**插件报错不刷到群里**：插件抛异常时，宿主只记日志和控制台，**不会把异常堆栈发到群里**。
 
-### 涓夌鍙嶉瀵瑰簲鐨勭敤鎴峰姩浣?
+### 三种反馈对应的用户动作
 
-| 鍙嶉 | 鐢ㄦ埛璇ュ仛浠€涔?|
+| 反馈 | 用户该做什么 |
 |---|---|
-| 浣犳病鏈夋潈闄?| 鎵剧鐞嗗憳鍔犵櫧鍚嶅崟 |
-| 澶勭悊瓒呮椂 | 绛変竴浼氬効鍐嶈瘯 |
-| 娌℃湁杩欎釜鍛戒护 | 鍙?`/help` 鐪嬫湁鍝簺 |
+| 你没有权限 | 找管理员加白名单 |
+| 处理超时 | 等一会儿再试 |
+| 没有这个命令 | 发 `/help` 看有哪些 |
 
-**杩欏氨鏄负浠€涔堣鍒嗗紑璇?*鈥斺€斾笁绉嶆儏鍐电敤鎴风殑涓嬩竴姝ュ畬鍏ㄤ笉鍚屻€?
+**这就是为什么要分开说**——三种情况用户的下一步完全不同。
 
 ---
 
-## 6.21a 鍙戦€佽秴鏃讹細鍒洸鐩噸璇?
+## 6.21a 发送超时：别盲目重试
 
-**妗嗘灦鑳戒繚璇佺殑**锛?
+**框架能保证的**：
 
-| 闃舵 | 琛屼负 |
+| 阶段 | 行为 |
 |---|---|
-| 鎺掗槦涓紙杩樻病鍙戯級 | 璋冪敤鏂硅秴鏃?鈫?**浠诲姟鍙栨秷锛屼笉浼氬彂鍑?* |
-| 姝ｅ湪鍙戦€侊紙宸插紑濮嬶級 | **鏃犳硶鍙栨秷**鈥斺€斿彂鍑哄幓娌℃湁鏄笉纭畾鐨?|
+| 排队中（还没发） | 调用方超时 → **任务取消，不会发出** |
+| 正在发送（已开始） | **无法取消**——发出去没有是不确定的 |
 
-**鎵€浠ユ彃浠惰璁颁綇**锛?
+**所以插件要记住**：
 
 ```js
-// 鉂?鍗遍櫓锛氳秴鏃跺悗閲嶈瘯鍙兘鍙戜袱鏉?
-const r = await host.reply(chat, "闀挎秷鎭?)
+// ❌ 危险：超时后重试可能发两条
+const r = await host.reply(chat, "长消息")
 if (r.error) {
-  await host.reply(chat, "闀挎秷鎭?)   // 鍙兘閲嶅
+  await host.reply(chat, "长消息")   // 可能重复
 }
 
-// 鉁?瀹夊叏锛氳秴鏃跺綋浣?鍙兘鍙戝嚭鍘讳簡"锛屼笉瑕佺洸鐩噸璇?
+// ✅ 安全：超时当作"可能发出去了"，不要盲目重试
 try {
-  await host.reply(chat, "闀挎秷鎭?)
+  await host.reply(chat, "长消息")
 } catch (e) {
-  // 瓒呮椂閿欒锛氬彲鑳藉凡缁忓彂鍑猴紝涔熷彲鑳芥病鏈?
-  // 瑕佷箞涓嶉噸璇曪紝瑕佷箞鐢ㄥ箓绛夌殑鏂瑰紡锛堟秷鎭噷甯﹀敮涓€ ID 璁╃敤鎴峰垽鏂級
-  host.log('warn', '鍙戦€佽秴鏃讹紝鍙兘閲嶅锛? + e.message)
+  // 超时错误：可能已经发出，也可能没有
+  // 要么不重试，要么用幂等的方式（消息里带唯一 ID 让用户判断）
+  host.log('warn', '发送超时，可能重复：' + e.message)
 }
 ```
 
-**涓轰粈涔堟鏋朵笉鑳戒繚璇?*锛氬彂閫佹槸瀵瑰閮ㄧ郴缁熺殑璋冪敤锛?
-"鍙戝嚭鍚庢病鏀跺埌鍥炴墽"鍜?鏍规湰娌″彂鍑?鍦ㄥ崗璁眰闈㈡棤娉曞尯鍒嗐€?
-杩欐槸鍒嗗竷寮忕郴缁熺殑鍥烘湁闂锛屼笉鏄鏋剁己闄枫€?
+**为什么框架不能保证**：发送是对外部系统的调用，
+"发出后没收到回执"和"根本没发出"在协议层面无法区分。
+这是分布式系统的固有问题，不是框架缺陷。
 
-**闇€瑕?鍙彂涓€娆?鐨勫満鏅?*锛?
-- 娑堟伅閲屽甫鍞竴鏍囪瘑锛堝璁㈠崟鍙凤級锛岃鐢ㄦ埛鑳借瘑鍒噸澶?
-- 鎴栬€呭厛鍐欐湰鍦拌褰曞啀鍙戯紝鏀跺埌鍥炴墽鍚庢爣璁?
+**需要"只发一次"的场景**：
+- 消息里带唯一标识（如订单号），让用户能识别重复
+- 或者先写本地记录再发，收到回执后标记
 
-## 6.22 鎻掍欢杩涚▼鐨勮祫婧愭竻鐞?
+## 6.22 插件进程的资源清理
 
-**妗嗘灦璐熻矗鐨?*锛?
+**框架负责的**：
 
-| 璧勬簮 | 鍥炴敹鏂瑰紡 |
+| 资源 | 回收方式 |
 |---|---|
-| 鎻掍欢涓昏繘绋?| 鍋滅敤鏃舵潃鎺?|
-| 鎻掍欢璧风殑瀛愯繘绋?| **鏁存５杩涚▼鏍戜竴璧锋潃**锛坄taskkill /T` / 杩涚▼缁勶級 |
-| 绛夊緟涓殑瀹夸富璇锋眰 | 鍋滅敤鏃跺彇娑?ctx锛屼笉绛夊畠鑷繁瓒呮椂 |
-| `host.ask` 鐧昏 | 鍋滅敤鏃舵竻鎺?|
+| 插件主进程 | 停用时杀掉 |
+| 插件起的子进程 | **整棵进程树一起杀**（`taskkill /T` / 进程组） |
+| 等待中的宿主请求 | 停用时取消 ctx，不等它自己超时 |
+| `host.ask` 登记 | 停用时清掉 |
 
-**妗嗘灦涓嶈礋璐ｇ殑**锛?
+**框架不负责的**：
 
-- **鎻掍欢鍐欏埌纾佺洏鐨勬枃浠?*锛堜綘鑷繁娓呯悊锛?
-- **鎻掍欢杩炵殑澶栭儴杩炴帴**锛堟暟鎹簱銆乄ebSocket锛屽叧杩涚▼鏃朵細鏂紝浣嗕紭闆呭叧闂鑷繁瀹炵幇锛?
+- **插件写到磁盘的文件**（你自己清理）
+- **插件连的外部连接**（数据库、WebSocket，关进程时会断，但优雅关闭要自己实现）
 
-**鎻掍欢璇ュ仛鐨?*锛?
+**插件该做的**：
 
 ```js
 serve({
   async initialize() {
-    // 璧?sidecar / 杩炴暟鎹簱
+    // 起 sidecar / 连数据库
     sidecar = spawn('worker')
   },
   async shutdown() {
-    // 浼橀泤鍏抽棴锛氭鏋朵細绛夎繖涓繑鍥炲啀鏉€杩涚▼
+    // 优雅关闭：框架会等这个返回再杀进程
     sidecar.kill()
     await db.close()
   },
 })
 ```
 
-**`shutdown` 鏈?5 绉掗绠?*鈥斺€旇秴鏃朵細琚己鏉€銆?
+**`shutdown` 有 5 秒预算**——超时会被强杀。
 
-**澶栭儴杩涚▼濡傛灉涓嶇敤 `shutdown` 娓咃紝妗嗘灦涔熻兘鏀?*锛堣繘绋嬫爲鍥炴敹锛夛紝
-浣嗛偅鏄?寮烘潃"锛屼笉鏄紭闆呴€€鍑恒€傞渶瑕佷繚瀛樼姸鎬佺殑鍦烘櫙鑷繁鍐?`shutdown`銆?
+**外部进程如果不用 `shutdown` 清，框架也能收**（进程树回收），
+但那是"强杀"，不是优雅退出。需要保存状态的场景自己写 `shutdown`。
 
-## 7. 浠ｇ爜瑙勮寖
+## 7. 代码规范
 
-### 7.0 鑳界敤鍝簺鎺ュ彛
+### 7.0 能用哪些接口
 
-鎻掍欢閫氳繃 `sdk/node/qixin.mjs` 鐨?`host` 瀵硅薄璋冪敤瀹夸富锛?*瀹屾暣绛惧悕瑙?[API.md](./API.md)**锛?
+插件通过 `sdk/node/qixin.mjs` 的 `host` 对象调用宿主，**完整签名见 [API.md](./API.md)**：
 
 ```js
 import { serve, host, chatOf } from '../_sdk/qixin.mjs'
 
-host.reply(chat, segments, replyTo)      // 鍥炲褰撳墠浼氳瘽
-host.sendMessage(chat, segments)         // 鍙戝埌浠绘剰浼氳瘽
-host.callOnebot(action, params)          // 鐩撮€氬崗璁锛堝彈 permissions 闄愬埗锛?
-host.capability(name, args)              // 璋冨埆鐨勬彃浠剁殑宸ュ叿
-host.checkPermission(pluginId, session)  // 闂細杩欎釜鐢ㄦ埛鑳界敤閭ｄ釜鎻掍欢鍚?
-host.listAccess()                        // 鎷挎墍鏈夋彃浠剁殑鏉冮檺閰嶇疆
-host.storage.get / set / delete / list   // 绉佹湁 KV
-host.log(level, message, fields)         // 鏃ュ織锛堣蛋 stderr锛?
+host.reply(chat, segments, replyTo)      // 回复当前会话
+host.sendMessage(chat, segments)         // 发到任意会话
+host.callOnebot(action, params)          // 直通协议端（受 permissions 限制）
+host.capability(name, args)              // 调别的插件的工具
+host.checkPermission(pluginId, session)  // 问：这个用户能用那个插件吗
+host.listAccess()                        // 拿所有插件的权限配置
+host.storage.get / set / delete / list   // 私有 KV
+host.log(level, message, fields)         // 日志（走 stderr）
 ```
 
-**涓嶈鐩存帴 require 瀹夸富鍐呴儴妯″潡锛屼篃涓嶈 require 鍒殑鎻掍欢**銆傝法杈圭晫鎿嶄綔鍙兘璧颁笂闈㈢殑鎺ュ彛锛屽惁鍒欐潈闄愩€佽秴鏃躲€佸璁″叏閮ㄥけ鏁堛€?
+**不要直接 require 宿主内部模块，也不要 require 别的插件**。跨边界操作只能走上面的接口，否则权限、超时、审计全部失效。
 
-### 7.1 鏈€灏忔彃浠?
+### 7.1 最小插件
 
 ```js
 import { serve, host, chatOf } from '../_sdk/qixin.mjs'
@@ -3565,186 +3565,186 @@ import { serve, host, chatOf } from '../_sdk/qixin.mjs'
 serve({
   async handle_message({ session }) {
     if (session.text.trim() !== 'hello') return { handled: false }
-    await host.reply(chatOf(session), '浣犲ソ鍛€')
+    await host.reply(chatOf(session), '你好呀')
     return { handled: true }
   },
 })
 ```
 
-鍏朵綑鏂规硶锛坄initialize` / `ping` / `shutdown` / `handle_event` / `list_tools` / `get_settings` / `set_settings` / `call_tool`锛?*閮芥湁榛樿瀹炵幇**锛屾寜闇€瑕嗙洊銆?
+其余方法（`initialize` / `ping` / `shutdown` / `handle_event` / `list_tools` / `get_settings` / `set_settings` / `call_tool`）**都有默认实现**，按需覆盖。
 
-### 7.2 鍥炲
+### 7.2 回复
 
-**Markdown 涓嶇敤鑷繁杞?*銆傛鏋跺湪鍙戦€佸墠缁熶竴澶勭悊 text 娈碉細
+**Markdown 不用自己转**。框架在发送前统一处理 text 段：
 
-| 杈撳叆 | 鍙戝嚭 |
+| 输入 | 发出 |
 |---|---|
-| `**绮椾綋**` | `绮椾綋` |
-| `*鏂滀綋*` | `鏂滀綋` |
-| `# 鏍囬` | `鏍囬` |
-| `- 鍒楄〃` | `鈥?鍒楄〃` |
+| `**粗体**` | `粗体` |
+| `*斜体*` | `斜体` |
+| `# 标题` | `标题` |
+| `- 列表` | `• 列表` |
 | `` `code` `` | `code` |
-| `[鏂囧瓧](url)` | `鏂囧瓧` |
+| `[文字](url)` | `文字` |
 
-淇濆畧瑙勫垯锛歚2*3*4`銆乣snake_case_name` 涓嶄細琚浼ゃ€?
+保守规则：`2*3*4`、`snake_case_name` 不会被误伤。
 
-鍏虫帀锛歚[command] markdown = "off"`銆?
+关掉：`[command] markdown = "off"`。
 
 
-
-```js
-await host.reply(chatOf(session), '鏀跺埌')                     // 鏅€氭秷鎭?
-await host.reply(chatOf(session), '鏀跺埌', session.message_id) // 寮曠敤鍥炲
-```
-
-**鏄惁寮曠敤鐢辨彃浠跺喅瀹?*銆傛寚浠ょ被鍥炲涓€鑸笉鐢ㄥ紩鐢ㄣ€?
-
-杩斿洖鍊煎彧鏈?`{ handled: bool }`銆?
-
-### 7.3 閿欒
-
-- `handle_message` 鎶涢敊 鈫?瀹夸富璁版棩蹇楋紝缁х画涓嬩竴涓彃浠躲€?
-- `host.reply` 鍙兘澶辫触锛堥檺棰戙€佺瑷€锛夛紝瑕?catch銆?
-- 宸ュ叿杩斿洖 `{ ok: false, error }`锛屼笉鎶涖€?
-
-### 7.3a 鑷甫椤甸潰锛歚web/panel.html`
-
-鎻掍欢鐨勪笟鍔￠〉闈?*鏀惧湪鎻掍欢閲?*锛屼笉瑕佹寚鏈涙鏋剁粰浣犲崟鐙仛涓€涓〉闈€?
-
-```
-dist/my-plugin/web/panel.html    鈫?鐩存帴鍐呰仈鍒版彃浠惰鎯呴〉锛?plugin/<id>/锛?
-```
-
-**瀹冨湪椤甸潰閲岀殑浣嶇疆**锛氱揣璺熷湪銆岃缃€嶄笅闈紙鏍囬銆屾墿灞曘€嶏級鈥斺€?
-鏈€杩戠殑浜や簰鏀惧墠闈紝鎸囦护鍜屽伐鍏疯〃鍦ㄥ畠涓嬮潰锛堝伐鍏烽粯璁ゆ姌鍙狅級銆?
-
-**鑳藉共浠€涔?*锛?
-
-- 鐢ㄥ悓婧?`fetch` 璋?*浠讳綍**宸插０鏄庤兘鍔涳細`POST /api/capabilities/call`
-  锛堣〃鍗曞瓧娈?`name` + `args`锛?
-- 鐢ㄩ〉闈㈤噷宸叉湁鐨?CSS 绫伙細`form-box` / `table` / `tag` / `muted` / `primary` / `danger`
-
-**涓嶈骞蹭粈涔?*锛?
-
-- 鍒妸涓氬姟鏁版嵁鍋氳繘妗嗘灦鐨?Go 椤甸潰閲屸€斺€旀鏋跺彧鎻愪緵閫氱敤瀹瑰櫒锛?
-  鎻掍欢鎹㈠瓨鍌ㄣ€佹崲缁撴瀯鏃讹紝妗嗘灦椤甸潰灏辨垚浜嗚璺熺潃鏀圭殑姝讳唬鐮併€?
-- 鍒紩鐢ㄥ閮?CDN锛堢绾块儴缃蹭細鐧藉睆锛夈€?
-
-**鍙嶄緥**锛氭浘缁忔妸銆屼汉璁剧鐞嗐€嶅仛鎴愪簡妗嗘灦椤甸潰 `/personas`锛?
-缁撴灉瀹冪洿鎺ヨ皟 `ai.persona` 鑳藉姏銆佽繕寰楄窡鐫€鎻掍欢鏀广€傜幇鍦ㄦ尓鍥?
-`ai-chat/web/panel.html`锛屾鏋朵晶涓€琛屼唬鐮侀兘涓嶇暀銆?
-
-### 7.4 鏃ュ織
 
 ```js
-host.log('info', '鏌ヨ鎴愬姛', { city, ms: 120 })
+await host.reply(chatOf(session), '收到')                     // 普通消息
+await host.reply(chatOf(session), '收到', session.message_id) // 引用回复
 ```
 
-**绂佹 `console.log`**鈥斺€攕tdout 鏄崗璁€氶亾銆傞€傞厤鍣ㄤ細閲嶅畾鍚戯紝浣嗗埆渚濊禆杩欎釜銆?
+**是否引用由插件决定**。指令类回复一般不用引用。
 
-**绾у埆浼氳灏婇噸**锛歚debug` / `info` / `warn` / `error` 鍒嗗埆钀藉埌瀵瑰簲绾у埆锛?
-`info` 鍙婁互涓婂啓杩?`data/bot.log`锛宍debug` 鍙湪鎺у埗鍙扮殑鏃ュ織椤靛彲瑙併€?
+返回值只有 `{ handled: bool }`。
 
-**`fields` 涓虹┖灏变笉杈撳嚭**鈥斺€斿埆涓轰簡"鍗犱綅"浼犱釜绌哄璞°€?
+### 7.3 错误
 
-**鍒敤鏃ュ織鍒峰睆**锛?
+- `handle_message` 抛错 → 宿主记日志，继续下一个插件。
+- `host.reply` 可能失败（限频、禁言），要 catch。
+- 工具返回 `{ ok: false, error }`，不抛。
+
+### 7.3a 自带页面：`web/panel.html`
+
+插件的业务页面**放在插件里**，不要指望框架给你单独做一个页面。
+
+```
+dist/my-plugin/web/panel.html    ← 直接内联到插件详情页（/plugin/<id>/）
+```
+
+**它在页面里的位置**：紧跟在「设置」下面（标题「扩展」）——
+最近的交互放前面，指令和工具表在它下面（工具默认折叠）。
+
+**能干什么**：
+
+- 用同源 `fetch` 调**任何**已声明能力：`POST /api/capabilities/call`
+  （表单字段 `name` + `args`）
+- 用页面里已有的 CSS 类：`form-box` / `table` / `tag` / `muted` / `primary` / `danger`
+
+**不要干什么**：
+
+- 别把业务数据做进框架的 Go 页面里——框架只提供通用容器；
+  插件换存储、换结构时，框架页面就成了要跟着改的死代码。
+- 别引用外部 CDN（离线部署会白屏）。
+
+**反例**：曾经把「人设管理」做成了框架页面 `/personas`，
+结果它直接调 `ai.persona` 能力、还得跟着插件改。现在挪回
+`ai-chat/web/panel.html`，框架侧一行代码都不留。
+
+### 7.4 日志
 
 ```js
-// 鉂?姣忚疆蹇冭烦閮芥墦涓€鏉?info锛?0 绉掍竴鏉★紝涓€澶?2880 鏉★紝
-//    鐪熸鐨勬秷鎭棩蹇楀叏琚尋娌′簡
+host.log('info', '查询成功', { city, ms: 120 })
+```
+
+**禁止 `console.log`**——stdout 是协议通道。适配器会重定向，但别依赖这个。
+
+**级别会被尊重**：`debug` / `info` / `warn` / `error` 分别落到对应级别，
+`info` 及以上写进 `data/bot.log`，`debug` 只在控制台的日志页可见。
+
+**`fields` 为空就不输出**——别为了"占位"传个空对象。
+
+**别用日志刷屏**：
+
+```js
+// ❌ 每轮心跳都打一条 info：30 秒一条，一天 2880 条，
+//    真正的消息日志全被挤没了
 setInterval(() => {
-  host.log('info', '瀹氭椂浠诲姟鎵ц')
+  host.log('info', '定时任务执行')
 }, 30 * 1000)
 
-// 鉁?鎴愬姛涓嶅惌澹帮紝寮傚父鎵嶈璇?
+// ✅ 成功不吭声，异常才说话
 setInterval(() => {
-  doWork().catch((e) => host.log('error', `瀹氭椂浠诲姟澶辫触: ${e.message}`))
+  doWork().catch((e) => host.log('error', `定时任务失败: ${e.message}`))
 }, 30 * 1000)
 ```
 
-**鎺掓煡鏃舵渶璇ョ湅鐨勪袱鏉℃棩蹇?*锛堟鏋舵墦鐨勶紝INFO 绾э級锛?
+**排查时最该看的两条日志**（框架打的，INFO 级）：
 
 ```
-鏀跺埌娑堟伅        scope="group 123" user=10001 text="/澶╂皵 鍖椾含"
-娑堟伅宸蹭氦缁欐彃浠?  plugin=weather scope="group 123" user=10001 ms=42
+收到消息        scope="group 123" user=10001 text="/天气 北京"
+消息已交给插件   plugin=weather scope="group 123" user=10001 ms=42
 ```
 
-绗竴鏉¤鏄庢秷鎭繘鏉ヤ簡锛岀浜屾潯璇存槑璋佹帴鎵嬨€佽姳浜嗗涔呫€?
-**鍙湁绗竴鏉℃病鏈夌浜屾潯** = 娌℃湁鎻掍欢璁ら锛堝懡浠ゅ啓閿欎簡銆佹垨琚潈闄?鍐峰嵈鎷︿簡锛夈€?
+第一条说明消息进来了，第二条说明谁接手、花了多久。
+**只有第一条没有第二条** = 没有插件认领（命令写错了、或被权限/冷却拦了）。
 
-### 7.5 瓒呮椂
+### 7.5 超时
 
-| 璋冪敤 | 瓒呮椂 |
+| 调用 | 超时 |
 |---|---|
 | `handle_message` | 30s |
 | `call_tool` | 8s |
 | `ping` | 3s |
 
-闀夸换鍔″厛鍥炴墽锛屽悗鍙拌窇瀹屽啀 `host.sendMessage`銆?
+长任务先回执，后台跑完再 `host.sendMessage`。
 
-### 7.6 绂佹
+### 7.6 禁止
 
-- 鉂?`require` 鍏朵粬鎻掍欢鐨勬枃浠?
-- 鉂?鑷繁鍐?`config.json` 褰撻厤缃簮
-- 鉂?寰€ `app/` 鍐欐枃浠讹紙鍗囩骇浼氳鐩栵級
-- 鉂?寰€ stdout 鎵撻潪鍗忚鍐呭
-- 鉂?鍦?`handle_message` 閲岃窇鍑犲崄绉掔殑鍚屾浠诲姟
+- ❌ `require` 其他插件的文件
+- ❌ 自己写 `config.json` 当配置源
+- ❌ 往 `app/` 写文件（升级会覆盖）
+- ❌ 往 stdout 打非协议内容
+- ❌ 在 `handle_message` 里跑几十秒的同步任务
 
 ---
 
-## 7.9 渚濊禆鎬庝箞鎵撳寘
+## 7.9 依赖怎么打包
 
-**鍏堢湅 [6.1e](#61e-渚濊禆鍏堢湅杩愯鏃跺埆閲嶅鎵撳寘) 鐨勮繍琛屾椂娓呭崟銆傝〃閲屾湁鐨勶紝涓嶈鎵撳寘銆?*
+**先看 [6.1e](#61e-依赖先看运行时别重复打包) 的运行时清单。表里有的，不要打包。**
 
-### 鍐崇瓥椤哄簭
+### 决策顺序
 
 ```
-杩愯鏃惰嚜甯︼紵
-  鈹溾攢 鏈?鈫?鐩存帴 import / require锛屾彃浠朵笉鎵撳寘
-  鈹斺攢 娌℃湁
-      鈹溾攢 绾?Python / 绾?JS 鈫?鍙互鏀炬彃浠?deps/
-      鈹溾攢 骞冲彴鍘熺敓 鈫?涓嶈鎵撳寘锛屽０鏄?[[requires]]锛岀鐞嗗憳瑁?
-      鈹斺攢 澶т簩杩涘埗锛坒fmpeg锛夆啋 [[requires]] 绯荤粺渚濊禆锛屼笉鏀惧寘
+运行时自带？
+  ├─ 有 → 直接 import / require，插件不打包
+  └─ 没有
+      ├─ 纯 Python / 纯 JS → 可以放插件 deps/
+      ├─ 平台原生 → 不要打包，声明 [[requires]]，管理员装
+      └─ 大二进制（ffmpeg）→ [[requires]] 系统依赖，不放包
 ```
 
-### 绾?Node 渚濊禆
+### 纯 Node 依赖
 
-鍙湁纭杩愯鏃舵病鏈夈€佷笖涓嶅惈 `.node` 鐨勭函 JS 鍖咃紝鎵嶆斁 `deps/node_modules/`锛?
+只有确认运行时没有、且不含 `.node` 的纯 JS 包，才放 `deps/node_modules/`：
 
 ```powershell
 cd my-plugin
-npm install --omit=dev --ignore-scripts <鍖呭悕>
+npm install --omit=dev --ignore-scripts <包名>
 ```
 
-鐩綍锛?
+目录：
 
 ```
 my-plugin/
-鈹溾攢鈹€ manifest.toml
-鈹溾攢鈹€ app/index.js
-鈹斺攢鈹€ deps/
-    鈹斺攢鈹€ node_modules/    鈫?鍙兘鏄函 JS
+├── manifest.toml
+├── app/index.js
+└── deps/
+    └── node_modules/    ← 只能是纯 JS
 ```
 
-`qixinpack pack` 浼氭嫆缁濓細
+`qixinpack pack` 会拒绝：
 
 ```
 deps/node_modules/sharp/build/Release/sharp.node
 ```
 
-### 绾?Python 渚濊禆
+### 纯 Python 依赖
 
-鍙湁 `py3-none-any` 鐨勫寘鎵嶅彲浠ユ墦杩?`deps/python/`锛?
+只有 `py3-none-any` 的包才可以打进 `deps/python/`：
 
 ```powershell
-& "<杩愯鏃?python>" -m pip install `
-  --target .\deps\python --only-binary=:all: --no-cache-dir <绾?Python 鍖?
+& "<运行时 python>" -m pip install `
+  --target .\deps\python --only-binary=:all: --no-cache-dir <纯 Python 包>
 ```
 
-**涓嶈鐢ㄨ繖涓柟寮忚 Pillow / numpy / lxml**锛氬畠浠槸骞冲彴 wheel锛岃繍琛屾椂宸茬粡甯︿簡锛?
-纭浼氳 qixinpack 鎷︿笅锛屼篃杩濊儗"鎻掍欢涓嶅垎骞冲彴"銆?
+**不要用这个方式装 Pillow / numpy / lxml**：它们是平台 wheel，运行时已经带了；
+硬装会被 qixinpack 拦下，也违背"插件不分平台"。
 
-### 鍘熺敓渚濊禆 / 澶т緷璧?
+### 原生依赖 / 大依赖
 
 ```toml
 [[requires]]
@@ -3753,62 +3753,62 @@ name = "opencv-python"
 version = "4.10.*"
 ```
 
-- 杩愯鏃舵病鏈夈€佸張蹇呴』鐢ㄧ殑鍘熺敓鍖咃細澹版槑渚濊禆锛岀鐞嗗憳鍦ㄣ€屼緷璧栥€嶉〉瑁呭埌鍏变韩鎴栨彃浠剁洰褰?
-- ffmpeg 杩欑被锛歚[[requires]]` 澹版槑绯荤粺瀹夎锛屼笉瑕佸杩?`deps/bin`
-- 涓嶈涓轰簡鐪佷簨鎶?`.exe/.dll/.so` 鎵撹繘鎻掍欢鍖?
+- 运行时没有、又必须用的原生包：声明依赖，管理员在「依赖」页装到共享或插件目录
+- ffmpeg 这类：`[[requires]]` 声明系统安装，不要塞进 `deps/bin`
+- 不要为了省事把 `.exe/.dll/.so` 打进插件包
 
-### 浣撶Н闄愬埗
+### 体积限制
 
-- 鎻掍欢鍖呭崟鏂囦欢 **32MB**
-- 杩愯鏃跺寘鍗曟枃浠?**256MB**
-- 瓒呰繃灏辨媶渚濊禆/璧拌繍琛屾椂锛屼笉瑕佺‖濉?
+- 插件包单文件 **32MB**
+- 运行时包单文件 **256MB**
+- 超过就拆依赖/走运行时，不要硬塞
 
-### 甯歌閿欒
+### 常见错误
 
-| 鍐欐硶 | 闂 |
+| 写法 | 问题 |
 |---|---|
-| `deps/python/PIL/*.pyd` | 骞冲彴鍘熺敓锛宷ixinpack 鎷掔粷 |
-| `deps/node_modules/sharp/*.node` | 骞冲彴鍘熺敓锛宷ixinpack 鎷掔粷 |
-| `deps/node_modules/` 閲岃涓€鍫嗗紑鍙戜緷璧?| 鍖呭ぇ涓€鍊嶏紝`--omit=dev` |
-| 鎶?Pillow 濉炶繘鎻掍欢 | 杩愯鏃跺凡鏈夛紝閲嶅涓旇法骞冲彴鍧?|
-| `deps/bin/ffmpeg.exe` | 骞冲彴浜岃繘鍒讹紝鏀圭敤绯荤粺渚濊禆 |
+| `deps/python/PIL/*.pyd` | 平台原生，qixinpack 拒绝 |
+| `deps/node_modules/sharp/*.node` | 平台原生，qixinpack 拒绝 |
+| `deps/node_modules/` 里装一堆开发依赖 | 包大一倍，`--omit=dev` |
+| 把 Pillow 塞进插件 | 运行时已有，重复且跨平台坏 |
+| `deps/bin/ffmpeg.exe` | 平台二进制，改用系统依赖 |
 
-## 8. 鏁版嵁涓庝緷璧?
+## 8. 数据与依赖
 
-- 鏁版嵁鍐?`data_dir`锛? 杩愯鍖虹殑 `data/`锛夈€?
-- 灏?KV 鐢?`host.storage`锛堝瓨鍦?`<data_dir>/storage.json`锛夈€?
-- 渚濊禆瑁呰繘 `deps/`锛孨ode 閫氳繃 `NODE_PATH` 鎵惧埌锛涗篃鍙互 `npm install` 鍒?`app/node_modules`銆?
+- 数据写 `data_dir`（= 运行区的 `data/`）。
+- 小 KV 用 `host.storage`（存在 `<data_dir>/storage.json`）。
+- 依赖装进 `deps/`，Node 通过 `NODE_PATH` 找到；也可以 `npm install` 到 `app/node_modules`。
 
 ---
 
-## 9. 鍛藉悕瑙勮寖
+## 9. 命名规范
 
-| 瀵硅薄 | 瑙勫垯 | 渚嬪瓙 |
+| 对象 | 规则 | 例子 |
 |---|---|---|
-| 鍖?鎻掍欢 id | 灏忓啓鍗曟暟 | `weather` |
-| 鍛戒护 id | `<plugin>.<verb>` | `weather.query` |
-| 宸ュ叿 name | `<plugin>_<verb>` | `weather_query` |
-| 璁剧疆 key | camelCase | `apiKey` |
-| 瀛樺偍 key | 甯﹀懡鍚嶇┖闂?| `count:20000` |
+| 包/插件 id | 小写单数 | `weather` |
+| 命令 id | `<plugin>.<verb>` | `weather.query` |
+| 工具 name | `<plugin>_<verb>` | `weather_query` |
+| 设置 key | camelCase | `apiKey` |
+| 存储 key | 带命名空间 | `count:20000` |
 
-鍛戒护 id 涓€鏃﹀彂甯冧笉瑕佹敼鈥斺€旀潈闄愰厤缃拰鏃ュ織閮藉紩鐢ㄥ畠銆?
-
----
-
-## 10. 瀹夎銆佸惎鐢ㄣ€佸嵏杞?
-
-鏈湴 dev 娴嬪ソ鍚庯細鎶?`.anzu` 鏀捐繘鏈嶅姟鍣ㄧ殑 `plugins\` 鐩綍锛堟垨 WebUI 涓婁紶锛夛紝
-鐑噸杞借嚜鍔ㄥ畨瑁咃紝绠＄悊鍛樼偣銆屽惎鐢ㄣ€嶅嵆鍙€傛湇鍔″櫒杩愮淮瑙?[DEPLOY.md](./DEPLOY.md)銆?
-
-- 鎶?`.anzu` 涓㈣繘 `plugins/` 鈫?鑷姩瑙ｅ帇鍒拌繍琛屽尯 鈫?**榛樿鏈惎鐢?*銆?
-- 绠＄悊鍛樺湪 WebUI 鐐广€屽惎鐢ㄣ€嶆墠鐪熸鍚姩杩涚▼銆?
-- 鍒犻櫎 `plugins/xxx.anzu` 鈫?鑷姩鍋滄锛岃繍琛屽尯鐩綍琚敼鍚嶅埌 `.removed-*`锛堟暟鎹繚鐣欏湪閲岄潰锛夈€?
-- WebUI 鐨勩€屽交搴曞垹闄ゃ€嶄細鍚屾椂鍒犲寘鍜岃繍琛屽尯鐩綍锛歚data/` 鍏堝浠藉埌
-  `data/removed-plugins/<id>-<鏃堕棿>/data/`锛堥噸瑁呬笉浼氳嚜鍔ㄦ仮澶嶏級鍐嶅垹杩愯鍖恒€?
+命令 id 一旦发布不要改——权限配置和日志都引用它。
 
 ---
 
-## 11. 绛惧悕涓庢墦鍖?
+## 10. 安装、启用、卸载
+
+本地 dev 测好后：把 `.anzu` 放进服务器的 `plugins\` 目录（或 WebUI 上传），
+热重载自动安装，管理员点「启用」即可。服务器运维见 [DEPLOY.md](./DEPLOY.md)。
+
+- 把 `.anzu` 丢进 `plugins/` → 自动解压到运行区 → **默认未启用**。
+- 管理员在 WebUI 点「启用」才真正启动进程。
+- 删除 `plugins/xxx.anzu` → 自动停止，运行区目录被改名到 `.removed-*`（数据保留在里面）。
+- WebUI 的「彻底删除」会同时删包和运行区目录：`data/` 先备份到
+  `data/removed-plugins/<id>-<时间>/data/`（重装不会自动恢复）再删运行区。
+
+---
+
+## 11. 签名与打包
 
 ```bash
 qixinpack keygen -out mykey
@@ -3816,306 +3816,306 @@ qixinpack pack ./weather -out weather.anzu -key mykey.priv
 qixinpack check weather.anzu -pub mykey.pub
 ```
 
-妗嗘灦閰嶇疆 `[plugin] trusted_keys` 鍚庯紝鍙帴鍙楃鍚嶆湁鏁堢殑鍖呫€傝瑙?[ANZU.md](./ANZU.md)銆?
+框架配置 `[plugin] trusted_keys` 后，只接受签名有效的包。详见 [ANZU.md](./ANZU.md)。
 
 ---
 
-## 11.5 绗笁鏂规€庝箞绛惧悕
+## 11.5 第三方怎么签名
 
-**鍏堢湅杩欏紶琛紝瀹冨喅瀹氫簡浣犺璧板摢鏉¤矾**锛?
+**先看这张表，它决定了你该走哪条路**：
 
-| 浣犵殑鐩殑 | 鐢ㄨ皝鐨勫瘑閽ョ | 鐢ㄦ埛瑕佸仛浠€涔?|
+| 你的目的 | 用谁的密钥签 | 用户要做什么 |
 |---|---|---|
-| 鑷繁鐢紙涓嶅彂甯冿級 | **浣犺嚜宸辩殑** | 鎶婁綘鐨勫叕閽ュ姞杩涗粬鑷繁鐨勬鏋讹紙涓€娆★級 |
-| 鍙戝埌瀹樻柟浠撳簱 | **瀹樻柟瀵嗛挜**锛堜笉鏄綘鐨勶級 | **浠€涔堥兘涓嶇敤鍋?* |
-| 鑷繁鍙戝竷銆佸埆浜鸿嚜宸辫 | **浣犺嚜宸辩殑** | 姣忎釜鐢ㄦ埛鍚勮嚜鍔犱竴娆′綘鐨勫叕閽?|
+| 自己用（不发布） | **你自己的** | 把你的公钥加进他自己的框架（一次） |
+| 发到官方仓库 | **官方密钥**（不是你的） | **什么都不用做** |
+| 自己发布、别人自己装 | **你自己的** | 每个用户各自加一次你的公钥 |
 
-**涓夋潯鍏抽敭缁撹**锛?
+**三条关键结论**：
 
-1. **瀹樻柟鎻掍欢鐢ㄥ畼鏂瑰瘑閽ョ锛岀敤鎴风殑妗嗘灦鍐呯疆浜嗚繖涓叕閽?*鈥斺€?
-   鎵€浠ユ柊澧炲畼鏂规彃浠舵椂**鐢ㄦ埛涓嶉渶瑕佹敼浠讳綍閰嶇疆锛屼篃涓嶉渶瑕佸崌绾ф鏋?*銆?
-   鎹㈠畼鏂瑰瘑閽ユ墠闇€瑕佸彂鏂扮増鏈紙杩欐槸鍒绘剰鐨勶細鎹㈠瘑閽ヨ鐣欑棔锛夈€?
+1. **官方插件用官方密钥签，用户的框架内置了这个公钥**——
+   所以新增官方插件时**用户不需要改任何配置，也不需要升级框架**。
+   换官方密钥才需要发新版本（这是刻意的：换密钥要留痕）。
 
-2. **鑷敤瀵嗛挜涓嶄細绂诲紑浣犺嚜宸辩殑鏈哄櫒**銆備綘鎶婂畠璐磋繘鑷繁鎺у埗鍙扮殑
-   銆屽彲淇＄鍚嶈€呫€嶏紝鍙奖鍝嶈繖涓€鍙伴儴缃测€斺€斾笉浼氫笂浼犮€佷笉浼氬悓姝ョ粰鍒汉銆?
+2. **自用密钥不会离开你自己的机器**。你把它贴进自己控制台的
+   「可信签名者」，只影响这一台部署——不会上传、不会同步给别人。
 
-3. **鎯宠繘瀹樻柟浠撳簱锛屽氨涓嶈兘鐢ㄤ綘鑷繁鐨勫瘑閽?*銆侾R 鍚堝苟鐢辩淮鎶よ€?
-   **鐢ㄨ嚜宸辩殑瀹樻柟绉侀挜閲嶇**锛屽苟璺?`package.ps1 -Key` 鍋氱‖鏍￠獙锛?
-   瀹樻柟浠撳簱閲屽彧瑕佹湁涓€涓寘涓嶆槸瀹樻柟绛剧殑锛屾墦鍖呯洿鎺ュけ璐ャ€?
+3. **想进官方仓库，就不能用你自己的密钥**。PR 合并由维护者
+   **用自己的官方私钥重签**，并跑 `package.ps1 -Key` 做硬校验：
+   官方仓库里只要有一个包不是官方签的，打包直接失败。
 
-### 鍙戝竷鍒板畼鏂逛粨搴撶殑娴佺▼
+### 发布到官方仓库的流程
 
 ```text
-1. 浣犳妸鎻掍欢婧愮爜鎻?PR锛坰rc/<id>/锛屼笉绛惧悕涔熻锛?
-2. 缁存姢鑰呭鏍镐唬鐮侊紙鏉冮檺閰嶇疆銆佽秴鏃躲€佹棩蹇椼€佽祫婧愬崰鐢級
-3. 鍚堝苟鏃剁敤瀹樻柟绉侀挜閲嶆柊鎵撳寘锛?
+1. 你把插件源码提 PR（src/<id>/，不签名也行）
+2. 维护者审核代码（权限配置、超时、日志、资源占用）
+3. 合并时用官方私钥重新打包：
       .\tools\package.ps1 -Key plugin-signing.priv
-   瀹冧細閫愪釜鏍￠獙锛?5 涓寘蹇呴』鍏ㄩ儴鏄畼鏂规寚绾圭鐨?
-4. 鍙戝竷 鈫?鐢ㄦ埛鐨勬鏋跺紑绠卞氨鑳借锛岄浂閰嶇疆
+   它会逐个校验：15 个包必须全部是官方指纹签的
+4. 发布 → 用户的框架开箱就能装，零配置
 ```
 
-**涓轰粈涔堜笉璁╀綘鑷繁绛句簡鐩存帴杩涗粨搴?*锛氬畼鏂逛粨搴撲唬琛?瀹樻柟鑳屼功"銆?
-濡傛灉娣疯繘涓€鎶婇潪瀹樻柟瀵嗛挜锛岀敤鎴疯鐨勬椂鍊欎細琚嚜宸辩殑妗嗘灦鎷掓帀锛?
-杩樺緱鎵嬪姩鍔犲叕閽モ€斺€旈偅"瀹樻柟"灏辨病鎰忎箟浜嗐€?
+**为什么不让你自己签了直接进仓库**：官方仓库代表"官方背书"。
+如果混进一把非官方密钥，用户装的时候会被自己的框架拒掉，
+还得手动加公钥——那"官方"就没意义了。
 
-**绛惧悕涓嶆槸"鐢ㄥ畼鏂圭閽?**鈥斺€旀瘡涓紑鍙戣€呯敤鑷繁鐨勫瘑閽ワ紝绠＄悊鍛樺喅瀹氫俊浠昏皝銆?
+**签名不是"用官方私钥"**——每个开发者用自己的密钥，管理员决定信任谁。
 
-### 寮€鍙戣€呰繖杈癸細涓夋
+### 开发者这边：三步
 
 ```powershell
-# 1. 鐢熸垚浣犺嚜宸辩殑瀵嗛挜瀵癸紙鍙仛涓€娆★級
+# 1. 生成你自己的密钥对（只做一次）
 qixinpack keygen -out mykey
-# 浜у嚭 mykey.priv锛堜繚瀵嗭級鍜?mykey.pub锛堝叕寮€锛?
+# 产出 mykey.priv（保密）和 mykey.pub（公开）
 
-# 2. 鎵撳寘鏃剁鍚?
+# 2. 打包时签名
 qixinpack pack my-plugin -out my-plugin.anzu -key mykey.priv
 
-# 3. 鎶婂叕閽ュ彂缁欑鐞嗗憳
-#    mykey.pub 鐨勫唴瀹瑰氨涓€琛?base64
+# 3. 把公钥发给管理员
+#    mykey.pub 的内容就一行 base64
 ```
 
-**绉侀挜缁濅笉鑳界粰鍒汉**鈥斺€旂粰鍑哄幓绛変簬璁╁埆浜鸿兘鍐掑厖浣犲彂鎻掍欢銆?
+**私钥绝不能给别人**——给出去等于让别人能冒充你发插件。
 
-### 绠＄悊鍛樿繖杈癸細鍔犺繘淇′换鍒楄〃
+### 管理员这边：加进信任列表
 
-**涓ょ鏂瑰紡锛屾晥鏋滀竴鏍?*锛?
+**两种方式，效果一样**：
 
-**鈶?鎺у埗鍙帮紙鎺ㄨ崘锛岀珛鍒荤敓鏁堬級**
+**① 控制台（推荐，立刻生效）**
 
-鎻掍欢椤?鈫掋€屽彲淇＄鍚嶈€呫€嶁啋 鎶婂叕閽ヨ创杩涘幓 鈫?娣诲姞銆?*涓嶇敤閲嶅惎**銆?
+插件页 →「可信签名者」→ 把公钥贴进去 → 添加。**不用重启**。
 
-**鈶?閰嶇疆鏂囦欢锛堣閲嶅惎锛?*
+**② 配置文件（要重启）**
 
 
 
 ```toml
 [plugin]
 trusted_keys = [
-  "UkVeBEDsEKbcwm+2bsVgk1zhwj78z74x5ygnG2E7+9I=",   # 瀹樻柟
-  "h7V5TLuIbMJowmWZtptlgmjwC6QICt9Cqkfdx0fl4uQ=",   # 鏌愪釜绗笁鏂?
+  "UkVeBEDsEKbcwm+2bsVgk1zhwj78z74x5ygnG2E7+9I=",   # 官方
+  "h7V5TLuIbMJowmWZtptlgmjwC6QICt9Cqkfdx0fl4uQ=",   # 某个第三方
 ]
 ```
 
-**鏁扮粍鍙互鏀惧涓?*鈥斺€斾俊浠昏皝灏卞姞璋佺殑銆?
+**数组可以放多个**——信任谁就加谁的。
 
-**鍔犲畬閲嶅惎妗嗘灦鐢熸晥**銆?
+**加完重启框架生效**。
 
-### 鍖呰嚜宸卞甫绛惧悕鑰呭叕閽?
+### 包自己带签名者公钥
 
-`qixinpack pack -key` 浼氭妸**绛惧悕鑰呭叕閽?*鍐欒繘 `META-INF/signer.pub`銆?
+`qixinpack pack -key` 会把**签名者公钥**写进 `META-INF/signer.pub`。
 
-濂藉锛氱鐞嗗憳涓嶇敤鍏堟嬁鍒?`.pub` 鏂囦欢鎵嶇煡閬撴槸璋佺鐨勩€?
+好处：管理员不用先拿到 `.pub` 文件才知道是谁签的。
 
 ```powershell
 qixinpack check third-demo.anzu
-# 绛惧彂鑰? 鎸囩汗 8c28e335b50afd34锛堝叕閽ュ凡闅忓寘鎼哄甫锛?
+# 签发者: 指纹 8c28e335b50afd34（公钥已随包携带）
 ```
 
-涓婁紶琚嫆鏃朵篃浼氬甫涓婏細
+上传被拒时也会带上：
 
 ```
-绛惧悕鏍￠獙澶辫触: 绛惧悕涓嶅尮閰嶄换浣曞彲淇″叕閽?
-锛堢鍙戣€呮寚绾?8c28e335b50afd34锛屽叕閽?l6P62dbu...锛涗俊浠诲畠灏辨妸杩欎覆鍔犺繘 trusted_keys锛?
+签名校验失败: 签名不匹配任何可信公钥
+（签发者指纹 8c28e335b50afd34，公钥 l6P62dbu...；信任它就把这串加进 trusted_keys）
 ```
 
-**鍏挜闅忓寘 鈮?鑷姩淇′换**銆傚寘閲屽甫鐨勬槸"鎴戝０绉版垜鏄皝"锛?
-妗嗘灦鍙 `trusted_keys` 閲屾湁鐨勯偅浜涒€斺€斿惁鍒欒皝閮借兘濉炰釜鏈ㄩ┈鍖呫€?
+**公钥随包 ≠ 自动信任**。包里带的是"我声称我是谁"，
+框架只认 `trusted_keys` 里有的那些——否则谁都能塞个木马包。
 
-### 淇′换鍒楄〃瀛樺湪鍝?
+### 信任列表存在哪
 
-| 鏉ユ簮 | 浣嶇疆 | 鎬庝箞鏀?|
+| 来源 | 位置 | 怎么改 |
 |---|---|---|
-| 閰嶇疆鏂囦欢 | `config.toml` 鐨?`[plugin] trusted_keys` | 鏀规枃浠?+ 閲嶅惎 |
-| **鎺у埗鍙扮儹鍔?* | `data/trusted-keys.json` | 鎻掍欢椤电偣涓€涓嬶紝**绔嬪埢鐢熸晥** |
+| 配置文件 | `config.toml` 的 `[plugin] trusted_keys` | 改文件 + 重启 |
+| **控制台热加** | `data/trusted-keys.json` | 插件页点一下，**立刻生效** |
 
-**涓よ€呭悎骞剁敓鏁?*銆俢onfig 閲岀殑涓嶈兘鍦ㄦ帶鍒跺彴鍒狅紙浼氭彁绀轰綘鍘绘敼鏂囦欢锛夛紝
-鐑姞鐨勫彲浠ラ殢鏃剁Щ闄ゃ€?
+**两者合并生效**。config 里的不能在控制台删（会提示你去改文件），
+热加的可以随时移除。
 
-### 鎬庝箞鏍稿"杩欎釜鍖呮槸璋佺鐨?
+### 怎么核对"这个包是谁签的"
 
 ```powershell
 qixinpack check my-plugin.anzu -pub mykey.pub
 ```
 
 ```
-绛惧悕: 鏈夋晥锛堢鍙戣€呮寚绾?421fdda94e09c5e2锛?
+签名: 有效（签发者指纹 421fdda94e09c5e2）
 ```
 
-**鎸囩汗鏄叕閽ョ殑 SHA256 鍓?8 瀛楄妭**銆傜鐞嗗憳鎷垮埌鍖呭拰鍏挜鍚庯紝
-鐢ㄨ繖鏉″懡浠ゆ牳瀵光€斺€旀寚绾瑰寰椾笂锛屾墠寰€ `trusted_keys` 閲屽姞銆?
+**指纹是公钥的 SHA256 前 8 字节**。管理员拿到包和公钥后，
+用这条命令核对——指纹对得上，才往 `trusted_keys` 里加。
 
-### 绛惧悕涓嶅姞瀵嗭紝婧愮爜鏈潵灏卞叕寮€
+### 签名不加密，源码本来就公开
 
-**鎻掍欢瑁呭埌浣犳満鍣ㄤ笂灏辨槸鏄庢枃**锛?
+**插件装到你机器上就是明文**：
 
 ```
-data/plugins/<id>/app/index.js    鈫?甯︽敞閲婄殑 JS锛岃兘鐩存帴璇?
+data/plugins/<id>/app/index.js    ← 带注释的 JS，能直接读
 ```
 
-鎵€浠ョ鍚嶅彧鍥炵瓟涓や釜闂锛?*璋佸彂鐨?*銆?*鏈夋病鏈夎鏀硅繃**銆?
-瀹?*涓嶈礋璐ｄ繚瀵?*銆?
+所以签名只回答两个问题：**谁发的**、**有没有被改过**。
+它**不负责保密**。
 
-鎯宠淇濆瘑鍙湁涓夋潯璺紙璇﹁ `ANZU.md` 搂6锛夛細
+想要保密只有三条路（详见 `ANZU.md` §6）：
 
-| 鍋氭硶 | 寮哄害 | 浠ｄ环 |
+| 做法 | 强度 | 代价 |
 |---|---|---|
-| 鐢?Go/Rust/C# 鍐欙紝`app/` 鏀句簩杩涘埗 | 楂?| 璺ㄥ钩鍙板垎鍒瀯寤恒€佸け鍘荤儹閲嶈浇渚垮埄 |
-| esbuild 鎵撳寘 + 鍘嬬缉 | 浣?| 鎸′笉浣忓喅蹇冪湅浠ｇ爜鐨勪汉 |
-| 鏍稿績閫昏緫鏀炬湇鍔＄锛屾彃浠跺彧鏄釜澹?| 楂?| 瑕佺淮鎶ゆ湇鍔°€佺绾夸笉鍙敤 |
+| 用 Go/Rust/C# 写，`app/` 放二进制 | 高 | 跨平台分别构建、失去热重载便利 |
+| esbuild 打包 + 压缩 | 低 | 挡不住决心看代码的人 |
+| 核心逻辑放服务端，插件只是个壳 | 高 | 要维护服务、离线不可用 |
 
-**涓婃灦瀹樻柟浠撳簱绛変簬婧愮爜鍏紑**锛坄src/` 灏辨槸婧愮爜锛夈€?
-濡傛灉浣犵殑鎻掍欢瑕侀棴婧愭敹璐癸紝璧拌嚜宸辩殑鍒嗗彂 + 鐢ㄦ埛鑷繁鍔犲叕閽ャ€?
+**上架官方仓库等于源码公开**（`src/` 就是源码）。
+如果你的插件要闭源收费，走自己的分发 + 用户自己加公钥。
 
-### 涓轰粈涔堜笉鑳?鑷姪淇′换"
+### 为什么不能"自助信任"
 
-**绛惧悕鐨勪綔鐢ㄦ槸"璇佹槑鍖呮潵鑷皝"**锛屼笉鏄?璇佹槑鍖呭畨鍏?銆?
+**签名的作用是"证明包来自谁"**，不是"证明包安全"。
 
-濡傛灉妗嗘灦鐪嬪埌鍖呴噷甯︾殑鍏挜灏辫嚜鍔ㄤ俊浠伙紝**鏀诲嚮鑰呴殢渚跨敓鎴愪竴涓瘑閽ョ涓湪椹紝
-妗嗘灦涔熶細鎺ュ彈**鈥斺€旂鍚嶅氨瀹屽叏娌℃剰涔変簡銆?
+如果框架看到包里带的公钥就自动信任，**攻击者随便生成一个密钥签个木马，
+框架也会接受**——签名就完全没意义了。
 
-**鎵€浠ュ繀椤荤鐞嗗憳鎵嬪姩鍔?*锛?
+**所以必须管理员手动加**：
 
 ```
-鍖?+ 鍏挜 鈫?绠＄悊鍛樻牳瀵规寚绾?鈫?鍔犺繘 trusted_keys 鈫?妗嗘灦鎵嶆帴鍙?
+包 + 公钥 → 管理员核对指纹 → 加进 trusted_keys → 框架才接受
 ```
 
-### 涓嶇鍚嶈涓嶈
+### 不签名行不行
 
-**琛?*鈥斺€旂鐞嗗憳涓嶉厤 `trusted_keys` 鏃讹紝妗嗘灦涓嶆牎楠岀鍚嶏紙寮€鍙戞ā寮忥級銆?
+**行**——管理员不配 `trusted_keys` 时，框架不校验签名（开发模式）。
 
-**浣嗙敓浜х幆澧冨缓璁厤涓?*锛氳嚦灏戣兘闃叉"鎻掍欢鍖呭湪浼犺緭涓鏇挎崲"銆?
+**但生产环境建议配上**：至少能防止"插件包在传输中被替换"。
 
-### 寮€鍙戞ā寮忥細鍏佽鏈鍚?
+### 开发模式：允许未签名
 
-閰嶄簡 `trusted_keys` 涔嬪悗锛?*鑷繁鍐欑殑鎻掍欢娌＄鍚?*浼氳涓嶄笂銆傚紑鍙戞椂鎵撳紑杩欎釜寮€鍏筹細
+配了 `trusted_keys` 之后，**自己写的插件没签名**会装不上。开发时打开这个开关：
 
 ```toml
 [plugin]
 trusted_keys = ["..."]
-allow_unsigned = true   # 鍏佽娌＄鍚嶇殑鍖咃紙寮€鍙戠敤锛?
+allow_unsigned = true   # 允许没签名的包（开发用）
 ```
 
-**瀹冨彧鏀捐"娌＄"锛屼笉鏀捐"绛鹃敊"**锛?
+**它只放行"没签"，不放行"签错"**：
 
-| 鎯呭喌 | `allow_unsigned=false` | `allow_unsigned=true` |
+| 情况 | `allow_unsigned=false` | `allow_unsigned=true` |
 |---|---|---|
-| 绛惧悕鏈夋晥 | 鉁?瑁?| 鉁?瑁?|
-| **娌＄鍚?* | 鉂?鎷掔粷 | 鉁?瑁咃紙鏃ュ織璀﹀憡锛?|
-| **绛惧悕鏃犳晥** | 鉂?鎷掔粷 | 鉂?**浠嶇劧鎷掔粷** |
+| 签名有效 | ✅ 装 | ✅ 装 |
+| **没签名** | ❌ 拒绝 | ✅ 装（日志警告） |
+| **签名无效** | ❌ 拒绝 | ❌ **仍然拒绝** |
 
-**涓轰粈涔堢鍚嶆棤鏁堝缁堟嫆缁?*锛氶偅璇存槑鍖呰鏀硅繃锛屾垨鑰呯敤閿欎簡瀵嗛挜鈥斺€?
-鏀捐瀹冪瓑浜庣鍚嶇櫧閰嶄簡銆?
+**为什么签名无效始终拒绝**：那说明包被改过，或者用错了密钥——
+放行它等于签名白配了。
 
-**鐢熶骇鐜璁板緱鍏虫帀**锛坄false` 鎴栦笉鍐欙級锛屽惁鍒欒皝閮借兘濉炰釜鏈鍚嶆彃浠惰繘鏉ャ€?
+**生产环境记得关掉**（`false` 或不写），否则谁都能塞个未签名插件进来。
 
-### 甯歌闂
+### 常见问题
 
-**Q锛氭垜鐢ㄥ畼鏂圭閽ョ琛屼笉琛岋紵**
-涓嶈锛屼綘娌℃湁锛堜篃涓嶈鏈夛級銆?*鐢ㄨ嚜宸辩殑**銆?
+**Q：我用官方私钥签行不行？**
+不行，你没有（也不该有）。**用自己的**。
 
-**Q锛氱鍚嶄簡浣嗘鏋惰"绛惧悕鏍￠獙澶辫触"锛?*
-璇存槑绠＄悊鍛樻病鎶婁綘鐨勫叕閽ュ姞杩涘幓銆傛妸 `mykey.pub` 鍙戠粰浠栥€?
+**Q：签名了但框架说"签名校验失败"？**
+说明管理员没把你的公钥加进去。把 `mykey.pub` 发给他。
 
-**Q锛氬悓涓€涓彃浠舵崲浜嗗瘑閽ラ噸鏂扮鍚嶏紝浼氭€庢牱锛?*
-绠＄悊鍛樿鎶婃柊鍏挜鍔犺繘鍘伙紙鏃х殑鍙互鐣欑潃锛夛紝鍚﹀垯鏂板寘浼氳鎷掋€?
+**Q：同一个插件换了密钥重新签名，会怎样？**
+管理员要把新公钥加进去（旧的可以留着），否则新包会被拒。
 
-**Q锛氱鍚嶈兘闃叉鎻掍欢琚鏀瑰悧锛?*
-鑳解€斺€?*鏀逛簡鍖呭唴瀹圭鍚嶅氨瀵逛笉涓?*銆備絾**涓嶈兘闃叉鎭舵剰鎻掍欢**锛堝畠鏈潵灏辨槸鎭舵剰鐨勶紝
-绛惧悕鍙瘉鏄?鏄皝鎻愪氦鐨?锛夈€?
+**Q：签名能防止插件被篡改吗？**
+能——**改了包内容签名就对不上**。但**不能防止恶意插件**（它本来就是恶意的，
+签名只证明"是谁提交的"）。
 
-## 12. 闂簮
+## 12. 闭源
 
-JS/Python 婧愮爜鏀捐繘鍖呭氨鑳界湅銆傜湡姝ｇ殑淇濇姢鍙湁缂栬瘧鎴愪簩杩涘埗锛?
+JS/Python 源码放进包就能看。真正的保护只有编译成二进制：
 
 ```toml
 closed_source = true
 exec = ["app/weather.exe"]
 ```
 
-`closed_source` 鍙槸鏍囪锛學ebUI 浼氭樉绀恒€岄棴婧愩€嶆爣绛俱€傝瑙?[ANZU.md](./ANZU.md) 绗?6 鑺傘€?
+`closed_source` 只是标记，WebUI 会显示「闭源」标签。详见 [ANZU.md](./ANZU.md) 第 6 节。
 
 ---
 
-## 13. 鍙嶆ā寮?
+## 13. 反模式
 
-| 鍙嶆ā寮?| 鍚庢灉 | 姝ｇ‘鍋氭硶 |
+| 反模式 | 后果 | 正确做法 |
 |---|---|---|
-| 鍦?handler 閲屼笅杞藉ぇ鏂囦欢 | 瓒呮椂 | 鍏堝洖鎵э紝鍚庡彴浠诲姟 |
-| 鐢?`console.log` | 鍗忚宕?| `host.log` |
-| 鐘舵€佸啓杩?`app/` | 鍗囩骇涓㈠け | `data/` 鎴?`host.storage` |
-| 涓€涓彃浠舵敞鍐?20 鏉″懡浠?| help 鍒峰睆 | 鐢ㄥ瓙鍛戒护 |
-| 鎵€鏈夋彃浠堕兘瑕?`onebot.admin` | 涓€鐮村叏鐮?| 鏈€灏忔潈闄?|
-| 鎹曡幏寮傚父鍚庨潤榛?| 鐢ㄦ埛绛変笉鍒板洖澶?| 鎵撴棩蹇?+ 鎻愮ず |
-| `usage` 閲屽啓 `/` | 閰嶄簡鍓嶇紑灏辨案杩滀笉瑙﹀彂 | 浜ょ粰妗嗘灦鍔狅紝鍔犺浇鏃朵細鑷姩鍓?|
-| `require_prefix = false` 鍗翠笉閰?`allow_users` | 闄岀敓浜鸿兘鎺у鐢?| 鏈夊壇浣滅敤灏遍厤鐧藉悕鍗?|
-| 鑷繁寤烘枃浠跺瓨鐘舵€?| 璺緞涔便€佸浠芥紡 | `host.storage` |
-| 鎺ㄩ€佹椂浼?`account: 'main'` | 澶氳处鍙锋垨鏀瑰悕灏卞潖 | 涓嶄紶锛屾鏋剁敤榛樿璐﹀彿 |
-| 甯﹀師鐢熸ā鍧楀嵈涓嶅啓 `platform` | 鎹㈢郴缁熷惎鍔ㄥ穿 | `[runtime] platform = "..."` |
-| 鐣岄潰鏂囨鍐欒嫳鏂?| 缇ゅ弸鐪嬩笉鎳?| 缁欎汉鐪嬬殑鐢ㄤ腑鏂囷紝鏍囪瘑绗︾敤鑻辨枃 |
-| 鍒楄〃杈撳叆鍙敮鎸侀€楀彿銆佷笉鏀寔 `|` | 鐢ㄦ埛鎸夋墜鍐岃緭鍏ヤ細鍧?| 蹇呴』鍏煎 `|`锛屽叾瀹冨垎闅旂闅忔剰 |
-| 鐢?`require_prefix = false` 鑷繁瑙ｆ瀽鑷劧璇█ | 姝ｅ垯瑕嗙洊涓嶅叏 | 浜ょ粰 AI 宸ュ叿 |
-| 鎻掍欢閲岃鍒汉鐨勯厤缃枃浠?| 鑰﹀悎銆佸鏄撳潖 | `host.sharedGet` 鎴栬兘鍔涜皟鐢?|
+| 在 handler 里下载大文件 | 超时 | 先回执，后台任务 |
+| 用 `console.log` | 协议崩 | `host.log` |
+| 状态写进 `app/` | 升级丢失 | `data/` 或 `host.storage` |
+| 一个插件注册 20 条命令 | help 刷屏 | 用子命令 |
+| 所有插件都要 `onebot.admin` | 一破全破 | 最小权限 |
+| 捕获异常后静默 | 用户等不到回复 | 打日志 + 提示 |
+| `usage` 里写 `/` | 配了前缀就永远不触发 | 交给框架加，加载时会自动剥 |
+| `require_prefix = false` 却不配 `allow_users` | 陌生人能控家电 | 有副作用就配白名单 |
+| 自己建文件存状态 | 路径乱、备份漏 | `host.storage` |
+| 推送时传 `account: 'main'` | 多账号或改名就坏 | 不传，框架用默认账号 |
+| 带原生模块却不写 `platform` | 换系统启动崩 | `[runtime] platform = "..."` |
+| 界面文案写英文 | 群友看不懂 | 给人看的用中文，标识符用英文 |
+| 列表输入只支持逗号、不支持 `|` | 用户按手册输入会坏 | 必须兼容 `|`，其它分隔符随意 |
+| 用 `require_prefix = false` 自己解析自然语言 | 正则覆盖不全 | 交给 AI 工具 |
+| 插件里读别人的配置文件 | 耦合、容易坏 | `host.sharedGet` 或能力调用 |
 
 ---
 
-## 14. 鑷祴娓呭崟
+## 14. 自测清单
 
-### 14.1 鎵撳寘鍓?
+### 14.1 打包前
 
-- [ ] `manifest.toml` 鍜?`app/` 榻愬叏
-- [ ] 瑁呰繘 `plugins/` 鍚?WebUI 鐘舵€佹槸銆屾湭鍚敤銆?
-- [ ] 鍚敤鍚庢棩蹇楀嚭鐜般€屾彃浠跺凡灏辩华銆?
-- [ ] `/help` 鑳界湅鍒板畠锛堟垨鏄庣‘ hidden锛?
-- [ ] 鍛戒护鑳借Е鍙戙€佽兘姝ｅ父鍥炲
-- [ ] 璁剧疆椤佃兘鎵撳紑銆佽兘淇濆瓨銆佹敼鍔ㄧ珛鍗崇敓鏁?
-- [ ] 鍒犻櫎鎻掍欢鍚庢纭仠姝?
-- [ ] 閲嶅惎鍚庣姸鎬佸拰鏁版嵁閮藉湪
-- [ ] stdout 娌℃湁涔辫緭鍑?
+- [ ] `manifest.toml` 和 `app/` 齐全
+- [ ] 装进 `plugins/` 后 WebUI 状态是「未启用」
+- [ ] 启用后日志出现「插件已就绪」
+- [ ] `/help` 能看到它（或明确 hidden）
+- [ ] 命令能触发、能正常回复
+- [ ] 设置页能打开、能保存、改动立即生效
+- [ ] 删除插件后正确停止
+- [ ] 重启后状态和数据都在
+- [ ] stdout 没有乱输出
 
-### 14.2 鍛戒护涓庤Е鍙?
+### 14.2 命令与触发
 
-- [ ] `usage` **涓嶅甫鍓嶇紑**锛堝啓浜嗕篃浼氳鑷姩鍓ワ紝浣嗗埆渚濊禆锛?
-- [ ] 鍥哄畾瀛愬懡浠ゆ媶鎴愬鏉?`[[commands]]`锛岃嚜鐢卞弬鏁扮敤涓€鏉?
-- [ ] `require_prefix` / `require_mention` 鎯虫竻浜嗕笅闄愯涔?
-- [ ] `require_prefix = false` 鐨勬彃浠讹紝`handle_message` 绗竴琛屽氨鍋氬揩閫熷垽鏂?
-- [ ] 甯﹀墠缂€鍜屼笉甯﹀墠缂€閮芥祴杩?
-- [ ] 缇ら噷 @ 鍜屼笉 @ 閮芥祴杩?
+- [ ] `usage` **不带前缀**（写了也会被自动剥，但别依赖）
+- [ ] 固定子命令拆成多条 `[[commands]]`，自由参数用一条
+- [ ] `require_prefix` / `require_mention` 想清了下限语义
+- [ ] `require_prefix = false` 的插件，`handle_message` 第一行就做快速判断
+- [ ] 带前缀和不带前缀都测过
+- [ ] 群里 @ 和不 @ 都测过
 
-### 14.3 鏉冮檺
+### 14.3 权限
 
-- [ ] 鏈夊壇浣滅敤鐨勬搷浣滈厤浜?`allow_users`
-- [ ] 闄岀敓浜鸿Е鍙戞椂鏄?*闈欓粯鎷掔粷**锛堜笉鍥炶瘽銆佷笉鏆撮湶瑙勫垯锛?
-- [ ] 鎷掔粷鏈夋棩蹇楋紙`host.log('info', ...)`锛夛紝浣嗕笉缁欑敤鎴风湅
-- [ ] 鏈嶅姟鎻掍欢锛坙lm/sqlite锛変笉闇€瑕佸懡浠ゆ潈闄愶紝纭娌¤璇厤
+- [ ] 有副作用的操作配了 `allow_users`
+- [ ] 陌生人触发时是**静默拒绝**（不回话、不暴露规则）
+- [ ] 拒绝有日志（`host.log('info', ...)`），但不给用户看
+- [ ] 服务插件（llm/sqlite）不需要命令权限，确认没被误配
 
-### 14.4 鏁版嵁涓庝緷璧?
+### 14.4 数据与依赖
 
-- [ ] 鐘舵€佸瓨 `host.storage` 鎴?`data/`锛屼笉鍐?`app/`
-- [ ] 瀹氭椂鑷繁鐢?`setInterval` / `setTimeout`
-- [ ] 鎺ㄩ€佷笉浼?`account`锛堜氦缁欐鏋讹級
-- [ ] 甯﹀師鐢熸ā鍧楃殑鍖呭啓浜?`platform`
-- [ ] 鍖呴噷娌℃湁 `node_modules/.cache`銆佹祴璇曟枃浠躲€乣.git`
+- [ ] 状态存 `host.storage` 或 `data/`，不写 `app/`
+- [ ] 定时自己用 `setInterval` / `setTimeout`
+- [ ] 推送不传 `account`（交给框架）
+- [ ] 带原生模块的包写了 `platform`
+- [ ] 包里没有 `node_modules/.cache`、测试文件、`.git`
 
-### 14.5 鐣岄潰
+### 14.5 界面
 
-- [ ] 鎻掍欢鍚嶇О銆佹弿杩般€佽缃」鏍囩鏄?*涓枃**
-- [ ] 鎸囦护璇存槑璇诲緱鎳傦紙缇ゅ弸瑙嗚锛?
-- [ ] 鍒楄〃绫昏緭鍏ュ繀椤绘敮鎸?`|` 鍒嗛殧锛堥€楀彿绛夊叾瀹冨垎闅旂鍙吋瀹癸級
-- [ ] 閿欒鎻愮ず璇淬€屾€庝箞鍔炪€嶏紝涓嶆槸鍙銆岄敊浜嗐€?
-- [ ] 闈㈡澘閲岀殑鎸夐挳鐐逛簡鏈夊弽棣堬紙鎴愬姛/澶辫触閮芥彁绀猴級
+- [ ] 插件名称、描述、设置项标签是**中文**
+- [ ] 指令说明读得懂（群友视角）
+- [ ] 列表类输入必须支持 `|` 分隔（逗号等其它分隔符可兼容）
+- [ ] 错误提示说「怎么办」，不是只说「错了」
+- [ ] 面板里的按钮点了有反馈（成功/失败都提示）
 
-### 14.6 AI 鐩稿叧锛堝鏋滄彃浠舵彁渚涘伐鍏凤級
+### 14.6 AI 相关（如果插件提供工具）
 
-- [ ] `[[tools]]` 鐨?description 璇存竻銆岀敤鎴烽棶浠€涔堟椂璋冪敤銆?
-- [ ] 宸ュ叿鍙傛暟鏈夌被鍨嬪拰璇存槑
-- [ ] 宸ュ叿澶辫触鏃惰繑鍥?`{ ok: false, error }`锛屼笉鎶涘紓甯?
-- [ ] 宸ュ叿涓嶄緷璧栦細璇濆鐨勪笢瑗匡紙AI 鍙兘鍦ㄤ换鎰忎細璇濊皟鐢級
-- [ ] 鏈夊壇浣滅敤锛燂紙鍏崇伅銆佸彂娑堟伅锛夆啋 纭 `CallTool` 鐨勬潈闄愬凡鐢熸晥
+- [ ] `[[tools]]` 的 description 说清「用户问什么时调用」
+- [ ] 工具参数有类型和说明
+- [ ] 工具失败时返回 `{ ok: false, error }`，不抛异常
+- [ ] 工具不依赖会话外的东西（AI 可能在任意会话调用）
+- [ ] 有副作用？（关灯、发消息）→ 确认 `CallTool` 的权限已生效
 
-## 15. 瀹屾暣绀轰緥
+## 15. 完整示例
 
-浠撳簱閲?`dist/echo` 鍜?`dist/weather` 鏄彲鐩存帴鎵撳寘鐨勬簮鐩綍锛?
+仓库里 `dist/echo` 和 `dist/weather` 是可直接打包的源目录：
 
-- `dist/echo/` 鈥斺€?鏈€灏忔彃浠讹紙鍛戒护 + 瀛樺偍锛?
-- `dist/weather/` 鈥斺€?鍛戒护 + 宸ュ叿 + 璁剧疆椤?
+- `dist/echo/` —— 最小插件（命令 + 存储）
+- `dist/weather/` —— 命令 + 工具 + 设置页
 

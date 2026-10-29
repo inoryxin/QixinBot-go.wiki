@@ -1,185 +1,185 @@
 ﻿> 来源：主仓库 `COHOST-DESIGN.md`（由 tools\sync-wiki.ps1 同步，改手册请改源文件）
 
-# 鍏变韩杩愯鏃跺涓伙紙cohost锛夎璁＄ v2
+# 共享运行时宿主（cohost）设计稿 v2
 
-- 鐘舵€侊細**宸插疄鏂藉苟瀹炴祴楠岃瘉**锛圡0-M3 鍏ㄩ儴瀹屾垚锛岃 experiment/m0/M0-RESULTS.md 涓?
-  M3-RESULTS.md锛夈€傚疄娴嬶細28 鐪熷疄鎻掍欢鍏变韩杩涚▼ RSS ~390MB锛堢嫭鍗?895MB锛岀渷 ~57%锛夛紱
-  閲戜笣闆€宕╂簝婕旂粌 3/3 闅旂鎴愮珛锛涙潃鍏变韩瀹夸富杩涚▼浜氱鎭㈠锛涘垎鍙戝欢杩熸棤宸紓
-- 璇勫鎰忚锛圥0-1~4銆丳1脳4锛夊凡鍏ㄩ儴鍚告敹锛岃鍚勮妭鏍囨敞
-- 鐩殑锛氳 20+ 鎻掍欢鍦?2G 鍐呭瓨鏈嶅姟鍣ㄤ笂璺戝緱鍔ㄣ€傚悓璇█鎻掍欢鍚堝苟杩涚▼锛岄檷甯搁┗鍐呭瓨
-- 鍏宠仈锛歔PLUGIN.md](./PLUGIN.md)銆乕PROTOCOL.md](./PROTOCOL.md)
+- 状态：**已实施并实测验证**（M0-M3 全部完成，见 experiment/m0/M0-RESULTS.md 与
+  M3-RESULTS.md）。实测：28 真实插件共享进程 RSS ~390MB（独占 895MB，省 ~57%）；
+  金丝雀崩溃演练 3/3 隔离成立；杀共享宿主进程亚秒恢复；分发延迟无差异
+- 评审意见（P0-1~4、P1×4）已全部吸收，见各节标注
+- 目的：让 20+ 插件在 2G 内存服务器上跑得动。同语言插件合并进程，降常驻内存
+- 关联：[PLUGIN.md](./PLUGIN.md)、[PROTOCOL.md](./PROTOCOL.md)
 
 ---
 
-## 0. 淇′换妯″瀷锛堣瘹瀹炵増锛孭0-1锛?
+## 0. 信任模型（诚实版，P0-1）
 
-**cohost 涓嶆槸瀹夊叏杈圭晫锛屾槸鍐呭瓨浼樺寲鎵嬫銆?* 鍏变韩姹犲彧鏀?鍙俊绾?JS 鎻掍欢"鈥斺€?
-鍜屾彃浠堕潰鏉裤€乼heme.css 鍚岀骇鐨勪俊浠荤骇鍒€?
+**cohost 不是安全边界，是内存优化手段。** 共享池只收"可信纯 JS 插件"——
+和插件面板、theme.css 同级的信任级别。
 
-涓轰粈涔堜笉鑳藉绉?鐢熸€佸凡淇濊瘉绾?JS"锛坴1 鐨勯敊璇粨璁猴紝宸叉挙鍥烇級锛?
+为什么不能宣称"生态已保证纯 JS"（v1 的错误结论，已撤回）：
 
-- `npm --ignore-scripts` 鍙槸涓嶈窇 postinstall锛?*鎸′笉浣忓寘鐩存帴鎼哄甫棰勭紪璇?`.node`**
-  锛坧rebuildify 绫诲寘灏辨槸杩欎箞鍙戠殑锛夈€佹尅涓嶄綇 optionalDependencies 甯︿簩杩涘埗
-- 绾?JS 浠ｇ爜鍙互 `process.dlopen()` 缁濆璺緞鐨?dll/so銆乣child_process` 鎷夎捣鍘熺敓绋嬪簭
-- qixinpack 鐨勫師鐢熸嫆缁濆彧瑕嗙洊**鎵撳寘鍏ュ彛**锛岃繍琛屾椂瀹夎鐨勪緷璧栦笉鍦ㄨ鐩栬寖鍥?
+- `npm --ignore-scripts` 只是不跑 postinstall，**挡不住包直接携带预编译 `.node`**
+  （prebuildify 类包就是这么发的）、挡不住 optionalDependencies 带二进制
+- 纯 JS 代码可以 `process.dlopen()` 绝对路径的 dll/so、`child_process` 拉起原生程序
+- qixinpack 的原生拒绝只覆盖**打包入口**，运行时安装的依赖不在覆盖范围
 
-缁撹锛氬叡浜涓荤殑闅旂鏄?*闃叉晠闅滐紙闃插け鎺с€侀槻宕╂簝浼犳煋锛夛紝涓嶆槸闃叉伓鎰?*銆?
-鎭舵剰浠ｇ爜鎯充綔鎭讹紝璧扮嫭鍗犺繘绋嬩篃涓€鏍疯兘浣滄伓鈥斺€斾俊浠荤骇鍒病鏈夊彉鍖栵紝鍙樼殑鍙槸鐖嗙偢鍗婂緞銆?
+结论：共享宿主的隔离是**防故障（防失控、防崩溃传染），不是防恶意**。
+恶意代码想作恶，走独占进程也一样能作恶——信任级别没有变化，变的只是爆炸半径。
 
-## 1. 鐩爣涓庨潪鐩爣
+## 1. 目标与非目标
 
-**鐩爣**锛氬悓璇█鍙俊鎻掍欢鍚堝苟杩涚▼闄嶅唴瀛橈紱JS 灞傚穿婧?澶辨帶鍙奖鍝嶅崟涓彃浠讹紙鏈夎竟鐣岋紝瑙?搂3锛夛紱
-鎻掍欢浠ｇ爜闆舵敼鍔ㄣ€?
+**目标**：同语言可信插件合并进程降内存；JS 层崩溃/失控只影响单个插件（有边界，见 §3）；
+插件代码零改动。
 
-**闈炵洰鏍?*锛氬畨鍏ㄩ殧绂伙紱浼戠湢/鍞ら啋锛泇1 涓嶅仛 Python 鍏变韩锛涗笉鎵胯鍏蜂綋鍐呭瓨鏁板瓧
-锛坴1 鐨?250-350MB 宸叉挙鍥炩€斺€旀暟瀛楃敱 M0 瀹炴祴浜х敓锛岃 搂2锛夈€?
+**非目标**：安全隔离；休眠/唤醒；v1 不做 Python 共享；不承诺具体内存数字
+（v1 的 250-350MB 已撤回——数字由 M0 实测产生，见 §2）。
 
-## 2. M0锛氬疄娴嬪厛琛岋紙鏂板锛寁1 缂哄け锛?
+## 2. M0：实测先行（新增，v1 缺失）
 
-**鍦ㄥ啓浠讳綍瀹炵幇涔嬪墠**锛岀敤鐜版湁 20+ 鎻掍欢璺戠湡瀹炲帇娴嬶細
+**在写任何实现之前**，用现有 20+ 插件跑真实压测：
 
-| 娴嬩粈涔?| 鎬庝箞娴?|
+| 测什么 | 怎么测 |
 |---|---|
-| 姣?worker 绋冲畾鍐呭瓨 | multi-host 闆忓舰鍔犺浇鍏ㄩ儴鎻掍欢锛岃褰曞惎鍔ㄦ椂 / 10 鍒嗛挓鍚?/ 1 灏忔椂鍚庣殑 `process.memoryUsage()`锛坮ss / external / arrayBuffers锛夛紝鎸?worker 鍒嗗垪 |
-| 缁?RSS | 鍏变韩杩涚▼鏁翠綋 RSS锛堝惈 V8 鍩虹嚎鎽婇攢锛?|
-| 宕╂簝浼犳煋 | 瀵规瘡涓彃浠舵敞鍏ュ紓甯?OOM/姝诲惊鐜紝璁板綍鍏朵綑鎻掍欢鐨勫績璺冲け鑱旂獥鍙?|
-| 瀵圭収缁?| 鍚屾壒鎻掍欢鐙崰杩涚▼妯″紡鐨勬€?RSS |
+| 每 worker 稳定内存 | multi-host 雏形加载全部插件，记录启动时 / 10 分钟后 / 1 小时后的 `process.memoryUsage()`（rss / external / arrayBuffers），按 worker 分列 |
+| 组 RSS | 共享进程整体 RSS（含 V8 基线摊销） |
+| 崩溃传染 | 对每个插件注入异常/OOM/死循环，记录其余插件的心跳失联窗口 |
+| 对照组 | 同批插件独占进程模式的总 RSS |
 
-M0 浜у嚭锛氱湡瀹炲唴瀛樺鐓ц〃銆?*鍏变韩瀹夸富鍊间笉鍊煎緱鍋氥€佽兘鐪佸灏戯紝浠?M0 鏁版嵁涓哄噯**锛?
-濡傛灉瀹炴祴璇佹槑鐪佷笉浜嗗灏戯紝椤圭洰灏卞湴缁堟鈥斺€旇繖灏辨槸 M0 瀛樺湪鐨勬剰涔夈€?
+M0 产出：真实内存对照表。**共享宿主值不值得做、能省多少，以 M0 数据为准**；
+如果实测证明省不了多少，项目就地终止——这就是 M0 存在的意义。
 
-## 3. 闅旂鑳藉姏涓庤竟鐣岋紙P0-4 淇锛?
+## 3. 隔离能力与边界（P0-4 修正）
 
-PoC 宸查獙璇侊細JS 鏈崟鑾峰紓甯搞€佹棫鐢熶唬瓒呴檺 鈫?鍙璇?worker锛屽叾浣欐彃浠舵棤鎰熴€?
+PoC 已验证：JS 未捕获异常、旧生代超限 → 只死该 worker，其余插件无感。
 
-**浣?worker 涓嶆槸瀹屾暣鐨勫穿婧冨煙銆?* worker 閲屼粛鐒跺彲浠ワ細
+**但 worker 不是完整的崩溃域。** worker 里仍然可以：
 
-| 鎿嶄綔 | 瀹為檯鐖嗙偢鍗婂緞 | 瀵圭瓥 |
+| 操作 | 实际爆炸半径 | 对策 |
 |---|---|---|
-| `process.exit()` | 浠呮湰 worker 閫€鍑猴紙绾跨▼绾э級锛屽涓绘寜宕╂簝閲嶅惎璇ユ彃浠?| 鐜版湁閫€閬块€昏緫 |
-| `process.kill(process.pid)` | **鍏ㄧ粍**锛坵orker 涓庝富杩涚▼鍏变韩 OS pid锛?| 鐔旀柇闄嶇骇锛埪?锛夛紝鏂囨。鏍囨敞杩濈害 |
-| 鍘熺敓 segfault / dlopen 鐨勫潖搴?| **鍏ㄧ粍** | 淇′换妯″瀷锛埪?锛夛細鍙俊鎻掍欢涓嶉槻锛涚啍鏂厹搴?|
-| 鍚屾闃诲鍦?native/syscall | 鏈?worker 绾跨▼锛?*浣?libuv 绾跨▼姹狅紙榛樿 4锛夊叏缁勫叡浜?*锛屾墦婊′細楗挎鎵€鏈変汉鐨?fs/dns | 鍏变韩瀹夸富杩涚▼璁惧ぇ `UV_THREADPOOL_SIZE`锛堝 32锛夛紝鏂囨。澹版槑 |
-| v8 鍫嗚秴闄?| 浠呮湰 worker锛坮esourceLimits锛?| 宸查獙璇?|
+| `process.exit()` | 仅本 worker 退出（线程级），宿主按崩溃重启该插件 | 现有退避逻辑 |
+| `process.kill(process.pid)` | **全组**（worker 与主进程共享 OS pid） | 熔断降级（§6），文档标注违约 |
+| 原生 segfault / dlopen 的坏库 | **全组** | 信任模型（§0）：可信插件不防；熔断兜底 |
+| 同步阻塞在 native/syscall | 本 worker 线程；**但 libuv 线程池（默认 4）全组共享**，打满会饿死所有人的 fs/dns | 共享宿主进程设大 `UV_THREADPOOL_SIZE`（如 32），文档声明 |
+| v8 堆超限 | 仅本 worker（resourceLimits） | 已验证 |
 
-鏂囨。鍜?WebUI 閮借鍐欐竻妤氾細**鍏变韩 = 闃插け鎺т笉闃叉伓鎰忥紝宕╂簝鍩熸槸 worker 绾т絾闈炶繘绋嬬骇**銆?
+文档和 WebUI 都要写清楚：**共享 = 防失控不防恶意，崩溃域是 worker 级但非进程级**。
 
-## 4. 鍗忚璇箟锛圥0-3 瀹屾暣鍖栵級
+## 4. 协议语义（P0-3 完整化）
 
-### 4.1 澶嶅悎璺敱閿?
+### 4.1 复合路由键
 
-worker 鐨?id 閮戒粠 `p-1` 璧疯锛?*鍝嶅簲璺敱閿繀椤绘槸 (plugin, id) 澶嶅悎閿?*锛?
+worker 的 id 都从 `p-1` 起计，**响应路由键必须是 (plugin, id) 复合键**：
 
-- 瀹夸富 pending 琛細鐙崰妯″紡 `map[id]`锛涘叡浜ā寮?`map[plugin+"/"+id]`
-- 鍏变韩瀹夸富 鈫?瀹夸富鐨勬瘡涓搷搴?閫氱煡**蹇呴』甯?`plugin` 瀛楁**锛堢己澶?= 鍗忚杩濊锛屾暣甯т涪寮冨苟璁℃暟锛?
+- 宿主 pending 表：独占模式 `map[id]`；共享模式 `map[plugin+"/"+id]`
+- 共享宿主 → 宿主的每个响应/通知**必须带 `plugin` 字段**（缺失 = 协议违规，整帧丢弃并计数）
 
-### 4.2 瀹夸富 鈫?鍏变韩瀹夸富鐨?id
+### 4.2 宿主 → 共享宿主的 id
 
-`h-*` 鐢?SharedHost 鍗曚竴搴忓垪鐢熸垚锛屽ぉ鐒跺叏灞€鍞竴锛堝悓涓€鍏变韩杩涚▼涓€涓?seq锛夈€?
-璇锋眰甯у甫 `plugin` 瀛楁渚涘瓙杩涚▼璺敱缁欏搴?worker銆?
+`h-*` 由 SharedHost 单一序列生成，天然全局唯一（同一共享进程一个 seq）。
+请求帧带 `plugin` 字段供子进程路由给对应 worker。
 
-### 4.3 閫氱煡锛堟棤 id锛?
+### 4.3 通知（无 id）
 
-- 鎻掍欢 鈫?瀹夸富閫氱煡锛坔ost.log锛夛細甯у甫 `plugin`锛屽涓绘寜鏉ユ簮鎻掍欢璁版棩蹇?缁熻
-- 瀹夸富 鈫?鎻掍欢閫氱煡锛坧lugin.cancel 绛夛級锛氬抚甯?`plugin`锛屽瓙杩涚▼璺敱缁欏搴?worker
+- 插件 → 宿主通知（host.log）：帧带 `plugin`，宿主按来源插件记日志/统计
+- 宿主 → 插件通知（plugin.cancel 等）：帧带 `plugin`，子进程路由给对应 worker
 
-### 4.4 鍙栨秷涓庤秴鏃?
+### 4.4 取消与超时
 
-- 瀹夸富渚ц秴鏃?鍋滅敤 鈫?瀹夸富鍚戝瓙杩涚▼鍙?`plugin.cancel {plugin, id}`锛?
-  瀛愯繘绋嬭矾鐢辩粰瀵瑰簲 worker锛寃orker 鍐?SDK reject 璇?pending call
-- 澶嶅悎閿湪涓や晶鍚屾娓呯悊锛屼笉鐣欐偓鎸?
+- 宿主侧超时/停用 → 宿主向子进程发 `plugin.cancel {plugin, id}`；
+  子进程路由给对应 worker，worker 内 SDK reject 该 pending call
+- 复合键在两侧同步清理，不留悬挂
 
-### 4.5 worker 閲嶅惎鏃剁殑 pending call
+### 4.5 worker 重启时的 pending call
 
-SharedHost terminate/涓㈠け鏌?worker 鏃讹細璇?plugin 鍚嶄笅鎵€鏈?pending 璋冪敤
-**绔嬪埢浠?鎻掍欢宸查噸鍚?澶辫触杩斿洖**锛堜笉绛夊埌璋冪敤鏂硅秴鏃讹級锛宲ending 琛ㄦ竻鐞嗐€?
-鍏跺畠鎻掍欢鐨?pending 涓嶅彈褰卞搷銆?
+SharedHost terminate/丢失某 worker 时：该 plugin 名下所有 pending 调用
+**立刻以"插件已重启"失败返回**（不等到调用方超时），pending 表清理。
+其它插件的 pending 不受影响。
 
-## 5. 鍐呭瓨娌荤悊锛圥0-2 瀹屾暣鍖栵級
+## 5. 内存治理（P0-2 完整化）
 
-`maxOldGenerationSizeMb` 鍙 V8 鍫嗭紝**绠′笉鍒?Buffer/external/native 鍒嗛厤**銆?
-涓夊眰娌荤悊锛?
+`maxOldGenerationSizeMb` 只管 V8 堆，**管不到 Buffer/external/native 分配**。
+三层治理：
 
-1. **worker 鑷姤鐩戞帶**锛氭瘡 worker 瀹氭椂锛?s锛夎嚜鎶?`process.memoryUsage()`
-   锛坮ss/external/arrayBuffers锛夛紱瀹夸富缁存姢婊戝姩绐楀彛锛岃繛缁?N 娆¤秴鎻掍欢闄愰
-   鈫?`terminate()` 璇?worker 鎸夊穿婧冮噸鍚?
-   - 璇氬疄鏍囨敞锛氳嚜鎶ユ潵鑷彃浠惰嚜宸辩殑绾跨▼锛屾伓鎰忔彃浠跺彲浠ヨ皫鎶モ€斺€旀寜 搂0 淇′换妯″瀷锛?
-     杩欐槸"闃插け鎺т笉闃叉伓鎰?锛岃皫鎶ヨ涓烘湰韬涓鸿繚绾︼紙璁板綍 + 闄嶇骇渚濇嵁锛?
-2. **杩涚▼绾т笂闄?*锛歋haredHost 鏁翠綋 RSS 瓒呰繘绋嬩笂闄愶紙濡?512MB锛夆啋
-   鍏?terminate 鍗犵敤鏈€澶х殑 worker锛堟寜鑷姤鎺掑簭锛夛紝浠嶅闀?鈫?鏁寸粍閲嶅惎
-3. **worker resourceLimits 淇濈暀**锛歮axOldGenerationSizeMb 浠嶈锛圴8 鍫嗛儴鍒?
-   鐢?V8 鑷繁鍏滐紝姣?watchdog 鍙婃椂鐨勫锛?
+1. **worker 自报监控**：每 worker 定时（5s）自报 `process.memoryUsage()`
+   （rss/external/arrayBuffers）；宿主维护滑动窗口，连续 N 次超插件限额
+   → `terminate()` 该 worker 按崩溃重启
+   - 诚实标注：自报来自插件自己的线程，恶意插件可以谎报——按 §0 信任模型，
+     这是"防失控不防恶意"，谎报行为本身视为违约（记录 + 降级依据）
+2. **进程级上限**：SharedHost 整体 RSS 超进程上限（如 512MB）→
+   先 terminate 占用最大的 worker（按自报排序），仍增长 → 整组重启
+3. **worker resourceLimits 保留**：maxOldGenerationSizeMb 仍设（V8 堆部分
+   由 V8 自己兜，比 watchdog 及时的多）
 
-## 6. 鐔旀柇闄嶇骇
+## 6. 熔断降级
 
-鍚屼竴鍏变韩缁?10 鍒嗛挓鍐?*杩涚▼绾у穿婧?* 鈮? 娆?鈫?鑷姩鎷嗙粍涓虹嫭鍗犺繘绋嬶紝
-WebUI 鏍囨敞"宸查檷绾э細璇ョ粍鎻掍欢涓嶇ǔ瀹?銆傚叡瀛樻案杩滃彲鍥為€€鐜扮姸銆?
+同一共享组 10 分钟内**进程级崩溃** ≥3 次 → 自动拆组为独占进程，
+WebUI 标注"已降级：该组插件不稳定"。共存永远可回退现状。
 
-## 7. SharedHost 鐢熷懡鍛ㄦ湡鎺ュ彛鐭╅樀锛圥1 琛ュ叏锛?
+## 7. SharedHost 生命周期接口矩阵（P1 补全）
 
-鍏变韩瀹夸富涓嶅彧鏄矾鐢?handle_message銆傚叏閮?plugin.* 鏂规硶鍦?SharedHost 鐨勫鐞嗭細
+共享宿主不只是路由 handle_message。全部 plugin.* 方法在 SharedHost 的处理：
 
-| 鏂规硶 | 鍏变韩妯″紡澶勭悊 |
+| 方法 | 共享模式处理 |
 |---|---|
-| plugin.initialize | worker 鍚姩鏃舵寜璇ユ彃浠惰嚜宸辩殑 settings/data_dir 鎵ц锛坋nv 闅旂瑙?搂8锛?|
-| plugin.ping | worker 绾у績璺筹紙瀹夸富瀵?worker锛岄潪瀵硅繘绋嬶級 |
-| plugin.handle_message | 鎸?`plugin` 璺敱锛堢幇鏈?Dispatch 閫昏緫涓嶅彉锛?|
-| plugin.observe_message | 璺敱锛沷bserve 鎻掍欢榛樿**涓嶈繘鍏变韩姹?*锛堟瘡鏉℃秷鎭兘瑕佽捣绾跨▼锛?|
-| plugin.handle_event | 璺敱 |
-| plugin.shutdown | 鍗曟彃浠堕噸杞?绂佺敤 = 鍙?shutdown+terminate 璇?worker锛涚粍鍋?= 鍏ㄩ儴 |
-| plugin.set_settings | 璺敱锛圵ebUI 淇濆瓨鍚庡畾鍚戞帹閫侊級 |
-| plugin.call_tool / capability 鎻愪緵 | 鑳藉姏/宸ュ叿娉ㄥ唽琛ㄤ互 manifest 涓哄噯锛堝涓讳晶鏋勫缓锛屾湰鏉ュ氨涓嶄緷璧栬繍琛屾椂娉ㄥ唽锛夛紝璋冪敤鎸?`plugin` 璺敱鍒?provider 鐨?worker |
-| plugin.http | 璺敱锛?MiB body 鐓ф棫锛?|
-| host.ask / job_begin / job_end | 瀹夸富渚ф寜甯х殑 `plugin` 瀛楁褰掑睘锛坅sk/job 娉ㄥ唽琛ㄦ湰灏变互鎻掍欢涓洪敭锛岄浂鏀瑰姩锛?|
-| host.* 鍏跺畠 | 瀹夸富渚у鐞嗭紝鏃犺矾鐢遍棶棰?|
+| plugin.initialize | worker 启动时按该插件自己的 settings/data_dir 执行（env 隔离见 §8） |
+| plugin.ping | worker 级心跳（宿主对 worker，非对进程） |
+| plugin.handle_message | 按 `plugin` 路由（现有 Dispatch 逻辑不变） |
+| plugin.observe_message | 路由；observe 插件默认**不进共享池**（每条消息都要起线程） |
+| plugin.handle_event | 路由 |
+| plugin.shutdown | 单插件重载/禁用 = 只 shutdown+terminate 该 worker；组停 = 全部 |
+| plugin.set_settings | 路由（WebUI 保存后定向推送） |
+| plugin.call_tool / capability 提供 | 能力/工具注册表以 manifest 为准（宿主侧构建，本来就不依赖运行时注册），调用按 `plugin` 路由到 provider 的 worker |
+| plugin.http | 路由（8MiB body 照旧） |
+| host.ask / job_begin / job_end | 宿主侧按帧的 `plugin` 字段归属（ask/job 注册表本就以插件为键，零改动） |
+| host.* 其它 | 宿主侧处理，无路由问题 |
 
-## 8. 姣忔彃浠剁幆澧冮殧绂伙紙P1 琛ュ叏锛?
+## 8. 每插件环境隔离（P1 补全）
 
-- **env**锛歚new Worker(..., { env: {...姣忎釜鎻掍欢鍗曠嫭娉ㄥ叆} })`鈥斺€?
+- **env**：`new Worker(..., { env: {...每个插件单独注入} })`——
   QIXIN_PLUGIN_ID / QIXIN_DATA_DIR / QIXIN_PLUGIN_DIR / QIXIN_RUNTIME_DIR /
-  NODE_PATH锛堣鎻掍欢鑷繁鐨?deps/node_modules + 鍏变韩 deps锛夋寜 worker 娉ㄥ叆锛?
-  **涓嶅叡鐢ㄤ富杩涚▼鐜**
-- **cwd**锛歸orker 鍏变韩杩涚▼ cwd銆傛彃浠?`chdir` 浼氬奖鍝嶅叏缁勨€斺€?
-  鏂囨。鏍囨敞杩濈害锛堟鏋舵敞鍏ョ殑璺緞鍏ㄦ槸缁濆璺緞锛屾彃浠舵病鏈?chdir 鐨勭悊鐢憋級锛?
-  SDK 涓嶄緷璧栫浉瀵硅矾寰?
-- **stdin/stdout**锛歸orker 娌℃湁 process.stdin/stdout鈥斺€攓ixin.mjs 鐨?serve()
-  鍔?`QIXIN_WORKER=1` 鍒嗘敮锛歍ransport 璧?parentPort锛沜onsole.log 閲嶅畾鍚戞敼涓?
-  parentPort锛堝涓昏惤 stderr锛夛紝鎻掍欢鏃犳劅
+  NODE_PATH（该插件自己的 deps/node_modules + 共享 deps）按 worker 注入，
+  **不共用主进程环境**
+- **cwd**：worker 共享进程 cwd。插件 `chdir` 会影响全组——
+  文档标注违约（框架注入的路径全是绝对路径，插件没有 chdir 的理由）；
+  SDK 不依赖相对路径
+- **stdin/stdout**：worker 没有 process.stdin/stdout——qixin.mjs 的 serve()
+  加 `QIXIN_WORKER=1` 分支：Transport 走 parentPort；console.log 重定向改为
+  parentPort（宿主落 stderr），插件无感
 
-## 9. 鍒嗙粍涓庝緷璧栵紙P1 琛ュ叏锛?
+## 9. 分组与依赖（P1 补全）
 
-- 鑳藉姏璋冪敤锛坈apability锛夌敱**瀹夸富璺敱**锛宲rovider 鍦ㄥ摢涓粍鏃犳墍璋撯€斺€?
-  鎵€浠?`[[requires]]`/`[[uses]]` 涓嶈姹傚悓缁勶紝璺ㄧ粍璋冪敤璧板涓讳腑杞?
-- load_order 鍙奖鍝嶅惎鍔ㄩ『搴忥細SharedHost 鎸夌幇鏈?load_order 鍐冲畾缁勫唴 worker 鐨?
-  鍚姩娆″簭锛涙湇鍔℃彃浠讹紙kind=service锛夐粯璁?*鐙崰**锛堣鍏ㄧ敓鎬佷緷璧栵紝鍒拰鍒殑缁戞锛?
-- 鍒嗙粍绛栫暐锛氬悓璇█ + cohost=true + 缁勪笂闄愶紙榛樿 6锛? 缁勫唴鎸?load_order 鎺掑簭
+- 能力调用（capability）由**宿主路由**，provider 在哪个组无所谓——
+  所以 `[[requires]]`/`[[uses]]` 不要求同组，跨组调用走宿主中转
+- load_order 只影响启动顺序：SharedHost 按现有 load_order 决定组内 worker 的
+  启动次序；服务插件（kind=service）默认**独占**（被全生态依赖，别和别的绑死）
+- 分组策略：同语言 + cohost=true + 组上限（默认 6）+ 组内按 load_order 排序
 
-## 10. 閰嶇疆
+## 10. 配置
 
-| 椤?| 榛樿 | 璇存槑 |
+| 项 | 默认 | 说明 |
 |---|---|---|
-| manifest `cohost` | false | 鎻掍欢浣滆€呰嚜鎰垮０鏄?|
-| `[plugin] cohost_enabled` | false | 鍏ㄥ眬寮€鍏?|
-| `[plugin] cohost_group_size` | 6 | 缁勪笂闄愶紱鍋滄/鍗歌浇 worker 浼氶噴鏀惧悕棰濓紝缁勬弧鏃舵柊鎻掍欢鍥為€€鐙崰杩涚▼ |
-| worker 鍐呭瓨闄愰 | 128MB锛坢anifest 鍙鐩栵級 | 瑙?搂5 |
-| 鍏变韩杩涚▼ RSS 涓婇檺 | 512MB | 瑙?搂5 |
+| manifest `cohost` | false | 插件作者自愿声明 |
+| `[plugin] cohost_enabled` | false | 全局开关 |
+| `[plugin] cohost_group_size` | 6 | 组上限；停止/卸载 worker 会释放名额，组满时新插件回退独占进程 |
+| worker 内存限额 | 128MB（manifest 可覆盖） | 见 §5 |
+| 共享进程 RSS 上限 | 512MB | 见 §5 |
 
-## 11. 閲岀▼纰?
+## 11. 里程碑
 
-| 闃舵 | 鍐呭 | 瀹屾垚鏍囧織 |
+| 阶段 | 内容 | 完成标志 |
 |---|---|---|
-| **M0** | **瀹炴祴**锛?0+ 鎻掍欢 multi-host 闆忓舰鍘嬫祴锛埪? 琛級+ 淇′换妯″瀷瀹氱 | 鐪熷疄鏁版嵁鍐冲畾鍋氫笉鍋氥€佺渷澶氬皯 |
-| M1 | 鍗忚 `plugin` 瀛楁锛堢嫭鍗犲拷鐣ワ級+ (plugin,id) 澶嶅悎璺敱 + SDK 鍙屾ā寮?| 鐙崰琛屼负涓嶅彉锛宑onformance 閫氳繃 |
-| M2 | SharedHost + multi-host.mjs + 鍒嗙粍璋冨害 + 鐢熷懡鍛ㄦ湡鐭╅樀锛埪?锛?| demo 鎻掍欢鍏卞瓨娲伙紝鍏ㄧ敓鍛藉懆鏈熸搷浣滃彲鐢?|
-| M3 | 鍐呭瓨娌荤悊涓夊眰 + 鐔旀柇闄嶇骇 + WebUI 鍏变韩缁勬爣璁?| 宕╂簝婕旂粌 + 闄嶇骇婕旂粌 |
-| M4 | 鏂囨。 + 鍘嬫祴鎶ュ憡 | M0 鍚屽彛寰勫娴?|
+| **M0** | **实测**：20+ 插件 multi-host 雏形压测（§2 表）+ 信任模型定稿 | 真实数据决定做不做、省多少 |
+| M1 | 协议 `plugin` 字段（独占忽略）+ (plugin,id) 复合路由 + SDK 双模式 | 独占行为不变，conformance 通过 |
+| M2 | SharedHost + multi-host.mjs + 分组调度 + 生命周期矩阵（§7） | demo 插件共存活，全生命周期操作可用 |
+| M3 | 内存治理三层 + 熔断降级 + WebUI 共享组标记 | 崩溃演练 + 降级演练 |
+| M4 | 文档 + 压测报告 | M0 同口径复测 |
 
-## 12. 椋庨櫓
+## 12. 风险
 
-| 椋庨櫓 | 瀵圭瓥 |
+| 风险 | 对策 |
 |---|---|
-| 鍐呭瓨鏀剁泭涓嶈揪棰勬湡 | M0 涓€绁ㄥ惁鍐?|
-| 鑷姤鍐呭瓨琚皫鎶?| 淇′换妯″瀷 + 杩濈害璁板綍 + 闄嶇骇 |
-| uv 绾跨▼姹犺鎵撴弧 | UV_THREADPOOL_SIZE 璋冨ぇ + 鏂囨。 |
-| 鍙屾ā寮?SDK 鍥炲綊 | M1 鐙崰璺緞闆舵敼鍔?+ conformance 琛ョ敤渚?|
+| 内存收益不达预期 | M0 一票否决 |
+| 自报内存被谎报 | 信任模型 + 违约记录 + 降级 |
+| uv 线程池被打满 | UV_THREADPOOL_SIZE 调大 + 文档 |
+| 双模式 SDK 回归 | M1 独占路径零改动 + conformance 补用例 |
 

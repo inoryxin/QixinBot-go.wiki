@@ -1,395 +1,395 @@
 ﻿> 来源：主仓库 `DEPLOY.md`（由 tools\sync-wiki.ps1 同步，改手册请改源文件）
 
-# 閮ㄧ讲璇存槑
+# 部署说明
 
 <!-- TOC-BEGIN -->
-**鐩綍**
+**目录**
 
-- [鏋勫缓涓庢鏌(#鏋勫缓涓庢鏌?
-- [閰嶇疆鐑噸杞絔(#閰嶇疆鐑噸杞?
-- [鍐呭瓨鎬庝箞鐪侊紙2G 灏忔満鍣級](#鍐呭瓨鎬庝箞鐪?g-灏忔満鍣?
-- [瀹夊叏杈圭晫锛堥儴缃插墠蹇呰锛塢(#瀹夊叏杈圭晫閮ㄧ讲鍓嶅繀璇?
-- [鏋勫缓](#鏋勫缓)
-- [鐩爣鏈哄櫒](#鐩爣鏈哄櫒)
-- [杩滅鐩綍](#杩滅鐩綍)
-- [杩涚▼绠＄悊](#杩涚▼绠＄悊)
-- [涓€閿儴缃诧紙鏈湴鎵ц锛塢(#涓€閿儴缃叉湰鍦版墽琛?
-- [鎵嬪姩鎿嶄綔](#鎵嬪姩鎿嶄綔)
-- [閰嶇疆](#閰嶇疆)
-- [鎺у埗鍙癩(#鎺у埗鍙?
-- [鏇存柊鎻掍欢鐨勬祦绋媇(#鏇存柊鎻掍欢鐨勬祦绋?
-- [Linux 閮ㄧ讲](#linux-閮ㄧ讲)
-- [鍏变韩杩愯鏃跺涓伙紙榛樿寮€锛屽皬鍐呭瓨鏈嶅姟鍣級](#鍏变韩杩愯鏃跺涓婚粯璁ゅ紑灏忓唴瀛樻湇鍔″櫒)
-- [澶囦唤涓庢仮澶峕(#澶囦唤涓庢仮澶?
-- [鑷剤鏈哄埗锛堟鏋朵細鑷繁鎵涚殑锛屼笉鐢ㄤ汉绠★級](#鑷剤鏈哄埗妗嗘灦浼氳嚜宸辨墰鐨勪笉鐢ㄤ汉绠?
-- [鎺掗敊](#鎺掗敊)
+- [构建与检查](#构建与检查)
+- [配置热重载](#配置热重载)
+- [内存怎么省（2G 小机器）](#内存怎么省2g-小机器)
+- [安全边界（部署前必读）](#安全边界部署前必读)
+- [构建](#构建)
+- [目标机器](#目标机器)
+- [远端目录](#远端目录)
+- [进程管理](#进程管理)
+- [一键部署（本地执行）](#一键部署本地执行)
+- [手动操作](#手动操作)
+- [配置](#配置)
+- [控制台](#控制台)
+- [更新插件的流程](#更新插件的流程)
+- [Linux 部署](#linux-部署)
+- [共享运行时宿主（默认开，小内存服务器）](#共享运行时宿主默认开小内存服务器)
+- [备份与恢复](#备份与恢复)
+- [自愈机制（框架会自己扛的，不用人管）](#自愈机制框架会自己扛的不用人管)
+- [排错](#排错)
 
 <!-- TOC-END -->
 
 
-## 鏋勫缓涓庢鏌?
+## 构建与检查
 
-- 鏋勫缓锛歚.\tools\build.ps1`锛堜骇鐗?`bin/qixinbot.exe`锛?
-- 鎻愪氦鍓嶈窇 `.\tools\check.ps1`锛坴et + test锛夛紱閮ㄧ讲鐓ф棫 `.\tools\deploy.ps1`
-- 浠庢棫鐗堟湰鍗囩骇锛歚data/idle.json`銆乣data/idle-switch.json`銆乣data/tasks.json`
-  宸蹭笉鍐嶄娇鐢紙浼戠湢/妗嗘灦瀹氭椂宸插垹闄わ級锛屽彲浠ュ垹鎺?
+- 构建：`.\tools\build.ps1`（产物 `bin/qixinbot.exe`）
+- 提交前跑 `.\tools\check.ps1`（vet + test）；部署照旧 `.\tools\deploy.ps1`
+- 从旧版本升级：`data/idle.json`、`data/idle-switch.json`、`data/tasks.json`
+  已不再使用（休眠/框架定时已删除），可以删掉
 
-## 閰嶇疆鐑噸杞?
+## 配置热重载
 
-鏀?`config.toml` **涓嶇敤閲嶅惎**锛? 绉掑唴鑷姩鐢熸晥锛夌殑鐑瓧娈碉細
-`[log] level`銆乣[log] gate_debug`銆乣[send] interval_ms`銆乣[send] allow_groups`銆?
-鍏朵綑瀛楁锛堣处鍙枫€佸崗璁鍦板潃绛夐渶瑕侀噸杩烇級鏀逛簡浠嶈閲嶅惎銆?
-閰嶇疆瑙ｆ瀽澶辫触鏃舵部鐢ㄦ棫閰嶇疆骞惰 WARN锛屾枃浠舵敼涓€鍗婁篃涓嶄細鎶?bot 鏀规寕銆?
+改 `config.toml` **不用重启**（5 秒内自动生效）的热字段：
+`[log] level`、`[log] gate_debug`、`[send] interval_ms`、`[send] allow_groups`。
+其余字段（账号、协议端地址等需要重连）改了仍要重启。
+配置解析失败时沿用旧配置并记 WARN，文件改一半也不会把 bot 改挂。
 
-## 鍐呭瓨鎬庝箞鐪侊紙2G 灏忔満鍣級
+## 内存怎么省（2G 小机器）
 
-瀹炴祴锛氭鏋舵湰韬害 22 MB锛屾瘡涓?Node 鎻掍欢甯搁┗ 10~40 MB锛堝彇鍐充簬鎻掍欢鍜岃繍琛屾椂闀匡級銆?
+实测：框架本身约 22 MB，每个 Node 插件常驻 10~40 MB（取决于插件和运行时长）。
 
-灏忓唴瀛樻満鍣ㄥ缓璁細
+小内存机器建议：
 
 ```toml
 [plugin]
-# 闄愬埗姣忎釜 Node 鎻掍欢鐨勫爢涓婇檺锛岄槻姝㈣窇涓€澶╁悗娑ㄥ埌鍑犲崄 MB
+# 限制每个 Node 插件的堆上限，防止跑一天后涨到几十 MB
 node_options = "--max-old-space-size=96"
 ```
 
-- 鍙惎鐢ㄧ湡姝ｈ鐢ㄧ殑鎻掍欢锛坄/plugins` 椤靛彲鐩存帴绂佺敤锛?
-- canvas / fortune 杩欑被甯﹀ぇ璧勬簮鐨勬彃浠舵渶鍗犲唴瀛橈紝涓嶇敤灏辩
-- 瀹炲湪涓嶅灏卞彧鑳藉姞鍐呭瓨锛?3 涓?Node 鎻掍欢鍏ㄥ紑涓嶉€傚悎 2G 鏈哄櫒
-- 姣忔櫄閲嶅惎涓€娆′篃鑳芥妸 Node 鍫嗛噴鏀惧洖鍩虹嚎
+- 只启用真正要用的插件（`/plugins` 页可直接禁用）
+- canvas / fortune 这类带大资源的插件最占内存，不用就禁
+- 实在不够就只能加内存：23 个 Node 插件全开不适合 2G 机器
+- 每晚重启一次也能把 Node 堆释放回基线
 
-## 瀹夊叏杈圭晫锛堥儴缃插墠蹇呰锛?
+## 安全边界（部署前必读）
 
-- **瀹夎鎻掍欢 = 鎺堜簣浠ｇ爜鎵ц鏉冮檺**锛氭彃浠舵槸鐙珛杩涚▼锛屼絾浠ユ満鍣ㄤ汉杩涚▼鐨勭郴缁熸潈闄愯繍琛岋紝鑳借鐜鍙橀噺鍜?data 鐩綍锛涘彧瀹夎鍙俊鏉ユ簮鐨?`.anzu`銆?
-- 绛惧悕锛氶厤缃簡 `[plugin] trusted_keys` 鍚庯紝娌℃湁鍙俊鍏挜鎴栧叕閽ユ牸寮忛敊璇細**鎷掔粷瀹夎**锛屼笉浼氶潤榛樿烦杩囨牎楠屻€?
-- 鑱婂ぉ鍥剧墖浠ｇ悊锛氬彧鍏佽鍏綉 http/https锛?0/443锛夛紝鎷掔粷鏈満/鍐呯綉/鍏冩暟鎹湴鍧€锛屽彧杩斿洖鍡呮帰涓哄浘鐗囩殑鍐呭骞跺甫 `nosniff`銆?
-- WebUI锛氶粯璁ゅ瘑鐮佸姟蹇呬慨鏀癸紱閰嶇疆閲屽彲鍐欐槑鏂囷紙璇诲彇鏃跺氨鍦板搱甯岋級锛屾帶鍒跺彴鏀瑰瘑鍚庤惤鐩樼殑鏄?PBKDF2 鍝堝笇锛?
-  鏈厤缃瘑鐮佹椂姣忔鍚姩鐢熸垚涓存椂瀵嗙爜锛屽啓杩?data/webui-password.txt锛?600锛夛紝**涓嶈繘鏃ュ織**锛岀櫥褰曞悗璇峰敖蹇敼鎺夈€?
-- 浼氳瘽锛氶€€鍑虹櫥褰曞彧鎺ュ彈 POST锛堥〉闈笂鏄〃鍗曟寜閽級锛涗細璇濅护鐗屼娇鐢ㄧ郴缁熼殢鏈烘暟锛岄殢鏈烘暟涓嶅彲鐢ㄦ椂鐧诲綍鐩存帴绂佺敤銆?
-- CSRF锛氭墍鏈夊啓鎿嶄綔鏍￠獙鍚屾簮 Origin + 浼氳瘽缁戝畾鐨?CSRF Token锛堣〃鍗?`_csrf` / 璇锋眰澶?`X-CSRF-Token`锛夛紱閫€鍑虹櫥褰曚細绔嬪嵆钀界洏鍒犻櫎浼氳瘽锛屾敼瀵嗙爜浼氭挙閿€鍏朵粬浼氳瘽銆?
-- 鎺у埗鍙?HTTP锛歊eadHeaderTimeout 5s銆丷eadTimeout 30s銆両dleTimeout 120s銆佽姹傚ご涓婇檺 1MB銆?
-- 閰嶇疆淇濆瓨锛氬涓鐞嗛〉闈㈠悓鏃朵繚瀛樹細涓茶鍖栵紙鐙珛涓存椂鏂囦欢 + 鍘熷瓙鏇挎崲锛夛紝涓嶄細浜掔浉鎴柇銆?
-- 闈炴秷鎭簨浠讹紙notice/request锛夎蛋鏈夌晫闃熷垪锛?56锛夊紓姝ュ鐞嗭細**鏋佺鎯呭喌涓嬩細涓㈠純**骞惰褰?`dropped` 璁℃暟锛涢渶瑕佷笉涓簨浠剁殑涓氬姟璇风敤鎻掍欢杞鍋氳ˉ鍋裤€?
-- `config.toml` 淇濆瓨涓轰粎鎵€鏈夎€呭彲璇诲啓锛?600锛夛紝閲岄潰鍙兘鏈夎处鍙峰嚟鎹€?
+- **安装插件 = 授予代码执行权限**：插件是独立进程，但以机器人进程的系统权限运行，能读环境变量和 data 目录；只安装可信来源的 `.anzu`。
+- 签名：配置了 `[plugin] trusted_keys` 后，没有可信公钥或公钥格式错误会**拒绝安装**，不会静默跳过校验。
+- 聊天图片代理：只允许公网 http/https（80/443），拒绝本机/内网/元数据地址，只返回嗅探为图片的内容并带 `nosniff`。
+- WebUI：默认密码务必修改；配置里可写明文（读取时就地哈希），控制台改密后落盘的是 PBKDF2 哈希；
+  未配置密码时每次启动生成临时密码，写进 data/webui-password.txt（0600），**不进日志**，登录后请尽快改掉。
+- 会话：退出登录只接受 POST（页面上是表单按钮）；会话令牌使用系统随机数，随机数不可用时登录直接禁用。
+- CSRF：所有写操作校验同源 Origin + 会话绑定的 CSRF Token（表单 `_csrf` / 请求头 `X-CSRF-Token`）；退出登录会立即落盘删除会话，改密码会撤销其他会话。
+- 控制台 HTTP：ReadHeaderTimeout 5s、ReadTimeout 30s、IdleTimeout 120s、请求头上限 1MB。
+- 配置保存：多个管理页面同时保存会串行化（独立临时文件 + 原子替换），不会互相截断。
+- 非消息事件（notice/request）走有界队列（256）异步处理：**极端情况下会丢弃**并记录 `dropped` 计数；需要不丢事件的业务请用插件轮询做补偿。
+- `config.toml` 保存为仅所有者可读写（0600），里面可能有账号凭据。
 
-## 鏋勫缓
+## 构建
 
 ```powershell
 go build -o bin/qixinbot.exe ./cmd/bot
 ```
 
-鎻掍欢甯搁┗锛屽畾鏃跺叏閮ㄧ敱鎻掍欢鑷繁绠＄悊锛坄setInterval` / `setTimeout`锛夛紱manifest 涓嶆敮鎸?`[[schedule]]`銆?
+插件常驻，定时全部由插件自己管理（`setInterval` / `setTimeout`）；manifest 不支持 `[[schedule]]`。
 
-## 鐩爣鏈哄櫒
+## 目标机器
 
-| 椤?| 鍊?|
+| 项 | 值 |
 |---|---|
-| 涓绘満 | `10.0.0.58`锛圖ESKTOP-P2U69JJ锛學indows 10 19045锛孉MD64锛?|
-| 鐧诲綍 | SSH锛岀敤鎴?`server` |
-| 閮ㄧ讲鐩綍 | `C:\qqbot` |
-| 鍗忚绔?| SnowLuma锛宍C:\Users\server\Desktop\SnowLuma`锛學S `127.0.0.1:3001` |
-| 浠ょ墝 | `<浣犵殑 OneBot 浠ょ墝>`锛圵S 鍜?HTTP 閮界敤杩欎釜锛?|
-| 鎺у埗鍙?| `http://<鏈嶅姟鍣?:7801`锛岃处鍙峰瘑鐮佸湪 `config.toml` 鐨?`[web]` 閲?|
+| 主机 | `10.0.0.58`（DESKTOP-P2U69JJ，Windows 10 19045，AMD64） |
+| 登录 | SSH，用户 `server` |
+| 部署目录 | `C:\qqbot` |
+| 协议端 | SnowLuma，`C:\Users\server\Desktop\SnowLuma`，WS `127.0.0.1:3001` |
+| 令牌 | `<你的 OneBot 令牌>`（WS 和 HTTP 都用这个） |
+| 控制台 | `http://<服务器>:7801`，账号密码在 `config.toml` 的 `[web]` 里 |
 
-### mock 鍗忚绔殑鎵嬪姩鎺ㄩ€?
+### mock 协议端的手动推送
 
-`mock-onebot` 闄や簡鎸?`-text` 鑷姩鎺紝杩樻湁涓?HTTP 绔偣鍙互闅忔椂鎺細
+`mock-onebot` 除了按 `-text` 自动推，还有个 HTTP 端点可以随时推：
 
 ```powershell
-# 鎺ㄥ埌榛樿缇?
+# 推到默认群
 curl "http://127.0.0.1:3001/push?text=/help"
 
-# 鎸囧畾缇ゅ拰鐢ㄦ埛锛堟祴澶氱兢骞跺彂鐢級
+# 指定群和用户（测多群并发用）
 curl "http://127.0.0.1:3001/push?text=/echo+hi&group=1001&user=10001"
 curl "http://127.0.0.1:3001/push?text=/echo+hi&group=2002&user=10002"
 
-# 甯?@ 鎴栧浘鐗?
-curl "http://127.0.0.1:3001/push?text=浣犲ソ&at=1"
+# 带 @ 或图片
+curl "http://127.0.0.1:3001/push?text=你好&at=1"
 curl "http://127.0.0.1:3001/push?text=&image=https://example.com/a.png"
 
-# 绉佽亰
+# 私聊
 curl "http://127.0.0.1:3001/push?text=/help&private=1"
 ```
 
-**鐢ㄩ€?*锛歚qixinpack verify` 灏辨槸闈犺繖涓鐐规帹娑堟伅鐨勩€?
+**用途**：`qixinpack verify` 就是靠这个端点推消息的。
 
-## 杩滅鐩綍
+## 远端目录
 
 ```
 C:\qqbot\
-鈹溾攢鈹€ bin\qixinbot.exe      涓荤▼搴?
-鈹溾攢鈹€ bin\qixinpack.exe     鎵撳寘宸ュ叿
-鈹溾攢鈹€ plugins\              鎶曟斁鍖猴細鍙斁 .anzu
-鈹?  鈹溾攢鈹€ echo.anzu
-鈹?  鈹斺攢鈹€ weather.anzu
-鈹溾攢鈹€ sdk\node\qixin.mjs    Node 閫傞厤鍣紙妗嗘灦浼氬鍒惰繘姣忎釜鎻掍欢鐨?_sdk/锛?
-鈹溾攢鈹€ data\
-鈹?  鈹溾攢鈹€ plugins\<id>\     杩愯鍖猴紙瑙ｅ帇鍚庣殑鎻掍欢锛?
-鈹?  鈹?  鈹溾攢鈹€ app\          鏈綋
-鈹?  鈹?  鈹溾攢鈹€ deps\         渚濊禆
-鈹?  鈹?  鈹溾攢鈹€ data\         杩愯鏃舵暟鎹紙鍗囩骇淇濈暀锛?
-鈹?  鈹?  鈹溾攢鈹€ web\          璁剧疆椤?
-鈹?  鈹?  鈹斺攢鈹€ install.json  瀹夎鍏冧俊鎭?
-鈹?  鈹溾攢鈹€ plugins-state.json 鍚敤/绂佺敤鐘舵€?
-鈹?  鈹溾攢鈹€ overrides.json     鏉冮檺涓?/help 瑕嗙洊
-鈹?  鈹溾攢鈹€ audit\             瀹¤鏃ュ織锛堟寜澶?JSONL锛?
-鈹?  鈹溾攢鈹€ chat.json          鑱婂ぉ闈㈡澘鐨勬渶杩戞秷鎭紙閲嶅惎淇濈暀锛?
-鈹?  鈹溾攢鈹€ bot.log / bot-*.log   # 鎸?8MB 杞浆锛岀暀 4 浠藉巻鍙?
-鈹?  鈹斺攢鈹€ stderr.log
-鈹溾攢鈹€ config.toml
-鈹斺攢鈹€ start.bat
+├── bin\qixinbot.exe      主程序
+├── bin\qixinpack.exe     打包工具
+├── plugins\              投放区：只放 .anzu
+│   ├── echo.anzu
+│   └── weather.anzu
+├── sdk\node\qixin.mjs    Node 适配器（框架会复制进每个插件的 _sdk/）
+├── data\
+│   ├── plugins\<id>\     运行区（解压后的插件）
+│   │   ├── app\          本体
+│   │   ├── deps\         依赖
+│   │   ├── data\         运行时数据（升级保留）
+│   │   ├── web\          设置页
+│   │   └── install.json  安装元信息
+│   ├── plugins-state.json 启用/禁用状态
+│   ├── overrides.json     权限与 /help 覆盖
+│   ├── audit\             审计日志（按天 JSONL）
+│   ├── chat.json          聊天面板的最近消息（重启保留）
+│   ├── bot.log / bot-*.log   # 按 8MB 轮转，留 4 份历史
+│   └── stderr.log
+├── config.toml
+└── start.bat
 ```
 
-鏂拌鐨勬彃浠?*榛樿鏈惎鐢?*锛岄渶瑕佸湪 WebUI 閲岀偣銆屽惎鐢ㄣ€嶃€?
+新装的插件**默认未启用**，需要在 WebUI 里点「启用」。
 
-## 杩涚▼绠＄悊
+## 进程管理
 
-鐢?Windows 璁″垝浠诲姟 **QixinBot**锛坄ONSTART`锛屼互 `server` 韬唤杩愯锛屾渶楂樻潈闄愶級銆?
+用 Windows 计划任务 **QixinBot**（`ONSTART`，以 `server` 身份运行，最高权限）。
 
 ```powershell
-# 杩滅鎵ц锛坰sh 涓婂幓鎴?RDP 鎵撳紑 PowerShell锛?
-schtasks /Run   /TN "QixinBot"     # 鍚姩锛堝凡鍦ㄨ窇浼氱洿鎺ラ€€鍑猴級
-schtasks /End   /TN "QixinBot"     # 鍋滄
-Stop-Process -Name qixinbot -Force # 寮烘潃
-Get-Process qixinbot               # 鐪嬬姸鎬?
-Get-Content C:\qqbot\data\stderr.log -Encoding UTF8 -Tail 30   # 鐪嬫棩蹇?
+# 远端执行（ssh 上去或 RDP 打开 PowerShell）
+schtasks /Run   /TN "QixinBot"     # 启动（已在跑会直接退出）
+schtasks /End   /TN "QixinBot"     # 停止
+Stop-Process -Name qixinbot -Force # 强杀
+Get-Process qixinbot               # 看状态
+Get-Content C:\qqbot\data\stderr.log -Encoding UTF8 -Tail 30   # 看日志
 ```
 
-> 娉ㄦ剰锛歚Get-Content` 蹇呴』鍔?`-Encoding UTF8`锛屽惁鍒欎腑鏂囦贡鐮併€?
+> 注意：`Get-Content` 必须加 `-Encoding UTF8`，否则中文乱码。
 
-**涓轰粈涔堢敤璁″垝浠诲姟**锛氶€氳繃 SSH 鐢?`Start-Process` 璧风殑杩涚▼锛屽湪 SSH 浼氳瘽缁撴潫鏃朵細琚竴璧锋潃鎺夛紙Windows OpenSSH 鐨勪綔涓氬璞¤涓猴級銆傝鍒掍换鍔′笉渚濊禆浼氳瘽銆?
+**为什么用计划任务**：通过 SSH 用 `Start-Process` 起的进程，在 SSH 会话结束时会被一起杀掉（Windows OpenSSH 的作业对象行为）。计划任务不依赖会话。
 
-## 涓€閿儴缃诧紙鏈湴鎵ц锛?
+## 一键部署（本地执行）
 
 ```powershell
 $env:QQBOT_PASS = '1230'
 cd C:\Users\anzu\Documents\xin\onebot-framework
-.\tools\deploy.ps1                 # 缂栬瘧 + 涓婁紶 + 閲嶅惎
-.\tools\deploy.ps1 -SkipBuild      # 鍙笂浼?+ 閲嶅惎
-.\tools\deploy.ps1 -PluginsOnly    # 鍙洿鏂版彃浠?
-.\tools\deploy.ps1 -WithConfig     # 杩?config.toml 涓€璧疯鐩栵紙榛樿涓嶅姩杩滅閰嶇疆锛?
+.\tools\deploy.ps1                 # 编译 + 上传 + 重启
+.\tools\deploy.ps1 -SkipBuild      # 只上传 + 重启
+.\tools\deploy.ps1 -PluginsOnly    # 只更新插件
+.\tools\deploy.ps1 -WithConfig     # 连 config.toml 一起覆盖（默认不动远端配置）
 ```
 
-> 榛樿**涓嶈鐩栬繙绔?`config.toml`**銆傚洜涓?WebUI 鐨勩€岃繛鎺ヨ缃€嶄篃浼氬啓杩欎釜鏂囦欢锛?
-> 姣忔閮ㄧ讲閮藉啿鎺変細鎶婄嚎涓婃敼鐨?ws_url/token 寮勪涪銆傝寮哄埗鍚屾鏈湴閰嶇疆鏃跺姞 `-WithConfig`銆?
+> 默认**不覆盖远端 `config.toml`**。因为 WebUI 的「连接设置」也会写这个文件，
+> 每次部署都冲掉会把线上改的 ws_url/token 弄丢。要强制同步本地配置时加 `-WithConfig`。
 
-鑴氭湰鍋氬洓浠朵簨锛氭湰鍦扮紪璇?鈫?SFTP 涓婁紶 鈫?杩滅▼鏉€鏃ц繘绋?鈫?璺戣鍒掍换鍔°€?
+脚本做四件事：本地编译 → SFTP 上传 → 远程杀旧进程 → 跑计划任务。
 
-## 鎵嬪姩鎿嶄綔
+## 手动操作
 
 ```powershell
-# 鎵ц杩滅鍛戒护
+# 执行远端命令
 $env:QQBOT_PASS = '1230'
 C:\Python314\python.exe tools\ssh_exec.py "Get-Process qixinbot"
 
-# 浼犲崟涓枃浠?
+# 传单个文件
 C:\Python314\python.exe tools\ssh_put.py plugins\echo\index.js C:/qqbot/plugins/echo/index.js
 ```
 
-瀵嗙爜浠?`QQBOT_PASS` 鐜鍙橀噺璇伙紝涓嶈惤鐩樸€?
+密码从 `QQBOT_PASS` 环境变量读，不落盘。
 
-## 閰嶇疆
+## 配置
 
-`deploy/config.toml` 鏄敓浜ч厤缃簮锛屾敼瀹岄噸鏂颁笂浼狅細
+`deploy/config.toml` 是生产配置源，改完重新上传：
 
 ```powershell
 C:\Python314\python.exe tools\ssh_put.py deploy\config.toml C:/qqbot/config.toml
 ```
 
-鍏抽敭椤癸細
+关键项：
 
 ```toml
 [[accounts]]
 id = "main"
 ws_url = "ws://127.0.0.1:3001"
-access_token = "<浣犵殑 OneBot 浠ょ墝>"
+access_token = "<你的 OneBot 令牌>"
 
 [owner]
-users = []        # 濉嚜宸?QQ 鍙峰悗鍙敤 /plugins锛堝垪鎻掍欢鐘舵€侊級锛屼笖涓嶅彈鏉冮檺闄愬埗
+users = []        # 填自己 QQ 号后可用 /plugins（列插件状态），且不受权限限制
 ```
 
-鍙湁涓€涓?QQ锛屾墍浠ュ彧鍐欎竴缁?`[[accounts]]`銆?
+只有一个 QQ，所以只写一组 `[[accounts]]`。
 
-## 鎺у埗鍙?
+## 控制台
 
-宸ュ叿闈㈡澘宸茬Щ鍒版彃浠惰鎯呴〉锛堝０鏄?`use_tools = true` 鐨勬彃浠舵墠鏄剧ず锛夛紝妗嗘灦瀵艰埅閲屼笉鍐嶆湁鍗曠嫭鐨勩€屽伐鍏枫€嶉〉銆?
+工具面板已移到插件详情页（声明 `use_tools = true` 的插件才显示），框架导航里不再有单独的「工具」页。
 
-娴忚鍣ㄦ墦寮€ `http://10.0.0.58:7801`锛岀敤璐﹀彿瀵嗙爜鐧诲綍锛堥厤缃湪 `deploy/config.toml` 鐨?`[web]`锛夛細
+浏览器打开 `http://10.0.0.58:7801`，用账号密码登录（配置在 `deploy/config.toml` 的 `[web]`）：
 
 ```toml
 [web]
 addr = "0.0.0.0:7801"
 username = "admin"
-password = "<鎺у埗鍙板瘑鐮?"
+password = "<控制台密码>"
 ```
 
-鐧诲綍鍚庢槸 7 澶╂湁鏁堢殑 cookie 浼氳瘽锛屽彸涓婅鍙€€鍑恒€傚瘑鐮佺暀绌烘椂姣忔鍚姩浼氱敓鎴愪复鏃跺瘑鐮佸苟鎵撳嵃鍒版棩蹇椼€?
+登录后是 7 天有效的 cookie 会话，右上角可退出。密码留空时每次启动会生成临时密码并打印到日志。
 
-鍏釜鏉垮潡锛?
+八个板块：
 
-| 鏉垮潡 | 鍐呭 |
+| 板块 | 内容 |
 |---|---|
-| 姒傝 | 杩愯鏃堕暱銆?*杩愯鏃剁幆澧?*锛圢ode/Python 瑁呮病瑁咃級銆佽繛鎺ョ姸鎬併€?*鏈嶅姟鎻掍欢**銆佹櫘閫氭彃浠躲€佹渶杩戦敊璇?|
-| 杩炴帴 | 鏀?OneBot 鍦板潃/浠ょ墝锛屼繚瀛樺悗閲嶅惎鐢熸晥 |
-| 鏉冮檺 | **涓讳汉 QQ**锛堟鏋剁骇锛夈€佹瘡涓彃浠剁殑 QQ/缇ょ櫧鍚嶅崟銆佸墠缂€鍜?@ 涓嬮檺銆佽鑹茶姹?|
-| 鎻掍欢 | 閲嶈浇/鍚敤/绂佺敤/鍒犻櫎銆?*浼樺厛绾?*銆佷笂浼?.anzu |
-| 瀹¤ | 璋佸湪浠€涔堟椂鍊欍€佸鍝釜浼氳瘽鍋氫簡浠€涔?|
-| 鎸囦护 | 鎺у埗 /help 閲屾樉绀哄摢浜涙彃浠跺拰鍛戒护 |
-| 鏃ュ織 | 鏈€杩?1000 鏉★紝鎸夌骇鍒繃婊わ紝2 绉掑埛鏂?|
-| 鑱婂ぉ | 鐪嬫秷鎭祦銆佸彂娑堟伅銆佸浘鐗囦唬鐞?|
+| 概览 | 运行时长、**运行时环境**（Node/Python 装没装）、连接状态、**服务插件**、普通插件、最近错误 |
+| 连接 | 改 OneBot 地址/令牌，保存后重启生效 |
+| 权限 | **主人 QQ**（框架级）、每个插件的 QQ/群白名单、前缀和 @ 下限、角色要求 |
+| 插件 | 重载/启用/禁用/删除、**优先级**、上传 .anzu |
+| 审计 | 谁在什么时候、对哪个会话做了什么 |
+| 指令 | 控制 /help 里显示哪些插件和命令 |
+| 日志 | 最近 1000 条，按级别过滤，2 秒刷新 |
+| 聊天 | 看消息流、发消息、图片代理 |
 
-### 杩愯鏃剁幆澧?
+### 运行时环境
 
-姒傝椤甸《閮ㄦ樉绀?Node.js / Python 鐗堟湰鍜?*鏉ユ簮**锛堟鏋惰嚜甯?/ 绯荤粺 PATH锛夈€?
-妗嗘灦鑷甫鐨勮繍琛屾椂浠庛€屼緷璧栥€嶉〉涓婁紶 `runtime-*.anzu` 瀹夎锛岃嚜甯﹀叡浜緷璧栧拰瀛椾綋銆?
+概览页顶部显示 Node.js / Python 版本和**来源**（框架自带 / 系统 PATH）。
+框架自带的运行时从「依赖」页上传 `runtime-*.anzu` 安装，自带共享依赖和字体。
 
 ```
 Node.js 24.20.0      Python 3.12.10
-鏉ユ簮锛氭鏋惰嚜甯?       鏉ユ簮锛氭鏋惰嚜甯?
+来源：框架自带        来源：框架自带
 ```
 
-鏈満鐢ㄤ笉浜嗙殑骞冲彴鍖呬細琚嫆缁濆畨瑁咃紝鍚姩鏃朵篃浼氭竻鎺?`data/runtimes` 閲岀殑娈嬬暀銆?
+本机用不了的平台包会被拒绝安装，启动时也会清掉 `data/runtimes` 里的残留。
 
-**Windows 搴旂敤鍟嗗簵鐨?python 鏄崰浣嶇**鈥斺€旀枃浠跺瓨鍦ㄣ€乣where` 鑳芥煡鍒帮紝
-浣嗙湡鐨勬墽琛屼細杩斿洖 9009銆傛鏋朵細璇曡窇 `python --version` 鏉ヨ瘑鍒繖绉嶆儏鍐点€?
+**Windows 应用商店的 python 是占位符**——文件存在、`where` 能查到，
+但真的执行会返回 9009。框架会试跑 `python --version` 来识别这种情况。
 
-Python 鎻掍欢鍔犺浇鏃跺鏋滅幆澧冧笉婊¤冻锛岀姸鎬佷細鏄?`missing_runtime`锛岄敊璇俊鎭噷鍐欐槑鍘熷洜鍜屼慨娉曘€?
+Python 插件加载时如果环境不满足，状态会是 `missing_runtime`，错误信息里写明原因和修法。
 
-鏉冮檺鍜屾寚浠ゆ樉绀虹殑淇敼瀛樺湪 `data/overrides.json`锛屼紭鍏堢骇楂樹簬 `plugin.toml` 閲岀殑澹版槑銆?
+权限和指令显示的修改存在 `data/overrides.json`，优先级高于 `plugin.toml` 里的声明。
 
-鏀瑰瘑鐮侊細杩涖€岃繛鎺ャ€嶉〉涓嬫柟鐨勩€岀櫥褰曞瘑鐮併€嶈〃鍗曪紝鏀瑰畬绔嬪嵆鐢熸晥锛堜細鍐欏洖 config.toml锛夈€?
-蹇樹簡瀵嗙爜灏辩湅杩滅 `C:\qqbot\config.toml` 鐨?`[web] password`銆?
+改密码：进「连接」页下方的「登录密码」表单，改完立即生效（会写回 config.toml）。
+忘了密码就看远端 `C:\qqbot\config.toml` 的 `[web] password`。
 
-### 鏂數/閲嶅惎鑷惎
+### 断电/重启自启
 
-58 杩欏彴鏈哄櫒鐜板湪鐨勮嚜鍚摼锛?
+58 这台机器现在的自启链：
 
-1. Windows 寮€鏈?鈫?鑷姩鐧诲綍 `server`锛坄AutoAdminLogon=1`锛屽瘑鐮佸瓨鍦?Winlogon 娉ㄥ唽琛級
-2. `QixinBot` 璁″垝浠诲姟锛堝紑鏈哄惎鍔級鎷夎捣 `C:\qqbot\bin\qixinbot.exe`
-3. 鐢ㄦ埛鍚姩鐩綍 `Startup\qixin-autostart.cmd`锛氬惎鍔?QQ 鈫?绛?45 绉?鈫?鍚姩 SnowLuma
-4. SnowLuma 鐧诲綍 QQ 鍚庣洃鍚?`3001`锛孮ixinBot 鑷姩閲嶈繛
+1. Windows 开机 → 自动登录 `server`（`AutoAdminLogon=1`，密码存在 Winlogon 注册表）
+2. `QixinBot` 计划任务（开机启动）拉起 `C:\qqbot\bin\qixinbot.exe`
+3. 用户启动目录 `Startup\qixin-autostart.cmd`：启动 QQ → 等 45 秒 → 启动 SnowLuma
+4. SnowLuma 登录 QQ 后监听 `3001`，QixinBot 自动重连
 
-鏃х殑 `onebot-bot` 璁″垝浠诲姟宸茬鐢紝閬垮厤鎶?`7801`銆?
+旧的 `onebot-bot` 计划任务已禁用，避免抢 `7801`。
 
-SnowLuma 蹇呴』寮€鑷姩娉ㄥ叆锛歚config/runtime.json` 閲?`hookAutoLoad: true`锛屽惎鍔ㄨ剼鏈噷涔熻 `SNOWLUMA_HOOK_AUTOLOAD=1`锛涘惁鍒欏紑鏈哄悗瑕佹墜鍔ㄣ€岃繘绋嬫敞鍏ャ€嶏紝3001 涓嶄細鑷繁璧锋潵銆?
+SnowLuma 必须开自动注入：`config/runtime.json` 里 `hookAutoLoad: true`，启动脚本里也设 `SNOWLUMA_HOOK_AUTOLOAD=1`；否则开机后要手动「进程注入」，3001 不会自己起来。
 
-鏂數鍚庝富鏉?RTC 鍙兘婕傜Щ锛宍w32time` 宸茶涓鸿嚜鍔ㄥ苟鍚屾 `ntp.aliyun.com` / `time.windows.com`锛涘畾鏃剁被鎻掍欢锛堝偓鐫＄瓑锛変緷璧栨湰鍦版椂闂达紝鏃堕棿涓嶅浼氭彁鍓?閿欐椂瑙﹀彂銆?
+断电后主板 RTC 可能漂移，`w32time` 已设为自动并同步 `ntp.aliyun.com` / `time.windows.com`；定时类插件（催睡等）依赖本地时间，时间不对会提前/错时触发。
 
-**QQ 蹇呴』鍕鹃€夈€岃嚜鍔ㄧ櫥褰曘€?*銆俉indows 鑷姩鐧诲綍鍙礋璐ｈ繘鍏ユ闈紝涓嶄細鏇?QQ 鐧诲綍璐﹀彿锛?
-娌″嬀閫夌殑璇濓紝鏂數鍚?QQ 浼氬仠鍦ㄧ櫥褰曠獥鍙ｏ紝SnowLuma 灏变笉浼氱洃鍚?3001銆?
+**QQ 必须勾选「自动登录」**。Windows 自动登录只负责进入桌面，不会替 QQ 登录账号；
+没勾选的话，断电后 QQ 会停在登录窗口，SnowLuma 就不会监听 3001。
 
-## 鏇存柊鎻掍欢鐨勬祦绋?
+## 更新插件的流程
 
-1. 鏈湴鏀?`plugins/<name>/`
+1. 本地改 `plugins/<name>/`
 2. `.\tools\deploy.ps1 -PluginsOnly`
-3. 鑴氭湰浼氳嚜鍔ㄩ噸鍚?
+3. 脚本会自动重启
 
-### 鍙戠増鐢ㄨ剼鏈紝鍒墜宸ユ帹
+### 发版用脚本，别手工推
 
 ```powershell
-.\tools\push-release.ps1 -Message "璇存槑"
+.\tools\push-release.ps1 -Message "说明"
 ```
 
-- 浜岃繘鍒?**SHA256 娌″彉** 鈫?鐩存帴璺宠繃锛屼笉浼氫骇鐢熺┖鎻愪氦
-- 鍙樹簡 鈫?澶嶅埗銆佸啓 `release/SOURCE.md`锛堟爣鏄庡搴旀簮鐮佹彁浜わ級銆佹彁浜ゃ€佹帹閫?
-- 浠讳綍鏃跺€欓兘鑳戒粠 `SOURCE.md` 鏌ュ埌"杩欎釜 exe 鏄摢浠戒唬鐮佺紪鐨?
+- 二进制 **SHA256 没变** → 直接跳过，不会产生空提交
+- 变了 → 复制、写 `release/SOURCE.md`（标明对应源码提交）、提交、推送
+- 任何时候都能从 `SOURCE.md` 查到"这个 exe 是哪份代码编的"
 
-### 璁?Gitea 鍏紑浠撳簱鍏嶇櫥褰曞彲鐪嬶紙鍍?GitHub锛?
+### 让 Gitea 公开仓库免登录可看（像 GitHub）
 
-TrueNAS 涓婄殑 Gitea 搴旂敤榛樿娉ㄥ叆 `GITEA__service__REQUIRE_SIGNIN_VIEW=true`锛?
-鍗充娇鏄叕寮€浠撳簱锛岀綉椤典篃瑕佺櫥褰曪紙git clone / raw 涓嶅彈褰卞搷锛夈€?
+TrueNAS 上的 Gitea 应用默认注入 `GITEA__service__REQUIRE_SIGNIN_VIEW=true`，
+即使是公开仓库，网页也要登录（git clone / raw 不受影响）。
 
-鍦?NAS 涓婃墽琛岋紙鎴栬窇 `tools/gitea_public.py`锛屽瘑鐮佽蛋 `NAS_PASS` 鐜鍙橀噺锛夛細
+在 NAS 上执行（或跑 `tools/gitea_public.py`，密码走 `NAS_PASS` 环境变量）：
 
 ```bash
 k3s kubectl set env deployment/gitea-ix-chart -n ix-gitea \
   GITEA__service__REQUIRE_SIGNIN_VIEW=false
 ```
 
-**搴旂敤鏇存柊/閲嶆柊閮ㄧ讲鍚庡彲鑳借杩樺師**锛屽啀鎵ц涓€娆″嵆鍙€?
-鎯虫案涔呯敓鏁堬細鍦?TrueNAS銆屽簲鐢?鈫?gitea 鈫?缂栬緫銆嶉噷鎶婅繖涓幆澧冨彉閲忔敼鎴?`false`銆?
+**应用更新/重新部署后可能被还原**，再执行一次即可。
+想永久生效：在 TrueNAS「应用 → gitea → 编辑」里把这个环境变量改成 `false`。
 
-### release 浠撳簱鍙鏈綋
+### release 仓库只装本体
 
 ```
-QixinBot-go          妗嗘灦婧愮爜
-QixinBot-go-plugins  鎻掍欢锛堟簮鐮?+ 绛惧悕鍖咃級
-QixinBot-release     鍙戣鍖咃細bin/ + sdk/ + config.toml + 鍚姩鑴氭湰
+QixinBot-go          框架源码
+QixinBot-go-plugins  插件（源码 + 签名包）
+QixinBot-release     发行包：bin/ + sdk/ + config.toml + 启动脚本
 ```
 
-**鎻掍欢涓嶅湪 release 閲?*銆傜敤鎴疯鎻掍欢浠庢彃浠朵粨搴撴嬁锛屾垨鍦ㄦ帶鍒跺彴涓婁紶銆?
-`package.ps1` 榛樿涓嶆墦鍖呮彃浠讹紱纭疄瑕佸仛"鍏ㄥ妗?鍘嬬缉鍖呮椂鎵嶅姞 `-WithPlugins`銆?
+**插件不在 release 里**。用户装插件从插件仓库拿，或在控制台上传。
+`package.ps1` 默认不打包插件；确实要做"全家桶"压缩包时才加 `-WithPlugins`。
 
-### 瑙ｉ噴鍣ㄦ潵婧?
+### 解释器来源
 
-棣栭〉鍙樉绀烘潵婧愶紝涓嶅啀璁╃敤鎴锋墜濉矾寰勶細
+首页只显示来源，不再让用户手填路径：
 
-- 妗嗘灦鑷甫锛氫粠銆屼緷璧栥€嶉〉涓婁紶 `runtime-node-*.anzu` / `runtime-python-*.anzu`
-- 绯荤粺 PATH锛氭病鏈夋鏋惰繍琛屾椂鏃剁殑鍏滃簳
-- 鎻掍欢浼氭嬁鍒?`QIXIN_NODE` / `QIXIN_PYTHON` 鐜鍙橀噺锛岀敤鍚屼竴涓В閲婂櫒
+- 框架自带：从「依赖」页上传 `runtime-node-*.anzu` / `runtime-python-*.anzu`
+- 系统 PATH：没有框架运行时时的兜底
+- 插件会拿到 `QIXIN_NODE` / `QIXIN_PYTHON` 环境变量，用同一个解释器
 
-闇€瑕佹墜宸ユ寚瀹氭椂浠嶅彲缂栬緫 `data/runtime.json`锛屼絾姝ｅ父浣跨敤涓嶉渶瑕佺瀹冦€?
+需要手工指定时仍可编辑 `data/runtime.json`，但正常使用不需要碰它。
 
-### 鍗囩骇鏃剁殑鐩綍鍗犵敤
+### 升级时的目录占用
 
-鍗囩骇瑕佸厛鎶婃棫杩愯鐩綍鏀瑰悕鍐嶈В鍘嬫柊鐨勩€俉indows 涓婃彃浠惰繘绋嬪垰鍋溿€佸彞鏌勬病閲婃斁鏃?
-rename 浼氬け璐ワ紝鎵€浠ヨ鍣ㄤ細**閲嶈瘯锛?2 娆￠€掑绛夊緟锛?*锛涙棫鐩綍缁熶竴鐢?
-`.old-<id>-<鏃堕棿鎴?`锛?*鐐瑰紑澶?*锛夛紝绠＄悊鍣ㄦ壂鎻忔椂浼氳烦杩囷紝涓嶄細琚綋鎴愭柊鎻掍欢鍔犺浇銆?
+升级要先把旧运行目录改名再解压新的。Windows 上插件进程刚停、句柄没释放时
+rename 会失败，所以装器会**重试（12 次递增等待）**；旧目录统一用
+`.old-<id>-<时间戳>`（**点开头**），管理器扫描时会跳过，不会被当成新插件加载。
 
-### 骞跺彂鍥炲綊娴嬭瘯锛?race锛?
+### 并发回归测试（-race）
 
-Go 鐨勭珵鎬佹娴嬮渶瑕?cgo + gcc銆傛湰鏈哄凡瑁呬究鎼虹増锛?
+Go 的竞态检测需要 cgo + gcc。本机已装便携版：
 
 ```
 C:\Users\anzu\Documents\xin\tools\w64devkit\w64devkit\bin\gcc.exe
 ```
 
-`tools/go-env.ps1` 浼氳嚜鍔ㄦ妸瀹冨姞杩?PATH锛屽苟璁剧疆 `CGO_ENABLED=1`銆乣GOTMPDIR`銆?
+`tools/go-env.ps1` 会自动把它加进 PATH，并设置 `CGO_ENABLED=1`、`GOTMPDIR`。
 
 ```powershell
 . ..\tools\go-env.ps1
 go test -race ./internal/... -count=1
 ```
 
-**鎵€鏈?internal 鍖呴€氳繃**銆?
-娌℃湁 gcc 鏃?`-race` 浼氱洿鎺ユ姤 "requires cgo"銆?
+**所有 internal 包通过**。
+没有 gcc 时 `-race` 会直接报 "requires cgo"。
 
-### 涓婁紶涓庡畨瑁呯殑绔炴€?
+### 上传与安装的竞态
 
-閮ㄧ讲鑴氭湰浼氳竟浼犺竟琚畨瑁呭櫒鎵埌锛學indows 涓婂彲鑳芥挒"鏂囦欢琚崰鐢?銆?
-瀹夎鍣ㄧ幇鍦ㄤ細**閲嶈瘯 6 娆★紙閫掑绛夊緟锛?*锛屾墍浠ュ伓鍙戝崰鐢ㄤ笉鍐嶇畻澶辫触锛?
-鐪熷け璐ユ墠鍐?ERROR銆?
+部署脚本会边传边被安装器扫到，Windows 上可能撞"文件被占用"。
+安装器现在会**重试 6 次（递增等待）**，所以偶发占用不再算失败；
+真失败才写 ERROR。
 
-### 鍙敼鎻掍欢鏃讹紝鍒敤鍏ㄩ噺閮ㄧ讲
+### 只改插件时，别用全量部署
 
-| 鏀逛簡浠€涔?| 鍛戒护 | 浼氫笉浼氶噸鍚満鍣ㄤ汉 |
+| 改了什么 | 命令 | 会不会重启机器人 |
 |---|---|---|
-| **鍙敼鎻掍欢**锛坅pp/ panel.html manifest锛?| `tools\deploy.ps1 -PluginsOnly` | **涓嶄細**锛堢儹閲嶈浇 2 绉掑唴鐢熸晥锛?|
-| 鏀逛簡 Go 妗嗘灦 | `tools\deploy.ps1` | 浼氾紙瑕佹崲浜岃繘鍒讹級 |
-| 鏀逛簡 SDK | `tools\deploy.ps1 -PluginsOnly`锛圫DK 璧板悓涓€鎵圭儹閲嶈浇锛?| 涓嶄細 |
+| **只改插件**（app/ panel.html manifest） | `tools\deploy.ps1 -PluginsOnly` | **不会**（热重载 2 秒内生效） |
+| 改了 Go 框架 | `tools\deploy.ps1` | 会（要换二进制） |
+| 改了 SDK | `tools\deploy.ps1 -PluginsOnly`（SDK 走同一批热重载） | 不会 |
 
-**涓轰粈涔?*锛氬叏閲忛儴缃蹭細鍏堝仠杩涚▼鍐嶄笂浼犫€斺€旀彃浠舵敼鍔ㄦ牴鏈笉闇€瑕佸仠锛?
-鑰屼笖 Windows 涓婅繕瀹规槗鎾炰笂"鏂囦欢琚崰鐢?瀵艰嚧涓婁紶澶辫触銆?
+**为什么**：全量部署会先停进程再上传——插件改动根本不需要停，
+而且 Windows 上还容易撞上"文件被占用"导致上传失败。
 
-**release 浠撳簱浠€涔堟椂鍊欐帹**锛?*妗嗘灦浠ｇ爜锛圙o锛夋敼浜嗐€佷簩杩涘埗鍙樹簡锛屽氨鎺?*锛涘彧鏀规彃浠朵笉鎺ㄣ€?
-鎻掍欢灏忔敼鍙帹 `QixinBot-go-plugins`銆?
+**release 仓库什么时候推**：**框架代码（Go）改了、二进制变了，就推**；只改插件不推。
+插件小改只推 `QixinBot-go-plugins`。
 
-鐑彃鎷旈粯璁ゅ紑鍚細鏇存柊鎻掍欢鍖呭悗 2 绉掑唴鑷姩鐢熸晥锛屼笉鐢ㄩ噸鍚紱鍏虫帀 `hot_reload` 鏃舵墠闇€瑕侀噸鍚€?
+热插拔默认开启：更新插件包后 2 秒内自动生效，不用重启；关掉 `hot_reload` 时才需要重启。
 
-## Linux 閮ㄧ讲
+## Linux 部署
 
-妗嗘灦鏈韩璺ㄥ钩鍙帮紝**浠ｇ爜閲屾病鏈?Windows 涓撶敤閫昏緫**锛圵SL 瀹炴祴鍙繍琛岋級銆?
+框架本身跨平台，**代码里没有 Windows 专用逻辑**（WSL 实测可运行）。
 
-### 鏋勫缓
+### 构建
 
 ```powershell
-# Windows 涓婁氦鍙夌紪璇?
-.\tools\build.ps1                       # 鍚屾椂鍑?windows + linux
-.\tools\build.ps1 -OS linux             # 鍙嚭 linux
-.\tools\build.ps1 -OS linux -Arch arm64 # 鏍戣帗娲?/ ARM 鏈嶅姟鍣?
+# Windows 上交叉编译
+.\tools\build.ps1                       # 同时出 windows + linux
+.\tools\build.ps1 -OS linux             # 只出 linux
+.\tools\build.ps1 -OS linux -Arch arm64 # 树莓派 / ARM 服务器
 ```
 
-浜х墿锛?
+产物：
 
 ```
 bin/qixinbot.exe          Windows
@@ -398,21 +398,21 @@ bin/linux/qixinpack       Linux
 bin/linux/mock-onebot     Linux
 ```
 
-Linux 涓婁篃鍙互鐩存帴 `go build`锛屼笉闇€瑕?PowerShell銆?
+Linux 上也可以直接 `go build`，不需要 PowerShell。
 
-### 閮ㄧ讲鐩綍
+### 部署目录
 
 ```
 /opt/qqbot/
-鈹溾攢鈹€ config.toml
-鈹溾攢鈹€ plugins/*.anzu
-鈹溾攢鈹€ sdk/node/qixin.mjs
-鈹溾攢鈹€ bin/qixinbot
-鈹溾攢鈹€ start.sh
-鈹斺攢鈹€ data/
+├── config.toml
+├── plugins/*.anzu
+├── sdk/node/qixin.mjs
+├── bin/qixinbot
+├── start.sh
+└── data/
 ```
 
-### 鍚姩
+### 启动
 
 ```bash
 cd /opt/qqbot
@@ -429,105 +429,105 @@ sudo systemctl enable --now qixinbot
 sudo journalctl -u qixinbot -f
 ```
 
-`qixinbot.service` 閲屾寜瀹為檯鐢ㄦ埛鏀?`User` / `Group` / 璺緞銆?
+`qixinbot.service` 里按实际用户改 `User` / `Group` / 路径。
 
-### Linux 涓婄殑涓や釜娉ㄦ剰鐐?
+### Linux 上的两个注意点
 
-1. **`node` 蹇呴』鍦?PATH 閲?*銆傜己浜嗘彃浠剁姸鎬佷細鏄剧ず `missing_runtime` 骞剁粰鍑哄畨瑁呮彁绀猴紝涓嶄細闈欓粯澶辫触銆傛彃浠剁殑 `exec = ["node", "app/index.js"]` 闈?PATH 鎵俱€傜敤 `nvm` 瑁呯殑瑕佹敞鎰?systemd 涓嶈 shell 鐨?profile锛屾渶濂界敤缁濆璺緞鎴栬鍒扮郴缁熺骇銆?
-2. **鎻掍欢 `exec` 涓嶈鍐?`.exe`**銆傝法骞冲彴鐨勫啓娉曟槸 `exec = ["node", "app/index.js"]`锛岃瀹夸富鎸夊钩鍙版壘銆?
+1. **`node` 必须在 PATH 里**。缺了插件状态会显示 `missing_runtime` 并给出安装提示，不会静默失败。插件的 `exec = ["node", "app/index.js"]` 靠 PATH 找。用 `nvm` 装的要注意 systemd 不读 shell 的 profile，最好用绝对路径或装到系统级。
+2. **插件 `exec` 不要写 `.exe`**。跨平台的写法是 `exec = ["node", "app/index.js"]`，让宿主按平台找。
 
-澶栭儴鍛戒护鍚岀悊锛岃 `PLUGIN.md` 搂6.8 鐨勬煡鎵鹃『搴忥紙璁剧疆椤?鈫?鐜鍙橀噺 鈫?PATH锛夈€?
+外部命令同理，见 `PLUGIN.md` §6.8 的查找顺序（设置项 → 环境变量 → PATH）。
 
-## 鍏变韩杩愯鏃跺涓伙紙榛樿寮€锛屽皬鍐呭瓨鏈嶅姟鍣級
+## 共享运行时宿主（默认开，小内存服务器）
 
-瀹夸富寮€鍏抽粯璁ゅ紑鍚紙`cohost_enabled = false` 鏄惧紡鍏抽棴锛夈€傛彃浠惰杩涘叡浜睜闇€瑕?
-涓ゆ锛歮anifest.toml 鍔?`cohost = true`锛屽啀鍦ㄦ帶鍒跺彴銆屽叡浜睜銆嶉〉鎶婂畠鍒嗗埌鏌愪釜姹?
-锛堟柊鍒嗗叆鐨勬彃浠跺厛杩?quarantine 瑙傚療鏈燂紝纭绋冲畾鍚庤浆 shared锛夈€?
-28 鎻掍欢瀹炴祴锛氬唴瀛?1.0GB 鈫?~430MB锛屽垎鍙戝欢杩熸棤宸紓锛泈orker 宕╂簝鑷姩閲嶅惎銆?
-鍗曟彃浠?24h 宕?3 娆¤嚜鍔ㄩ€愬嚭鍥炵嫭鍗犮€佹睜杩涚▼姝讳骸鑷姩閲嶅缓銆佸悓涓€姹?10 鍒嗛挓姝?3 娆?
-鐔旀柇璇ユ睜銆傞€愬嚭鐘舵€佽法閲嶅惎淇濈暀锛屼汉宸ユ仮澶嶅湪銆屽叡浜睜銆嶉〉銆傝瑙?COHOST-DESIGN.md
-涓?COHOST-NEXT.md銆?
+宿主开关默认开启（`cohost_enabled = false` 显式关闭）。插件要进共享池需要
+两步：manifest.toml 加 `cohost = true`，再在控制台「共享池」页把它分到某个池
+（新分入的插件先进 quarantine 观察期，确认稳定后转 shared）。
+28 插件实测：内存 1.0GB → ~430MB，分发延迟无差异；worker 崩溃自动重启、
+单插件 24h 崩 3 次自动逐出回独占、池进程死亡自动重建、同一池 10 分钟死 3 次
+熔断该池。逐出状态跨重启保留，人工恢复在「共享池」页。详见 COHOST-DESIGN.md
+与 COHOST-NEXT.md。
 
-## 澶囦唤涓庢仮澶?
+## 备份与恢复
 
-澶囦唤鑷姩鍋氫袱浠朵簨锛歐AL 鍏?checkpoint 杩涗富搴擄紙妗嗘灦鍦ㄨ窇涔熶笉浼氭嫹鍑烘挄瑁傜殑搴擄級銆?
-澶囦唤浜х墿鑷韩涓嶄細琚墦杩涘寘閲屻€?
+备份自动做两件事：WAL 先 checkpoint 进主库（框架在跑也不会拷出撕裂的库）、
+备份产物自身不会被打进包里。
 
 ```powershell
-# 鎵撳寘鏁翠釜杩愯鐩綍锛坈onfig + plugins/*.anzu + data/锛?
+# 打包整个运行目录（config + plugins/*.anzu + data/）
 cd C:\qqbot
 .\bin\qixinbot.exe -backup C:\backup\qqbot-2026-10-24.zip
 
-# 鎭㈠鍒板綋鍓嶇洰褰曪紙蹇呴』 -force 鎵嶈鐩栧凡鏈?data/锛?
+# 恢复到当前目录（必须 -force 才覆盖已有 data/）
 .\bin\qixinbot.exe -restore C:\backup\qqbot-2026-10-24.zip -force
 ```
 
-鎵撳寘鍐呭锛歚config.toml`銆乣plugins/*.anzu`銆乣data/` 鍏ㄩ儴锛堝惈鎻掍欢杩愯鍖恒€乣overrides.json`銆乣plugins-state.json`銆乣audit/`锛夈€備笉鍚?`bin/`銆?
+打包内容：`config.toml`、`plugins/*.anzu`、`data/` 全部（含插件运行区、`overrides.json`、`plugins-state.json`、`audit/`）。不含 `bin/`。
 
-鎭㈠鍚庢鏌?`config.toml` 鐨?`[web] password`鈥斺€斿彲鑳借繕鏄浠芥椂鐨勬棫瀵嗙爜銆?
+恢复后检查 `config.toml` 的 `[web] password`——可能还是备份时的旧密码。
 
-## 鑷剤鏈哄埗锛堟鏋朵細鑷繁鎵涚殑锛屼笉鐢ㄤ汉绠★級
+## 自愈机制（框架会自己扛的，不用人管）
 
-| 鏁呴殰 | 妗嗘灦琛屼负 |
+| 故障 | 框架行为 |
 |---|---|
-| OneBot 杩炴帴闈欓粯鏂帀锛堝绔亣娲伙級 | 30s 蹇冭烦妫€娴嬶紝澶辫触绔嬪嵆鏂紑閲嶈繛锛堟寚鏁伴€€閬匡級锛涘绔?30 鍒嗛挓鏃犱笟鍔′簨浠朵細鍦ㄨ繛鎺ラ〉鏍囥€屽绔彲鑳藉凡鎸傝捣銆?|
-| 鎻掍欢杩涚▼宕╂簝 | supervise 鑷姩閲嶅惎锛涜繛缁?6 娆℃墠鐔旀柇绂佺敤锛涚ǔ瀹氳繍琛?鈮?0 鍒嗛挓璁℃暟娓呴浂 |
-| 鎻掍欢鎸傛锛堜笉宕╀篃涓嶅洖锛?| 杩炵画 5 娆℃秷鎭秴鏃惰嚜鍔ㄧ鐢紝涓嶆嫋鎱㈠叾瀹冩彃浠?|
-| cohost worker 宕╂簝 | multi-host 鑷姩閲嶅惎璇?worker 骞堕噸鍒濆鍖栵紱鍚屼竴鎻掍欢 24h 鍐呭穿 3 娆¤嚜鍔ㄩ€愬嚭鍏变韩姹狅紙鍥炵嫭鍗狅紝涓嶈嚜鍔ㄥ洖姹狅級 |
-| 鍏变韩姹犺繘绋嬫浜?| 鑷姩閲嶅缓锛涘悓涓€姹?10 鍒嗛挓鍐呮 3 娆＄啍鏂姹狅紙鎴愬憳鍥炵嫭鍗狅紝閲嶅惎妗嗘灦鍚庨噸璇曞叡浜級 |
-| 鍏变韩姹犲啓绠￠亾鎸傛 | 鍐欒秴鏃?5s 鍒ゆ锛岃嚜鍔ㄩ噸寤鸿姹?|
-| 浜嬩欢椋庢毚 | 鏈夌晫闃熷垪锛?56锛夊紓姝ュ鐞嗭紝鏋佺鏃朵涪寮冨苟璁℃暟锛屼笉鍫垫秷鎭垎鍙?|
+| OneBot 连接静默断掉（对端假活） | 30s 心跳检测，失败立即断开重连（指数退避）；对端 30 分钟无业务事件会在连接页标「对端可能已挂起」 |
+| 插件进程崩溃 | supervise 自动重启；连续 6 次才熔断禁用；稳定运行 ≥10 分钟计数清零 |
+| 插件挂死（不崩也不回） | 连续 5 次消息超时自动禁用，不拖慢其它插件 |
+| cohost worker 崩溃 | multi-host 自动重启该 worker 并重初始化；同一插件 24h 内崩 3 次自动逐出共享池（回独占，不自动回池） |
+| 共享池进程死亡 | 自动重建；同一池 10 分钟内死 3 次熔断该池（成员回独占，重启框架后重试共享） |
+| 共享池写管道挂死 | 写超时 5s 判死，自动重建该池 |
+| 事件风暴 | 有界队列（256）异步处理，极端时丢弃并计数，不堵消息分发 |
 
-## 鎺掗敊
+## 排错
 
-### 鎸備簡鍏堢湅杩?5 鍒嗛挓
+### 挂了先看这 5 分钟
 
-1. **杩涚▼鍦ㄥ悧**锛歚Get-Process qixinbot`銆備笉鍦?鈫?`schtasks /Run /TN "QixinBot"`锛?
-   杩樿捣涓嶆潵灏辩湅 `data\stderr.log` 鏈€鍚?30 琛?
-2. **杩炰笂鍗忚绔簡鍚?*锛氭棩蹇楁悳 `宸茶繛鎺ヤ笂娓竊 / `鐧诲綍璐﹀彿`锛?
-   鐪嬪埌 `蹇冭烦澶辫触锛屽叧闂繛鎺ュ噯澶囬噸杩瀈 鈫?鏄崗璁閭ｅご鐨勯棶棰橈紙杩涚▼姝讳簡/绔彛涓嶉€氾級
-3. **鍗忚绔椿鐫€鍚?*锛歚Get-Process node`銆佺鍙?3001 鏄惁鐩戝惉鈥斺€?
-   **"妗嗘灦姝ｅ父浣嗗叏鍝?鏈€甯歌鐨勫師鍥犲氨鏄崗璁杩涚▼姝讳簡**
-4. **鎻掍欢琚嚜鍔ㄧ鐢ㄤ簡**锛歐ebUI銆屾彃浠躲€嶉〉鐪嬬姸鎬侊紙绾㈣壊 = failed锛夛紱
-   鏃ュ織鎼?`杩炵画 5 娆℃秷鎭秴鏃禶 / `杩炵画宕╂簝`锛涗慨濂芥彃浠跺悗鍦ㄧ晫闈㈢偣銆屽惎鐢ㄣ€?
-5. **娑堟伅鍒颁簡浣嗘病浜哄洖**锛氬紑 `[log] gate_debug = true` 鐪嬮棬绂佹嫤鎴師鍥狅紙瑙佷笅锛?
+1. **进程在吗**：`Get-Process qixinbot`。不在 → `schtasks /Run /TN "QixinBot"`；
+   还起不来就看 `data\stderr.log` 最后 30 行
+2. **连上协议端了吗**：日志搜 `已连接上游` / `登录账号`；
+   看到 `心跳失败，关闭连接准备重连` → 是协议端那头的问题（进程死了/端口不通）
+3. **协议端活着吗**：`Get-Process node`、端口 3001 是否监听——
+   **"框架正常但全哑"最常见的原因就是协议端进程死了**
+4. **插件被自动禁用了**：WebUI「插件」页看状态（红色 = failed）；
+   日志搜 `连续 5 次消息超时` / `连续崩溃`；修好插件后在界面点「启用」
+5. **消息到了但没人回**：开 `[log] gate_debug = true` 看门禁拦截原因（见下）
 
-### 鏈哄櫒浜轰笉鐞嗘垜
+### 机器人不理我
 
-鎸夐『搴忔煡锛?
+按顺序查：
 
-1. 鏃ュ織閲屾湁娌℃湁 `鏀跺埌娑堟伅`锛熸病鏈?鈫?鍗忚绔病鎶婃秷鎭帹杩囨潵
-2. 鏈?`鏀跺埌娑堟伅` 浣嗘病 `宸插鐞哷 鈫?琚棬绂佹垨鏉冮檺鎷︿簡
-3. 鎵撳紑 `[log] gate_debug = true` 鍐嶇湅锛屼細鏈夛細
+1. 日志里有没有 `收到消息`？没有 → 协议端没把消息推过来
+2. 有 `收到消息` 但没 `已处理` → 被门禁或权限拦了
+3. 打开 `[log] gate_debug = true` 再看，会有：
 
 ```
-level=DEBUG msg=闂ㄧ鎷︽埅 plugin=weather reason=闇€瑕佸懡浠ゅ墠缂€ text="probe order"
-level=DEBUG msg=闂ㄧ鎷︽埅 plugin=weather reason=鏉冮檺涓嶈冻 text="/weather 鍖椾含"
+level=DEBUG msg=门禁拦截 plugin=weather reason=需要命令前缀 text="probe order"
+level=DEBUG msg=门禁拦截 plugin=weather reason=权限不足 text="/weather 北京"
 ```
 
-鎺掓煡瀹岃寰楀叧鎺夛紝鍚﹀垯姣忔潯娑堟伅閮戒細鍒?5 鏉℃棩蹇椼€?
+排查完记得关掉，否则每条消息都会刷 5 条日志。
 
 
 
-| 鐜拌薄 | 鐪嬪摢閲?|
+| 现象 | 看哪里 |
 |---|---|
-| 杩涚▼娌¤捣鏉?| `data\stderr.log` 鏈€鍚?20 琛?|
-| 璧锋潵浜嗕絾娌″弽搴?| 鏃ュ織閲屾湁娌℃湁 `宸茶繛鎺ヤ笂娓竊 / `鐧诲綍璐﹀彿` |
-| 杩炰笉涓?SnowLuma | SnowLuma 鏄惁鍦ㄨ窇锛坄Get-Process node`锛夈€佺鍙?3001 鏄惁鐩戝惉 |
-| 鍛戒护涓嶅搷搴?| 鏃ュ織閲?`鏀跺埌娑堟伅` 涔嬪悗鏈夋病鏈?`宸插鐞哷 |
-| 鎻掍欢鍔犺浇澶辫触 | 鏃ュ織閲?`鎻掍欢娓呭崟鏃犳晥` / `鎻掍欢鍚姩澶辫触` |
+| 进程没起来 | `data\stderr.log` 最后 20 行 |
+| 起来了但没反应 | 日志里有没有 `已连接上游` / `登录账号` |
+| 连不上 SnowLuma | SnowLuma 是否在跑（`Get-Process node`）、端口 3001 是否监听 |
+| 命令不响应 | 日志里 `收到消息` 之后有没有 `已处理` |
+| 插件加载失败 | 日志里 `插件清单无效` / `插件启动失败` |
 
-璋冭瘯鏃跺彲浠ョ洿鎺ョ敤 mock 鏇夸唬 SnowLuma锛?
+调试时可以直接用 mock 替代 SnowLuma：
 
 ```powershell
-# 杩滅
+# 远端
 C:\qqbot\bin\mock-onebot.exe -addr 127.0.0.1:3001
 ```
 
-浣嗚娉ㄦ剰 SnowLuma 涔熷崰鐫€ 3001锛屽繀椤诲厛鍋滃畠銆?
+但要注意 SnowLuma 也占着 3001，必须先停它。
 
 
-> **鍒犻櫎鎻掍欢瑕佸垹涓ゅ**锛氭帶鍒跺彴鍒犻櫎鍙垹鏈嶅姟鍣ㄤ笂鐨勫寘鍜岃繍琛屽尯锛?
-> 鏈湴 `plugins/<id>.anzu` 杩樺湪鐨勮瘽锛屼笅娆?`deploy.ps1` 浼氭妸瀹冮噸鏂颁笂浼犲畨瑁呫€?
-> 姘镐箙鍒犻櫎瑕佸悓鏃跺垹鏈湴鍖呭拰鎻掍欢浠撳簱閲岀殑鍖呫€?
+> **删除插件要删两处**：控制台删除只删服务器上的包和运行区；
+> 本地 `plugins/<id>.anzu` 还在的话，下次 `deploy.ps1` 会把它重新上传安装。
+> 永久删除要同时删本地包和插件仓库里的包。
 

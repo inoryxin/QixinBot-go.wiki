@@ -1,117 +1,117 @@
 ﻿> 来源：主仓库 `PC.md`（由 tools\sync-wiki.ps1 同步，改手册请改源文件）
 
-# 鐢佃剳绠″锛圥C Agent + 鐢佃剳鎻掍欢锛?
+# 电脑管家（PC Agent + 电脑插件）
 
-鎶婂師鏉ョ殑 `pc-status`锛堢姸鎬?鎴浘锛夊拰 `dsh-mode`锛堝敜閱?DSH銆佹帴绠?QQ锛夊悎骞舵垚锛?
+把原来的 `pc-status`（状态/截图）和 `dsh-mode`（唤醒 DSH、接管 QQ）合并成：
 
 ```
-PC 涓婁竴涓▼搴忥細C:\Users\anzu\.dsh\bin\pc-agent.exe锛圙o锛?
-妗嗘灦涓€涓彃浠讹細dist/pc
+PC 上一个程序：C:\Users\anzu\.dsh\bin\pc-agent.exe（Go）
+框架一个插件：dist/pc
 ```
 
-## PC 绔?
+## PC 端
 
-瀹夎/鏇存柊锛堜笉闇€瑕佺鐞嗗憳锛夛細
+安装/更新（不需要管理员）：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\pc-agent\install.ps1
 ```
 
-瀹冧細锛?
+它会：
 
-- 缂栬瘧鍒板伐浣滃尯澶栫殑 `C:\Users\anzu\.dsh\bin\pc-agent.exe`锛堥伩鍏?Low IL锛?
-- 鍐欏叆 `Startup\PCAgent.lnk`锛岀櫥褰曡嚜鍚?
-- 淇濈暀/鐢熸垚 `C:\Users\anzu\.dsh\bin\token.txt`
-- 鐩戝惉 `0.0.0.0:3097`
+- 编译到工作区外的 `C:\Users\anzu\.dsh\bin\pc-agent.exe`（避免 Low IL）
+- 写入 `Startup\PCAgent.lnk`，登录自启
+- 保留/生成 `C:\Users\anzu\.dsh\bin\token.txt`
+- 监听 `0.0.0.0:3097`
 
-token 蹇呴』鏄惧紡鎻愪緵锛坄-token` 鍙傛暟鎴?`PC_AGENT_TOKEN` 鐜鍙橀噺锛夛紝
-娌℃湁灏辨嫆缁濆惎鍔ㄢ€斺€旀簮鐮侀噷娌℃湁榛樿鍊笺€俙install.ps1` 棣栨浼氶殢鏈虹敓鎴?
-`token.txt`锛涘綋鍓嶉儴缃茬殑 token 鏄?`pc-7f3a91c2`锛宍pc` 鎻掍欢璁剧疆閲屼篃鏄畠銆?
-瑕佽疆鎹㈠氨鏀?`token.txt`锛屽悓鏃舵敼鎻掍欢璁剧疆閲岀殑 `agentToken`銆?
+token 必须显式提供（`-token` 参数或 `PC_AGENT_TOKEN` 环境变量），
+没有就拒绝启动——源码里没有默认值。`install.ps1` 首次会随机生成
+`token.txt`；当前部署的 token 是 `pc-7f3a91c2`，`pc` 插件设置里也是它。
+要轮换就改 `token.txt`，同时改插件设置里的 `agentToken`。
 
-## 杩涘叆澶ц偉楸兼ā寮忕殑瀹屾暣娴佺▼
+## 进入大肥鱼模式的完整流程
 
-鍜屾棫 dsh-mode 涓€鑷达細
+和旧 dsh-mode 一致：
 
-1. 鍏堟帰娴?Windows 涓婄殑 PC 绠″锛坄10.0.0.99:3097`锛?
-2. 涓嶅湪绾?鈫?鐢?Home Assistant 鏌ョ數鑴戞彃搴э紱娌￠€氱數灏?`switch.turn_on`
-3. 绛?Arch 鐨?`22222` 绔彛璧锋潵锛堢害 1 鍒嗛挓锛?
-4. 璇锋眰 `http://10.0.0.99:22222/launch?token=111111&app=reboot` 鍒?Windows
-5. 绛?Windows 鍚姩銆丳C 绠″涓婄嚎
-6. Windows 璧锋潵鍚?Go 绠″鍏堟竻鐞嗘畫鐣?`--profile acp`锛屽啀鐢?`.dsh\dsh-acp-bridge.cmd` 璧?ACP 妗ワ紙甯?`DSH_PROFILE` / `DSH_PROFILE_DIR`锛?
-7. 鍐嶆墽琛?`cd /d D:\deepseek\deepseek-harness` 鈫?`pnpm dsh web`锛堜細寮规祻瑙堝櫒锛?
-8. 鎻掍欢杩炰笂 ACP锛屾帴绠＄鑱?
-9. 濡傛灉 Windows 寮€鐫€浣嗙瀹惰璇潃锛氬厛鐪?3389/445锛岀瓑 PCAgent 蹇嵎鏂瑰紡/浠诲姟鎶婄瀹舵媺鍥炴潵锛屼笉浼氳璧?HA 閲嶅惎
+1. 先探测 Windows 上的 PC 管家（`10.0.0.99:3097`）
+2. 不在线 → 用 Home Assistant 查电脑插座；没通电就 `switch.turn_on`
+3. 等 Arch 的 `22222` 端口起来（约 1 分钟）
+4. 请求 `http://10.0.0.99:22222/launch?token=111111&app=reboot` 切 Windows
+5. 等 Windows 启动、PC 管家上线
+6. Windows 起来后 Go 管家先清理残留 `--profile acp`，再用 `.dsh\dsh-acp-bridge.cmd` 起 ACP 桥（带 `DSH_PROFILE` / `DSH_PROFILE_DIR`）
+7. 再执行 `cd /d D:\deepseek\deepseek-harness` → `pnpm dsh web`（会弹浏览器）
+8. 插件连上 ACP，接管私聊
+9. 如果 Windows 开着但管家被误杀：先看 3389/445，等 PCAgent 快捷方式/任务把管家拉回来，不会误走 HA 重启
 
-閰嶇疆椤癸細`haUrl`銆乣haToken`銆乣haEntity`銆乣archPort`銆乣archLaunchUrl`銆乣bootTimeoutMs`銆?
+配置项：`haUrl`、`haToken`、`haEntity`、`archPort`、`archLaunchUrl`、`bootTimeoutMs`。
 
-## Agent 鎺ュ彛
+## Agent 接口
 
 ```text
 GET  /healthz
-GET  /status          CPU/鍐呭瓨/纾佺洏/鐢垫睜/DSH 鐘舵€?
-GET  /screen          褰撳墠灞忓箷 JPEG
-GET  /dsh-url         DSH 甯?token 鐨勫湴鍧€
-POST /ensure-dsh?web=1   鎸夐渶璧?ACP 妗ワ紙3099锛? pnpm dsh web锛?080锛?
-POST /open?url=...       鎵撳紑娴忚鍣?
+GET  /status          CPU/内存/磁盘/电池/DSH 状态
+GET  /screen          当前屏幕 JPEG
+GET  /dsh-url         DSH 带 token 的地址
+POST /ensure-dsh?web=1   按需起 ACP 桥（3099）+ pnpm dsh web（3080）
+POST /open?url=...       打开浏览器
 POST /action?action=shutdown|restart|sleep|hibernate|lock|logoff
-POST /shell              token 淇濇姢鐨?PowerShell锛堟彃浠堕粯璁や笉璋冪敤锛?
-POST /upload?name=...    涓婁紶鍥剧墖鍒?PC
-GET  /file?path=...      璇诲彇 PC 鏂囦欢
+POST /shell              token 保护的 PowerShell（插件默认不调用）
+POST /upload?name=...    上传图片到 PC
+GET  /file?path=...      读取 PC 文件
 ```
 
-## QQ 鍛戒护
+## QQ 命令
 
 ```text
-鐢佃剳                     鐘舵€?
-鎴浘                     鎴睆
-鐢佃剳鎿嶄綔 閲嶅惎/鐫＄湢/浼戠湢/閿佸睆/娉ㄩ攢
-杩涘叆澶ц偉楸兼ā寮?          鍞ら啋 DSH锛岃繛鎺?ACP锛屾帴绠＄鑱?
-閫€鍑哄ぇ鑲ラ奔妯″紡 [骞跺叧鏈篯
-鏂颁細璇?/ 浼氳瘽鍒楄〃 / 鍒囨崲 n / 鍒囨崲澶ц偉楸?
+电脑                     状态
+截图                     截屏
+电脑操作 重启/睡眠/休眠/锁屏/注销
+进入大肥鱼模式           唤醒 DSH，连接 ACP，接管私聊
+退出大肥鱼模式 [并关机]
+新会话 / 会话列表 / 切换 n / 切换大肥鱼
 ```
 
-宸ュ叿锛歚get_pc_status`銆乣pc_screenshot`銆乣pc_action`銆乣get_dsh_status`銆?
+工具：`get_pc_status`、`pc_screenshot`、`pc_action`、`get_dsh_status`。
 
-### 浼氳瘽瑙勫垯
+### 会话规则
 
-- 榛樿浼氳瘽鍥哄畾涓恒€屽ぇ鑲ラ奔銆嶏紝瀛樺湪 `host.storage` 鐨?`defaultSessionId`
-- 閫€鍑洪噸杩涖€乣鍒囨崲澶ц偉楸糮 閮藉洖鍒伴粯璁ゃ€屽ぇ鑲ラ奔銆?
-- 鍙湁 `鏂颁細璇漙 鍜?`鍒囨崲 n` 浼氫复鏃跺垏鍒板埆鐨勪細璇濓紝涓嶆敼鍙橀粯璁?
-- `浼氳瘽鍒楄〃` 鍙垪 `xin` 宸ヤ綔鍖猴紝鏍囬鏉ヨ嚜 DSH 浼氳瘽缂撳瓨锛屼腑鏂囨樉绀?
+- 默认会话固定为「大肥鱼」，存在 `host.storage` 的 `defaultSessionId`
+- 退出重进、`切换大肥鱼` 都回到默认「大肥鱼」
+- 只有 `新会话` 和 `切换 n` 会临时切到别的会话，不改变默认
+- `会话列表` 只列 `xin` 工作区，标题来自 DSH 会话缓存，中文显示
 
-### AI 鑱婂ぉ涓嶆彃鍢?
+### AI 聊天不插嘴
 
-杩涘叆澶ц偉楸兼ā寮忓悗锛宍pc` 浼氬啓 `pc.dsh_active=true`锛汚I 鑱婂ぉ妫€娴嬪埌鍚庯紝绉佽亰鐩存帴璁╀綅锛屼笉浼氬拰 DSH 鎶㈢潃鍥炲銆傞€€鍑烘椂娓呴櫎銆?
+进入大肥鱼模式后，`pc` 会写 `pc.dsh_active=true`；AI 聊天检测到后，私聊直接让位，不会和 DSH 抢着回复。退出时清除。
 
-### 澶ц偉楸兼ā寮忎笉鍐?AI 璁板繂
+### 大肥鱼模式不写 AI 记忆
 
-杩涘叆澶ц偉楸兼ā寮忓悗锛宍ai-chat` 鐨?`observe_message` 浼氳烦杩囩鑱婏紝涓嶆妸 DSH 鎺ョ鏈熼棿鐨勮亰澶╁啓杩涜蹇嗭紱閫€鍑哄悗鎭㈠姝ｅ父銆?
+进入大肥鱼模式后，`ai-chat` 的 `observe_message` 会跳过私聊，不把 DSH 接管期间的聊天写进记忆；退出后恢复正常。
 
-`杩涘叆/閫€鍑哄ぇ鑲ラ奔妯″紡`銆乣鏂颁細璇漙銆乣浼氳瘽鍒楄〃`銆乣鍒囨崲 n`銆乣鐢佃剳`銆乣鎴浘`銆乣鐢佃剳鎿嶄綔` 杩欎簺鎺у埗鍛戒护鏈韩涔熶笉浼氬啓杩涜蹇嗐€?
+`进入/退出大肥鱼模式`、`新会话`、`会话列表`、`切换 n`、`电脑`、`截图`、`电脑操作` 这些控制命令本身也不会写进记忆。
 
-### 鍥剧墖鍜屼汉璁?
+### 图片和人设
 
-- QQ 鍙戞潵鐨勫浘鐗囦細涓婁紶鍒?PC锛孌SH 鏀跺埌鐨勬秷鎭噷甯︽湰鍦拌矾寰?
-- DSH 鍥炲閲屽嚭鐜?`C:\...\xxx.png` 杩欐牱鐨勬湰鍦板浘鐗囪矾寰勬椂锛屾彃浠朵細璇诲洖鏉ュ彂鍒?QQ
-- 杞彂缁?DSH 鐨勬彁绀哄浐瀹氳姹傦細杩欐槸鍦?QQ 涓婂拰鑰佸叕绉佽亰锛屽彧鍥炰竴鏉＄畝鐭秷鎭紝涓嶈鍒楄〃/闀挎钀?
+- QQ 发来的图片会上传到 PC，DSH 收到的消息里带本地路径
+- DSH 回复里出现 `C:\...\xxx.png` 这样的本地图片路径时，插件会读回来发到 QQ
+- 转发给 DSH 的提示固定要求：这是在 QQ 上和老公私聊，只回一条简短消息，不要列表/长段落
 
-寮€鍏虫満涓嶅湪杩欎釜鎻掍欢閲屽仛鈥斺€旀棩甯稿紑鍏虫満鐢?`home-assistant` 鎻掍欢銆?
-鍙湁 `杩涘叆澶ц偉楸兼ā寮廯 浼氬湪妫€娴嬪埌鐢佃剳娌″紑鏃讹紝鑷姩閫氳繃 HA 鎻掑骇閫氱數銆?
+开关机不在这个插件里做——日常开关机用 `home-assistant` 插件。
+只有 `进入大肥鱼模式` 会在检测到电脑没开时，自动通过 HA 插座通电。
 
-## 鐩稿叧鏂囨。
+## 相关文档
 
-鐜板満璺緞銆佹棩蹇椼€佹祴璇曞懡浠ゅ拰宸茬煡闂瑙?[PC-HANDOFF.md](./PC-HANDOFF.md)銆?
+现场路径、日志、测试命令和已知问题见 [PC-HANDOFF.md](./PC-HANDOFF.md)。
 
-## 鍜屾棫鎻掍欢鐨勫尯鍒?
+## 和旧插件的区别
 
-- 涓嶅啀闇€瑕佸崟鐙窇 `pc-hub`銆乣pc-agent`銆乣dsh-watchdog`銆乣dsh-mode`
-- 涓€涓?Go agent 璐熻矗鐘舵€併€佹埅鍥俱€丳C 鎿嶄綔銆丏SH 鍞ら啋
-- 涓€涓彃浠惰礋璐?QQ 鍛戒护鍜?DSH 鎺ョ
-- DSH 閲嶈繛鐘舵€佸瓨 `host.storage`锛屾鏋堕噸鍚悗鑷姩灏濊瘯鎺ュ洖
+- 不再需要单独跑 `pc-hub`、`pc-agent`、`dsh-watchdog`、`dsh-mode`
+- 一个 Go agent 负责状态、截图、PC 操作、DSH 唤醒
+- 一个插件负责 QQ 命令和 DSH 接管
+- DSH 重连状态存 `host.storage`，框架重启后自动尝试接回
 
-## 娉ㄦ剰
+## 注意
 
-- `杩涘叆澶ц偉楸兼ā寮廯 鍙帴绠?*绉佽亰**锛岀兢鑱婁粛璧版櫘閫氭彃浠?
-- `鐢佃剳鎿嶄綔` 鍜?`杩涘叆澶ц偉楸兼ā寮廯 鍙厑璁镐富浜猴紙`QIXIN_OWNER`锛変娇鐢?
+- `进入大肥鱼模式` 只接管**私聊**，群聊仍走普通插件
+- `电脑操作` 和 `进入大肥鱼模式` 只允许主人（`QIXIN_OWNER`）使用
 
