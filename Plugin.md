@@ -65,6 +65,8 @@
 <!-- TOC-END -->
 
 
+
+
 - 版本：2.0（对应 `.anzu` 包格式）
 - 日期：2026-10-24
 - 关联：[ANZU.md](./ANZU.md)（包格式与签名）、[PROTOCOL.md](./PROTOCOL.md)

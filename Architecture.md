@@ -22,6 +22,8 @@
 <!-- TOC-END -->
 
 
+
+
 - 版本：1.0
 - 日期：2026-10-28
 - 关联：[API.md](./API.md)（接口）、[PLUGIN.md](./PLUGIN.md)（插件规范）、[ANZU.md](./ANZU.md)（包格式）

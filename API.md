@@ -21,6 +21,8 @@
 <!-- TOC-END -->
 
 
+
+
 - 版本：1.0
 - 日期：2026-10-24
 - 关联：[PROTOCOL.md](./PROTOCOL.md)（传输细节）、[PLUGIN.md](./PLUGIN.md)（插件规范）
