@@ -1,4 +1,4 @@
-﻿> 来源：主仓库 `API.md`（由 tools\sync-wiki.ps1 同步，改手册请改源文件）
+﻿﻿> 来源：主仓库 `API.md`（由 tools\sync-wiki.ps1 同步，改手册请改源文件）
 
 # 接口说明
 
@@ -25,7 +25,7 @@
 
 - 版本：1.0
 - 日期：2026-10-24
-- 关联：[PROTOCOL.md](./PROTOCOL.md)（传输细节）、[PLUGIN.md](./PLUGIN.md)（插件规范）
+- 关联：`PROTOCOL.md`（传输细节）、`PLUGIN.md`（插件规范）
 
 本文列出**当前实现**的全部接口。标 ⏳ 的是协议里留了但宿主还没接。
 
@@ -174,7 +174,7 @@ value = "llm"
   "plugin_id": "weather",
   "api_version": "1.0",
   "host_version": "0.1.0",
-  "data_dir": "C:\\qqbot\\data\\plugins\\weather\\data",
+  "data_dir": "data/plugins/weather/data",
   "settings": { "unit": "celsius" }
 }
 
