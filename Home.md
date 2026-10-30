@@ -1,7 +1,6 @@
 > [!IMPORTANT]
-> **文档已迁移至官网**：http://10.0.0.123:8090 —— 本 Wiki 不再更新。
-> 官网仓库：[QixinBot-website](http://10.0.0.140:30008/inoryxin/QixinBot-website)，
-> 文档改动请提 PR 到 `docs/` 目录。以下内容仅作存档。
+> **文档同步源为官网仓库**（QixinBot-website 的 `docs/` 目录）。以下内容为存档镜像，
+> 内网用户可访问官网：http://10.0.0.123:8090
 
 # QixinBot 文档中心
 
