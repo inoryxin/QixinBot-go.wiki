@@ -1,6 +1,6 @@
 # QixinBot 文档中心
 
-![QixinBot](/anzu/QixinBot-go/raw/branch/main/branding/logo-128.png)
+![QixinBot](/inoryxin/QixinBot-go/raw/branch/main/branding/logo-128.png)
 
 开箱即用的 OneBot 11 机器人框架：Go 宿主 + 多语言插件子进程，WebUI 控制台，
 签名插件包，共享运行时宿主（cohost）。
