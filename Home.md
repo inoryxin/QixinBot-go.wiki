@@ -1,6 +1,6 @@
 > [!IMPORTANT]
 > **文档同步源为官网仓库**（QixinBot-website 的 `docs/` 目录）。以下内容为存档镜像，
-> 内网用户可访问官网：http://10.0.0.123:8090
+> 官网：https://bot.inory.xin（公网）· http://10.0.0.123:8090（内网）
 
 # QixinBot 文档中心
 
